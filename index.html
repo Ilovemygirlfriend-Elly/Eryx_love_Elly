@@ -447,8 +447,8 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
  $('songInput').addEventListener('change',async e=>{
   const files=[...e.target.files];e.target.value='';if(!files.length)return;
   if(!sbOn){files.forEach(f=>songs.push({local:true,id:'local-'+Math.random().toString(36).slice(2),title:clean(f.name),artist:'',url:URL.createObjectURL(f)}));rebuild();toast('Added on this device only. Connect Supabase in CONFIG to share songs.');return}
-  let ok=0;for(const [i,f] of files.entries()){toast(`Uploading song ${i+1} of ${files.length}…`);try{songs.push(await add(f));ok++}catch(err){console.warn(err);toast('Upload failed: '+err.message)}}
-  if(ok){rebuild();toast(ok>1?'Songs saved for everyone ♡':'Song saved for everyone ♡')}
+  let ok=0;for(const [i,f] of files.entries()){toast(`Đang up nhạccccc ${i+1} of ${files.length}…`);try{songs.push(await add(f));ok++}catch(err){console.warn(err);toast('Upload failed: '+err.message)}}
+  if(ok){rebuild();toast(ok>1?'Bài hát đã được lưu cho chúng ta ♡':'Bài hát đã được lưu cho chúng ta ♡')}
  });
  // edit title / artist
  window.editSong=i=>{const t=tracks[i];if(!t||!t.saved)return;openModal('🎵 Edit song',`<div class="memory-edit"><input id="stT" value="${escapeHTML(t.title||'')}" placeholder="Song title"><input id="stA" value="${escapeHTML(t.artist||'')}" placeholder="Artist"><button class="btn" onclick="saveSong(${i})">Save song ♡</button></div>`)};
