@@ -265,9 +265,9 @@ function editMemory(m,card,saved=false){
 $('photoInput').addEventListener('change',async e=>{
  const files=[...e.target.files];e.target.value='';if(!files.length)return;
  if(!sbOn){files.forEach(f=>savedMemories.unshift({local:true,image_url:URL.createObjectURL(f),title:f.name.replace(/\.[^.]+$/,''),date_label:'A memory to keep',caption:'Click “Edit description” to write the story behind this photo.'}));renderMemories();toast('Added on this device only. Connect Supabase in CONFIG to share photos.');return}
- toast('Uploading '+(files.length>1?files.length+' photos…':'your photo…'));let ok=0;
+ toast('Đang tải lênnn '+(files.length>1?files.length+' Ảnh':'Ảnh của bạnnn'));let ok=0;
  for(const f of files){try{savedMemories.unshift(await sbAddPhoto(f));ok++}catch(err){console.warn(err);toast('Upload failed: '+err.message)}}
- if(ok){renderMemories();toast(ok>1?'Photos saved for everyone ♡':'Photo saved for everyone ♡')}
+ if(ok){renderMemories();toast(ok>1?'Đã lưu ảnh cho chúng ta ♡':'Đã lưu ảnh cho chúng ta ♡')}
 });
 if(sbOn){document.querySelector('#memories .section-head p').textContent='Những tấm ảnh nì là của chúng tui để nếu có ai vào sẽ thấy óooo ♡';sbLoadMemories()}
 
