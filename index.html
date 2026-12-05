@@ -467,7 +467,7 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
  const TB=SB.spotifyTable||'spotify_links',_remove=removeSpotify,cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
  renderSpotifyList=function(){
   $('spotifyCount').textContent=`(${spotifyItems.length} saved)`;
-  $('spotifyList').innerHTML=spotifyItems.length?spotifyItems.map((x,i)=>`<div class="track-row ${i===activeSpotify?'active':''}"><div class="track-info"><strong>${escapeHTML(x.title||cap(x.type))}</strong><small>Spotify ${x.type}</small></div><div class="track-controls"><button class="round" onclick="selectSpotify(${i})">▶</button><button class="round" onclick="removeSpotify(${i})" title="Remove">×</button></div></div>`).join(''):'<p>No Spotify links added yet. Paste one above to get started.</p>';
+  $('spotifyList').innerHTML=spotifyItems.length?spotifyItems.map((x,i)=>`<div class="track-row ${i===activeSpotify?'active':''}"><div class="track-info"><strong>${escapeHTML(x.title||cap(x.type))}</strong><small>Spotify ${x.type}</small></div><div class="track-controls"><button class="round" onclick="selectSpotify(${i})">▶</button><button class="round" onclick="removeSpotify(${i})" title="Remove">×</button></div></div>`).join(''):'<p>Mắc zì trống trơn z.</p>';
  };
  if(!sbOn){renderSpotifyList();return}
  const clr=document.querySelector('[onclick="clearSpotifyList()"]');if(clr)clr.style.display='none';
