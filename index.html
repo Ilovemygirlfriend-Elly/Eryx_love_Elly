@@ -308,7 +308,7 @@ function addSpotifyLink(){
 }
 function renderSpotifyList(){
  $('spotifyCount').textContent=`(${spotifyItems.length} saved)`;
- $('spotifyList').innerHTML=spotifyItems.length?spotifyItems.map((x,i)=>`<div class="track-row ${i===activeSpotify?'active':''}"><div class="track-info"><strong>${x.type.charAt(0).toUpperCase()+x.type.slice(1)}</strong><small>Spotify ${x.type}</small></div><div class="track-controls"><button class="round" onclick="selectSpotify(${i})">▶</button><button class="round" onclick="removeSpotify(${i})">×</button></div></div>`).join(''):'<p>No Spotify links added yet. Paste one above to get started.</p>';
+ $('spotifyList').innerHTML=spotifyItems.length?spotifyItems.map((x,i)=>`<div class="track-row ${i===activeSpotify?'active':''}"><div class="track-info"><strong>${x.type.charAt(0).toUpperCase()+x.type.slice(1)}</strong><small>Spotify ${x.type}</small></div><div class="track-controls"><button class="round" onclick="selectSpotify(${i})">▶</button><button class="round" onclick="removeSpotify(${i})">×</button></div></div>`).join(''):'<p>Mắc zì chưa cài nào lun z.</p>';
 }
 function selectSpotify(i){
  if(i<0||i>=spotifyItems.length)return;
@@ -430,7 +430,7 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
  const rebuild=()=>{const cur=tracks[trackIndex],u=cur&&(cur.audioUrl||cur.url);tracks=[...baseTracks,...songs.map(toTrack)];const i=tracks.findIndex(t=>(t.audioUrl||t.url)===u);trackIndex=i<0?0:i;renderTracks();prime()};
  renderTracks=function(){
   $('trackCount').textContent=`(${tracks.length} songs)`;
-  $('trackList').innerHTML=tracks.length?tracks.map((t,i)=>`<div class="track-row ${i===trackIndex?'active':''}"><div class="track-info"><strong>${escapeHTML(t.title||t.name||'Untitled song')}</strong><small>${escapeHTML(t.artist||`Track ${i+1}`)}</small></div><div class="track-controls">${t.saved?`<button class="round" onclick="editSong(${i})" title="Edit">✎</button>`:''}<button class="round" onclick="playTrack(${i})" title="Play">▶</button></div></div>`).join(''):`<p>${sbOn?'No songs yet. Add some with the button above ♡':'The playlist is being prepared. Come back for the music ♡'}</p>`;
+  $('trackList').innerHTML=tracks.length?tracks.map((t,i)=>`<div class="track-row ${i===trackIndex?'active':''}"><div class="track-info"><strong>${escapeHTML(t.title||t.name||'Untitled song')}</strong><small>${escapeHTML(t.artist||`Track ${i+1}`)}</small></div><div class="track-controls">${t.saved?`<button class="round" onclick="editSong(${i})" title="Edit">✎</button>`:''}<button class="round" onclick="playTrack(${i})" title="Play">▶</button></div></div>`).join(''):`<p>${sbOn?'Ủa sao trống quá v hảaaaaa ♡':'The playlist is being prepared. Come back for the music ♡'}</p>`;
  };
  const clean=n=>n.replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim();
  async function add(f){
@@ -459,7 +459,7 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
   closeModal();rebuild();
  };
  async function load(){try{const r=await sbOK(await fetch(`${SB_URL}/rest/v1/${TB}?select=*&order=created_at.asc`,{headers:sbHead()}));songs=await r.json();rebuild()}catch(err){console.warn(err);toast('Could not load the shared songs right now.')}}
- if(sbOn){[...document.querySelectorAll('#playlist .section-head p')].pop().textContent='Songs added here are saved for everyone who visits ♡';load()}else rebuild();
+ if(sbOn){[...document.querySelectorAll('#playlist .section-head p')].pop().textContent='Những bản nhạc về chúng tuiiii ♡';load()}else rebuild();
 })();
 
 /* ===== SHARED SPOTIFY LIST (Supabase) ===== */
