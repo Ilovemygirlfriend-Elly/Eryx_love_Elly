@@ -635,7 +635,27 @@ window.deleteLetter=i=>{
  /* ---- wishes ---- */
  const wishBtn=i=>`<button class="wish" onclick="revealWish(${i})"><div><span>✧</span><p>Chạm vào để mở ra nèeee</p></div></button>`;
  renderWishes=function(){$('wishWall').innerHTML=wishes().map((w,i)=>wishBtn(i)).join('')};
- revealWish=function(i){const el=$('wishWall').children[i],w=wishes()[i];if(!el||!w||el.disabled)return;el.innerHTML=`<div><span>⭐</span><p>${escapeHTML(w.text)}</p></div>`;el.disabled=true;el.classList.add('revealed');burst(...center(el),9)};
+ const wishDel=i=>i>=CONFIG.wishes.length;
+ revealWish=function(i){
+  const el=$('wishWall').children[i],w=wishes()[i];if(!el||!w||el.disabled)return;
+  if(el.classList.contains('revealed')){ // tapping an opened wish: show it with a delete button (like letters)
+   if(wishDel(i))openModal('⭐ Đìu ước',escapeHTML(w.text)+`<div style="margin-top:14px"><button class="small-btn" onclick="deleteWish(${i})">🗑 Xóa đìu ước</button></div>`);
+   return;
+  }
+  el.innerHTML=`<div><span>⭐</span><p>${escapeHTML(w.text)}</p>${wishDel(i)?'<small style="opacity:.6;font-size:10px">chạm lần nữa để xóa 🗑</small>':''}</div>`;
+  if(!wishDel(i))el.disabled=true;
+  el.classList.add('revealed');burst(...center(el),9);
+ };
+ window.deleteWish=i=>{
+  const w=wishes()[i];if(!w||!wishDel(i))return;
+  openModal('🗑 Xóa đìu ước?',`<div class="memory-edit"><p style="margin:0">Xóa đìu ước <b>${escapeHTML(w.text)}</b> thật hông? Xóa rồi là mất luôn${sbOn?' cho cả hai người':''} đó nha.</p><button class="btn" onclick="confirmDeleteWish(${i})">Xóa luôn đi</button><button class="small-btn" onclick="closeModal()">Thôi giữ lại</button></div>`);
+ };
+ window.confirmDeleteWish=async i=>{
+  const w=wishes()[i];if(!w||!wishDel(i))return;
+  try{if(w.id&&sbOn)await sbOK(await fetch(`${SB_URL}/rest/v1/${WT}?id=eq.${w.id}`,{method:'DELETE',headers:sbHead()}))}catch(err){toast('Không xóa được: '+err.message);return}
+  savedWishes.splice(i-CONFIG.wishes.length,1);
+  closeModal();renderWishes();toast('Đã xóa đìu ước rồi nè 🗑');
+ };
  $('wishWall').insertAdjacentHTML('beforebegin','<div class="card wish-add"><input id="wishInput" maxlength="200" placeholder="Hãy viết một đìu ước cho bầu trời của chúng tuiiii…"><button class="btn" id="wishAdd">＋ Thêm đìu ước nìiii</button></div>');
  const addWish=async()=>{
   const inp=$('wishInput'),text=inp.value.trim();if(!text)return;
