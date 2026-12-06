@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fff0f6"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet"><title>A Little World for You ♡</title>
+<meta name="theme-color" content="#fff0f6"><script>try{var _s=JSON.parse(localStorage.getItem('lw-settings')||'{}'),_t=_s.theme||'light';if(_t==='auto')_t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=_t}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet"><title>A Little World for You ♡</title>
 <meta name="description" content="A little world made just for you: memories, letters, games and music.">
 <meta property="og:title" content="A Little World for You ♡"><meta property="og:description" content="A little world made just for you: memories, letters, games and music."><meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🎀%3C/text%3E%3C/svg%3E">
@@ -214,6 +214,107 @@ body:after{animation:drift 28s ease-in-out infinite alternate-reverse,hueSwing 4
 .wish-act{position:absolute;top:8px;right:8px;display:flex;gap:5px}
 .wish-act button{width:28px;height:28px;border:0;border-radius:50%;background:#fff;color:#b65f87;font-size:13px;line-height:1;box-shadow:0 2px 8px #c7849f33;cursor:pointer;transition:transform .15s}
 .wish-act button:hover{transform:scale(1.12);background:#ffeaf2}
+
+/* ===== SETTINGS PANEL ===== */
+:root{--panel:#fffafc;--segbg:#f8e6ee}
+.cog{position:fixed;left:16px;bottom:16px;z-index:9;width:48px;height:48px;border-radius:50%;border:1px solid #fff;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:22px;line-height:1;box-shadow:0 10px 30px #d79ab640;transition:transform .5s var(--spring)}
+.cog:hover{transform:rotate(60deg) scale(1.06)}.cog.open{transform:rotate(90deg)}
+.settings{position:fixed;left:16px;bottom:74px;z-index:9;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 100px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:18px 18px 16px;box-shadow:0 25px 70px #513c4d44;opacity:0;visibility:hidden;transform:translateY(14px) scale(.96);transform-origin:bottom left;transition:opacity .25s,visibility .25s,transform .35s var(--spring)}
+.settings.open{opacity:1;visibility:visible;transform:none}
+.st-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.st-head b{font:700 20px 'Baloo 2';color:var(--rose)}
+.st-x{border:0;background:var(--pink2);color:var(--rose);width:30px;height:30px;border-radius:50%;font-size:18px}
+.st-row{padding:11px 0;border-bottom:1px dashed var(--line)}.st-row:last-of-type{border-bottom:0}
+.st-row>label:first-child{display:flex;justify-content:space-between;font:700 12px 'DM Sans';letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.st-row small{display:block;margin-top:7px;font-size:11px;line-height:1.5;color:var(--muted)}
+.seg{display:flex;gap:4px;background:var(--segbg);padding:4px;border-radius:14px}
+.seg button{flex:1;border:0;background:transparent;padding:8px 4px;border-radius:10px;font:700 12px 'DM Sans',sans-serif;color:var(--muted);transition:background .2s,color .2s}
+.seg button.on{background:var(--grad);color:#fff;box-shadow:0 4px 12px #e79ab955}
+.st-vol{display:flex;align-items:center;gap:10px}.st-vol .vol{flex:1;min-width:0}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;font-size:13px;color:var(--ink);cursor:pointer}
+.sw input{-webkit-appearance:none;appearance:none;width:42px;height:24px;border-radius:99px;background:#ead3de;position:relative;cursor:pointer;flex:none;transition:background .25s;margin:0}
+.sw input:before{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0003;transition:transform .3s var(--spring)}
+.sw input:checked{background:linear-gradient(135deg,#f7a1c2,#c9b4f5)}.sw input:checked:before{transform:translateX(18px)}
+.settings .small-btn{margin-top:10px;width:100%}
+html.theming,html.theming *{transition:background-color .45s,color .45s,border-color .45s,box-shadow .45s!important}
+/* effect switches */
+html.no-deco .ambient,html.no-deco .sky,html.no-deco .garland{visibility:hidden!important}
+html.no-deco .sky *{animation-play-state:paused!important}
+html.no-cats .cat,html.no-cats .cat-visit,html.no-cats .cat-bar,html.no-cats .walker,html.no-cats .paw,html.no-cats .cat-peek,html.no-cats .nap-cat,html.no-cats .zzz{visibility:hidden!important}
+html.no-cursor .trail,html.no-cursor .ripple{visibility:hidden!important}
+html.calm *,html.calm *:before,html.calm *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+html.calm .ambient,html.calm .sky,html.calm .garland{visibility:hidden!important}
+
+/* ===== DARK THEME ===== */
+html[data-theme=dark]{color-scheme:dark;--pink2:#3a2535;--rose:#f3a5c6;--ink:#eadff0;--muted:#a898b2;--cream:#1a1422;--line:#3a2c47;--shadow:0 18px 50px #0006;--glass:#241b30b8;--panel:#241c30;--segbg:#1b1424}
+html[data-theme=dark] body{background:radial-gradient(circle at 9% 8%,#2d1830 0,transparent 30%),radial-gradient(circle at 92% 19%,#1d1a38 0,transparent 32%),#150f1d}
+html[data-theme=dark] body:before{background:radial-gradient(circle,#7a2f5a66,transparent 65%)}
+html[data-theme=dark] body:after{background:radial-gradient(circle,#4a3a9a55,transparent 65%)}
+html[data-theme=dark] ::selection{background:#6b3a5a}
+html[data-theme=dark] ::-webkit-scrollbar-thumb{background:#4d3a5c;border-color:#150f1d}
+html[data-theme=dark] .topbar{border-color:#ffffff14;box-shadow:0 8px 30px #0006}
+html[data-theme=dark] .brand{color:#f3a5c6}html[data-theme=dark] .brand span{color:#f58fb6}
+html[data-theme=dark] .nav button{color:#b9a6c4}html[data-theme=dark] .nav button:hover{background:#34243f;color:#ffc2da}
+html[data-theme=dark] .nav button.active,html[data-theme=dark] .nav button.active:hover{background:var(--grad);color:#fff}
+html[data-theme=dark] .btn.secondary{background:#2a2036;color:#f3a5c6;border-color:#4a3558}
+html[data-theme=dark] .small-btn{background:#2a2036;border-color:#493556;color:#f3a5c6}html[data-theme=dark] .small-btn:hover{background:#352644}
+html[data-theme=dark] .eyebrow,html[data-theme=dark] .memory-body small{color:#e49bbd}
+html[data-theme=dark] .hero{background:linear-gradient(120deg,#2a1830,#1f1b3a,#2a1830);background-size:220% 220%;border-color:#ffffff14;box-shadow:var(--shadow),inset 0 1px 0 #ffffff12}
+html[data-theme=dark] .hero:after{color:#ffffff10}
+html[data-theme=dark] .hero h1{color:#f6e4ee}html[data-theme=dark] .hero p{color:#b9a6c4}
+html[data-theme=dark] .section-head h2{color:#f2dfe9;text-shadow:0 2px 24px #7a2f5a66}
+html[data-theme=dark] .card{background:#231b2e;border-color:#3a2c47;box-shadow:0 10px 30px #0004}
+html[data-theme=dark] .card:not(.envelope){background:#241c30d9;border-color:#ffffff12;box-shadow:inset 0 1px 0 #ffffff0d,0 12px 34px #0005}
+html[data-theme=dark] .card h3{color:#f0d6e4}html[data-theme=dark] .card p{color:#b4a2bd}
+html[data-theme=dark] .grid .card:hover,html[data-theme=dark] .memory:hover{box-shadow:0 24px 50px #0006,0 0 42px #7a5ad944}
+html[data-theme=dark] .tile-icon{background:linear-gradient(145deg,#3a2540,#2b2750)}
+html[data-theme=dark] .memory-photo,html[data-theme=dark] .polaroid-img{background:linear-gradient(135deg,#3a2540,#2b2750,#3a2540);background-size:200% 200%}
+html[data-theme=dark] .envelope{background:linear-gradient(145deg,#2a2034,#261f3e)}
+html[data-theme=dark] .envelope:before{background:linear-gradient(160deg,#3d2748,#2d2a55)}
+html[data-theme=dark] .quiz-progress{background:#35273f}
+html[data-theme=dark] .answer{background:#2a2036;border-color:#4a3558;color:#f0bcd5}html[data-theme=dark] .answer:hover{background:#372a45}
+html[data-theme=dark] .answer.right{background:linear-gradient(135deg,#183326,#1f2b27);border-color:#3f8c63;color:#8fe0b3}
+html[data-theme=dark] .answer.miss{background:#3a241f;border-color:#8a4f3a;color:#f2a98f}
+html[data-theme=dark] .heart-target{background:linear-gradient(145deg,#2f2339,#2a2748);border-color:#4a3558;color:#f08db1;box-shadow:0 6px 14px #0004}
+html[data-theme=dark] .heart-target:disabled{color:#7d6a8a}
+html[data-theme=dark] .heart-target.revealed{background:#2a2036}
+html[data-theme=dark] .heart-target.found{background:linear-gradient(145deg,#5a4a1f,#4a2a40)}
+html[data-theme=dark] .heart-target.collected{background:linear-gradient(145deg,#ffb7d0,#f58fb6);color:#fff;border-color:transparent}
+html[data-theme=dark] .reward{background:#2b2034;border-color:#6a4a62;color:#f0bcd5}
+html[data-theme=dark] .wish{background:linear-gradient(145deg,#2a2238,#2b2034);border-color:#40335a;color:#c7b0e0}
+html[data-theme=dark] .wish.revealed{background:linear-gradient(145deg,#3a2438,#2d2850)}
+html[data-theme=dark] .wish-act button{background:#2a2036;color:#f3a5c6}
+html[data-theme=dark] .track-row{border-color:#35273f}html[data-theme=dark] .track-row:hover{background:#2c2238}
+html[data-theme=dark] .track-row.active{color:#f3a5c6;background:linear-gradient(90deg,#3a2438,transparent)}
+html[data-theme=dark] .round{background:#33243f;color:#f3a5c6}html[data-theme=dark] .round:hover{background:#40304f}
+html[data-theme=dark] .lp-main{background:linear-gradient(135deg,#f7a1c2,#c9b4f5);color:#fff}
+html[data-theme=dark] .secret input,html[data-theme=dark] .memory-edit input,html[data-theme=dark] .memory-edit textarea,html[data-theme=dark] .wish-add input,html[data-theme=dark] .memory-edit select{background:#1c1626;border-color:#4a3558;color:var(--ink)}
+html[data-theme=dark] .letter-paper{background:linear-gradient(#2a2234,#261f33);border-color:#4a3558;box-shadow:0 12px 30px #0005}
+html[data-theme=dark] .modal{background:#0a0610aa}
+html[data-theme=dark] .modal-box{background:#241c30;box-shadow:0 25px 80px #000a}
+html[data-theme=dark] .modal-box h3{color:#f2dfe9}html[data-theme=dark] .modal-copy{color:#cdbdd6}
+html[data-theme=dark] .close{background:#33243f;color:#f3a5c6}
+html[data-theme=dark] .intro{background:linear-gradient(135deg,#2a1530,#1d1a3a 65%,#251a2c)}
+html[data-theme=dark] .intro h1{color:#f6e4ee}html[data-theme=dark] .intro p{color:#b9a6c4}
+html[data-theme=dark] .intro-card:before{background:radial-gradient(circle,#ffffff12,transparent 65%)}
+html[data-theme=dark] .footer{color:#9c86a8}
+html[data-theme=dark] .cat-say{background:#2a2036;border-color:#4a3558;color:#f0bcd5}
+html[data-theme=dark] .cat-say:after{background:#2a2036;border-color:#4a3558}
+html[data-theme=dark] .theme-player{background:#241c30e6;border-color:#ffffff14;box-shadow:0 10px 30px #0006}
+html[data-theme=dark] .tp-txt b{color:#f0d6e4}html[data-theme=dark] .tp-txt small,html[data-theme=dark] #themeHint,html[data-theme=dark] .lp-seek,html[data-theme=dark] .tp-seek{color:#c79ab5}
+html[data-theme=dark] input[type=range].seek,html[data-theme=dark] input[type=range].vol{background:linear-gradient(to right,#f08db1 var(--p,0%),#4a3a58 var(--p,0%))}
+html[data-theme=dark] .sp-tab{background:#2a2036;border-color:#4a3558;color:#f0bcd5}
+html[data-theme=dark] .sp-tab span{background:#3a2a46;color:#f3a5c6}html[data-theme=dark] .sp-tab:hover{background:#33263f}
+html[data-theme=dark] .sp-tab.on{background:linear-gradient(135deg,#f7a1c2,#c9b4f5);color:#fff;border-color:transparent}
+html[data-theme=dark] .sp-tab.on span{background:#ffffff40;color:#fff}
+html[data-theme=dark] .cloud,html[data-theme=dark] .cloud:before,html[data-theme=dark] .cloud:after{background:#3a2f55}
+html[data-theme=dark] .cloud{opacity:.32;filter:drop-shadow(0 12px 18px #0006)}
+html[data-theme=dark] .sky:before{background:linear-gradient(transparent,#3a1d4088 70%,#24204a88)}
+html[data-theme=dark] .sky{background-image:radial-gradient(1.6px 1.6px at 12% 18%,#fffc,transparent),radial-gradient(1.4px 1.4px at 28% 52%,#fff9,transparent),radial-gradient(1.8px 1.8px at 44% 12%,#ffe3f0cc,transparent),radial-gradient(1.4px 1.4px at 61% 38%,#fff9,transparent),radial-gradient(1.7px 1.7px at 78% 20%,#fffc,transparent),radial-gradient(1.4px 1.4px at 90% 58%,#ffe3f0aa,transparent),radial-gradient(1.5px 1.5px at 8% 72%,#fff8,transparent),radial-gradient(1.5px 1.5px at 70% 78%,#fff8,transparent)}
+html[data-theme=dark] .sky .spark,html[data-theme=dark] .spark{color:#ffd6ea}
+html[data-theme=dark] .cog{border-color:#ffffff14;box-shadow:0 10px 30px #0006}
+html[data-theme=dark] .sw input{background:#4a3a58}
+html[data-theme=dark] .sw input:checked{background:linear-gradient(135deg,#f7a1c2,#c9b4f5)}
+html[data-theme=dark] .settings{box-shadow:0 25px 70px #000a}
 </style></head>
 <body>
 <div class="ambient" id="ambient"></div>
@@ -257,6 +358,21 @@ body:after{animation:drift 28s ease-in-out infinite alternate-reverse,hueSwing 4
 <div class="card" style="margin-top:17px"><h3>Local playlist <small id="trackCount" style="font:500 12px 'DM Sans';color:#a98d9d"></small></h3><div id="trackList"><p>Sao hong có bài nào hết trơn z hảaaa.</p></div></div></section>
 <section class="section" id="secret"><div class="section-head"><div><div class="eyebrow">Suỵt đây là góc bí mật của bọn tui</div><h2>Phòng bí mật 🔐</h2><p>Có một lá thư bí mật được giấu ở đây dành cho Elly thoai.</p></div></div><div class="card secret"><div style="font-size:54px">🗝️</div><h3 id="secretTitle">Một bí mật nho nhỏ đang chờ đón</h3><p id="secretPrompt">Nhập ngày đặc biệt của chúng ta nhé.</p><input id="secretInput" type="password" placeholder="Ngày hốm đấyyyy"><br><button class="btn" onclick="unlockSecret()">Vừng ởi mở raaaaa ♡</button><div class="secret-letter" id="secretLetter"><div style="font-size:36px;margin:16px">💌</div><div class="letter-paper"><div class="eyebrow">Dành riêng cho em Nhí</div><h3>Một lá thư em hy vọng chị sẽ giữ mãi bên mình</h3><p id="secretLetterText">Em hy vọng là chúng ta sẽ mãi ở bên nhau dù bất kể cãi nhau hay bất đồng quan điểm, chúng ta sẽ dành mọi sự nuông chiều yêu thương cho nhau trao cho nhau những cái ôm nồng nàn đầy tình thương mà chúng ta gửi gắm để cầu mong cho hạnh phúc và tương lai của chị và em. Em sẽ mãi yêu chị, chị Nhi ạ, dù là hiện tại hay tương lai đều sẽ như vậy ạ, tình yêu em dành cho chị rất rộng lớn ạ, nó như là vũ trụ ạ, nó rất to lớn những vẫn mãi sẽ tiếp tục rộng lớn(fact). Để tóm gọn lại là em yêu chị, em thương chị, chị là tất cả đối với em, là người em thương, là người em mong được bước vào cùng lễ đường, là người mà em mong sẽ làm mẹ cho những đứa con sau này của chúng ta.  ♡</p><div style="text-align:right;color:#bd7a9b;font-family:'Playfair Display';font-style:italic">Và luôn luôn sẽ mãi yêu thương chị ạ, kính gửi từ Nguyễn Tuấn Khoa ♡</div></div></div></div></section>
 </main><footer class="footer">Được làm bởi những tâm tư và tình cảm♡</footer></div>
+<button class="cog" id="cogBtn" aria-label="Cài đặt" aria-expanded="false" title="Cài đặt">⚙️</button>
+<div class="settings" id="settingsPanel" role="dialog" aria-label="Cài đặt">
+ <div class="st-head"><b>⚙️ Cài đặt</b><button class="st-x" id="stClose" aria-label="Đóng">×</button></div>
+ <div class="st-row"><label>Giao diện</label><div class="seg" id="segTheme"><button data-v="light">☀️ Sáng</button><button data-v="dark">🌙 Tối</button><button data-v="auto">🖥️ Tự động</button></div></div>
+ <div class="st-row"><label>Âm lượng cả trang <span id="mvVal">100%</span></label><div class="st-vol"><button class="round" id="mvMute" aria-label="Tắt tiếng">🔊</button><input type="range" class="vol" id="mvRange" min="0" max="100" value="100"></div><small>Chỉnh nhạc nền và danh sách nhạc. Spotify thì chỉnh trong ô Spotify nha.</small></div>
+ <div class="st-row"><label>Hẹn giờ tắt nhạc</label><div class="seg" id="segSleep"><button data-v="0">Tắt</button><button data-v="15">15p</button><button data-v="30">30p</button><button data-v="60">60p</button></div><small id="sleepInfo"></small></div>
+ <div class="st-row"><label>Hiệu ứng</label>
+  <label class="sw"><span>☁️ Mây, tim, sao bay bay</span><input type="checkbox" id="stDeco"></label>
+  <label class="sw"><span>🐱 Mèo con</span><input type="checkbox" id="stCats"></label>
+  <label class="sw"><span>✨ Lấp lánh khi chạm</span><input type="checkbox" id="stCursor"></label>
+  <label class="sw"><span>🧘 Giảm chuyển động</span><input type="checkbox" id="stCalm"></label>
+ </div>
+ <div class="st-row"><label>Cỡ chữ</label><div class="seg" id="segSize"><button data-v="0.9">A-</button><button data-v="1">A</button><button data-v="1.12">A+</button><button data-v="1.25">A++</button></div></div>
+ <button class="small-btn" id="stReset">↺ Đặt lại cài đặt</button>
+</div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div><div class="polaroid-ov" id="polaroidOv"><div class="polaroid" role="dialog" aria-modal="true" aria-label="Photo"><button class="polaroid-x" id="polaroidX" aria-label="Close">×</button><div class="polaroid-img" id="polaroidImg"></div><div class="polaroid-cap" id="polaroidCap"></div></div></div><div class="toast" id="toast"></div>
 <script>
 // PERSONALIZE EVERYTHING HERE. Replace the sample name, captions, messages, and password.
@@ -911,5 +1027,70 @@ function lwBindVol(a,vol,mute,onSet){
    if(!ap.paused)ap.pause();
   }
  },0));
+})();
+
+/* ===== SETTINGS (cog wheel): theme, page volume, sleep timer, effects, text size ===== */
+(()=>{
+ const KEY='lw-settings',DEF={theme:'light',master:1,deco:true,cats:true,cursor:true,calm:false,size:1};
+ let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+ const q=id=>document.getElementById(id),root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)'),meta=document.querySelector('meta[name=theme-color]');
+ const cog=q('cogBtn'),panel=q('settingsPanel');
+
+ /* theme */
+ const applyTheme=anim=>{const dark=S.theme==='dark'||(S.theme==='auto'&&mq.matches);
+  if(anim){root.classList.add('theming');setTimeout(()=>root.classList.remove('theming'),520)}
+  root.dataset.theme=dark?'dark':'light';if(meta)meta.content=dark?'#150f1d':'#fff0f6'};
+ if(mq.addEventListener)mq.addEventListener('change',()=>{if(S.theme==='auto')applyTheme(true)});
+
+ /* page volume: scales the theme song + playlist player; sliders elsewhere keep working as before */
+ const vd=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'volume');let fadeK=1;const wrapped=[];
+ const eff=()=>Math.min(1,Math.max(0,S.master*fadeK));
+ const wrap=a=>{if(!a||a._lwWrapped)return;let u=vd.get.call(a);a._lwWrapped=true;
+  Object.defineProperty(a,'volume',{configurable:true,get:()=>u,set:v=>{u=Math.min(1,Math.max(0,+v||0));vd.set.call(a,u*eff())}});
+  wrapped.push(()=>vd.set.call(a,u*eff()));vd.set.call(a,u*eff())};
+ const applyVol=()=>wrapped.forEach(f=>f());
+ wrap(window.themeAudio);wrap(q('audioPlayer'));setTimeout(()=>{wrap(window.themeAudio);wrap(q('audioPlayer'))},1500);
+ const mvR=q('mvRange'),mvV=q('mvVal'),mvM=q('mvMute');let lastMaster=S.master>0?S.master:1;
+ const paintMaster=()=>{const p=Math.round(S.master*100);mvR.value=p;mvR.style.setProperty('--p',p+'%');mvV.textContent=p+'%';mvM.textContent=p===0?'🔇':p<50?'🔉':'🔊'};
+ mvR.oninput=()=>{S.master=mvR.value/100;if(S.master>0)lastMaster=S.master;applyVol();paintMaster();save()};
+ mvM.onclick=()=>{if(S.master>0){lastMaster=S.master;S.master=0}else S.master=lastMaster||1;applyVol();paintMaster();save()};
+
+ /* sleep timer */
+ let sleepT=null,sleepEnd=0,sleepMin='0';const info=q('sleepInfo');
+ const fmt=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ const stopSpotify=()=>{const f=document.querySelector('#spotifyEmbed iframe');if(!f)return;const src=f.src;f.src='about:blank';setTimeout(()=>{f.src=src},60)};
+ const sleepNow=()=>{const t0=Date.now(),D=8000,id=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/D);fadeK=1-k;applyVol();
+  if(k>=1){clearInterval(id);[window.themeAudio,q('audioPlayer')].forEach(a=>a&&!a.paused&&a.pause());stopSpotify();fadeK=1;applyVol();toast('Nhạc đã tự tắt rồi, ngủ ngon nhaaa 🌙')}},100)};
+ const paintSleep=()=>{info.textContent=sleepEnd?'Nhạc sẽ tự tắt lúc '+fmt(sleepEnd)+' 🌙':''};
+ let markSleep;
+ const setSleep=v=>{clearTimeout(sleepT);sleepT=null;sleepEnd=0;sleepMin=String(v);const m=+v;
+  if(m>0){sleepEnd=Date.now()+m*60000;sleepT=setTimeout(()=>{sleepT=null;sleepEnd=0;sleepMin='0';markSleep();paintSleep();sleepNow()},m*60000)}
+  paintSleep()};
+
+ /* segmented buttons */
+ const seg=(id,get,set)=>{const el=q(id),mark=()=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(b.dataset.v)===String(get())));
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);mark()};mark();return mark};
+ const markTheme=seg('segTheme',()=>S.theme,v=>{S.theme=v;applyTheme(true);save()});
+ markSleep=seg('segSleep',()=>sleepMin,setSleep);
+ const app=document.querySelector('.app');
+ const applySize=()=>{if(app)app.style.zoom=S.size==1?'':S.size};
+ const markSize=seg('segSize',()=>S.size,v=>{S.size=+v;applySize();save()});
+
+ /* effect switches */
+ const FX=[['stDeco','deco','no-deco',true],['stCats','cats','no-cats',true],['stCursor','cursor','no-cursor',true],['stCalm','calm','calm',false]];
+ const applyFx=()=>FX.forEach(([id,k,cls,on])=>{const el=q(id);el.checked=!!S[k];root.classList.toggle(cls,on?!S[k]:!!S[k])});
+ FX.forEach(([id,k])=>{q(id).onchange=e=>{S[k]=e.target.checked;applyFx();save()}});
+
+ /* panel open/close */
+ const setOpen=o=>{panel.classList.toggle('open',o);cog.classList.toggle('open',o);cog.setAttribute('aria-expanded',o)};
+ cog.onclick=e=>{e.stopPropagation();setOpen(!panel.classList.contains('open'))};
+ q('stClose').onclick=()=>setOpen(false);
+ document.addEventListener('click',e=>{if(!panel.contains(e.target)&&!cog.contains(e.target))setOpen(false)});
+ addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
+
+ q('stReset').onclick=()=>{S={...DEF};lastMaster=1;applyTheme(true);applyVol();paintMaster();applyFx();applySize();markTheme();markSize();setSleep('0');markSleep();save();toast('Đã đặt lại cài đặt rồi nè ♡')};
+
+ applyTheme(false);applyFx();applySize();paintMaster();paintSleep();
 })();
 </script></body></html>
