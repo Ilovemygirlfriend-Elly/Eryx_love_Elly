@@ -580,7 +580,8 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
 (()=>{
  const LT=SB.letterTable||'letters',WT=SB.wishTable||'wishes',SONGB=SB.songBucket||'music',SONGT=SB.songTable||'songs';
  let savedLetters=[],savedWishes=[];
- const letters=()=>[...CONFIG.letters,...savedLetters],wishes=()=>[...CONFIG.wishes.map(text=>({text})),...savedWishes];
+ const LK=SB.lockTable||'letter_locks';let locks={};try{if(!sbOn)locks=JSON.parse(localStorage.getItem('lw-locks')||'{}')}catch{}
+ const letters=()=>[...CONFIG.letters.map((l,i)=>locks['cfg:'+i]?{...l,password_hash:locks['cfg:'+i]}:l),...savedLetters],wishes=()=>[...CONFIG.wishes.map(text=>({text})),...savedWishes];
  const get=async t=>(await sbOK(await fetch(`${SB_URL}/rest/v1/${t}?select=*&order=created_at.asc`,{headers:sbHead()}))).json();
  const post=async(t,row)=>((await(await sbOK(await fetch(`${SB_URL}/rest/v1/${t}`,{method:'POST',headers:sbHead({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)}))).json())[0])||row;
  const patch=async(t,q,v)=>sbOK(await fetch(`${SB_URL}/rest/v1/${t}?${q}`,{method:'PATCH',headers:sbHead({'Content-Type':'application/json'}),body:JSON.stringify(v)}));
@@ -603,7 +604,7 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
  const opened={};
 
  renderLetters=function(){$('letterGrid').innerHTML=letters().map((l,i)=>`<article class="card envelope" onclick="openLetter(${i})"><div class="env">${escapeHTML(l.icon)}</div><h3>${escapeHTML(l.title)}</h3><p>${isLocked(l)?'🔒 Cần mật khẩu để mở nà':'Ấn để mở nà ♡'}</p></article>`).join('')};
- const showLetter=(i,l,text)=>openModal(escapeHTML(l.icon)+' '+escapeHTML(l.title),escapeHTML(text)+(i>=CONFIG.letters.length?`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="small-btn" onclick="editLetter(${i})">Edit ✎</button><button class="small-btn" onclick="deleteLetter(${i})">🗑 Xóa thư</button></div>`:''));
+ const showLetter=(i,l,text)=>openModal(escapeHTML(l.icon)+' '+escapeHTML(l.title),escapeHTML(text)+(i>=CONFIG.letters.length?`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="small-btn" onclick="editLetter(${i})">Edit ✎</button><button class="small-btn" onclick="deleteLetter(${i})">🗑 Xóa thư</button></div>`:`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${l.password_hash?`<button class="small-btn" onclick="lockLetter(${i})">🔒 Đổi mật khẩu</button><button class="small-btn" onclick="removeLock(${i})">🔓 Bỏ khóa</button>`:`<button class="small-btn" onclick="lockLetter(${i})">🔒 Khóa thư</button>`}</div>`));
  const askPw=(i,l,mode)=>{openModal('🔒 '+escapeHTML(l.title),`<div class="memory-edit"><p style="margin:0">Lá thư này có mật khẩu nè, nhập vô để mở nhaaa ♡</p><input id="ltPw" type="password" placeholder="Nhập mật khẩu…" autocomplete="off" onkeydown="if(event.key==='Enter')unlockLetter(${i},'${mode}')"><button class="btn" onclick="unlockLetter(${i},'${mode}')">Mở thư ♡</button></div>`);setTimeout(()=>{const x=$('ltPw');x&&x.focus()},50)};
  window.unlockLetter=async(i,mode)=>{
   const l=letters()[i],inp=$('ltPw'),pw=inp?inp.value:'';
@@ -623,7 +624,31 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
   if(isLocked(l)){if(opened[i]){form('✎ Chỉnh sửa thư ó',{...l,message:opened[i].text},i,opened[i].pw)}else askPw(i,l,'edit');return}
   form('✎ Chỉnh sửa thư ó',l,i);
  };
-window.deleteLetter=i=>{
+/* lock the letters that are already in the file: the password hash is kept in the letter_locks table (or on this device when Supabase is off) */
+ const keepLock=async(key,hash)=>{
+  if(sbOn){
+   if(hash)await sbOK(await fetch(`${SB_URL}/rest/v1/${LK}`,{method:'POST',headers:sbHead({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({letter_key:key,password_hash:hash})}));
+   else await sbOK(await fetch(`${SB_URL}/rest/v1/${LK}?letter_key=eq.${encodeURIComponent(key)}`,{method:'DELETE',headers:sbHead()}));
+  }
+  if(hash)locks[key]=hash;else delete locks[key];
+  if(!sbOn){try{localStorage.setItem('lw-locks',JSON.stringify(locks))}catch{}}
+ };
+ window.lockLetter=i=>{
+  const l=letters()[i];if(!l||i>=CONFIG.letters.length)return;
+  openModal('🔒 '+escapeHTML(l.title),`<div class="memory-edit"><p style="margin:0">${l.password_hash?'Nhập mật khẩu mới cho lá thư này nhaaa':'Đặt mật khẩu để khóa lá thư này nhaaa'}</p><input id="lkPw" type="password" autocomplete="new-password" placeholder="Mật khẩu…" onkeydown="if(event.key==='Enter')saveLock(${i})"><label style="font-size:12px;color:#9a8492;display:flex;gap:6px;align-items:center"><input type="checkbox" onchange="$('lkPw').type=this.checked?'text':'password'" style="width:auto"> Hiện mật khẩu</label><small style="color:#9a8492;line-height:1.5">Mật khẩu chỉ khóa trên trang web thôi, nội dung thư vẫn nằm trong file code nha.</small><button class="btn" onclick="saveLock(${i})">Khóa thư ♡</button></div>`);
+  setTimeout(()=>{const x=$('lkPw');x&&x.focus()},50);
+ };
+ window.saveLock=async i=>{
+  const pw=($('lkPw').value||'');if(!pw){toast('Nhập mật khẩu đã nè ♡');return}
+  if(!canCrypto()){toast('Trình duyệt này không hỗ trợ đặt mật khẩu (cần https hoặc localhost).');return}
+  try{await keepLock('cfg:'+i,await makeHash(pw))}catch(err){toast('Không khóa được thư: '+err.message);return}
+  delete opened[i];closeModal();renderLetters();toast('Thư đã được khóa bằng mật khẩu 🔒');
+ };
+ window.removeLock=async i=>{
+  try{await keepLock('cfg:'+i,null)}catch(err){toast('Không bỏ khóa được: '+err.message);return}
+  delete opened[i];closeModal();renderLetters();toast('Đã bỏ khóa thư rồi nè 🔓');
+ };
+ window.deleteLetter=i=>{
   const l=letters()[i];if(!l||i<CONFIG.letters.length)return;
   openModal('🗑 Xóa thư?',`<div class="memory-edit"><p style="margin:0">Xóa lá thư <b>${escapeHTML(l.title)}</b> thật hông? Xóa rồi là mất luôn${sbOn?' cho cả hai người':''} đó nha.</p><button class="btn" onclick="confirmDeleteLetter(${i})">Xóa luôn đi</button><button class="small-btn" onclick="closeModal()">Thôi giữ lại</button></div>`);
  };
@@ -711,6 +736,7 @@ window.deleteLetter=i=>{
  /* ---- load everything shared ---- */
  if(sbOn){
   get(LT).then(r=>{savedLetters=r;renderLetters()}).catch(err=>{console.warn(err);toast('Could not load the shared letters.')});
+  get(LK).then(r=>{locks={};r.forEach(x=>{locks[x.letter_key]=x.password_hash});renderLetters()}).catch(err=>console.warn('letter_locks table missing? run the SQL setup',err));
   get(WT).then(r=>{savedWishes=r;renderWishes()}).catch(err=>{console.warn(err);toast('Could not load the shared wishes.')});
   loadTheme();
  }
