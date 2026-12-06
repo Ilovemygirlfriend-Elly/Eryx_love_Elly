@@ -594,7 +594,12 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
  const deriveKey=async(pw,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},await crypto.subtle.importKey('raw',TE.encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
  const lockText=async(text,pw)=>{const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await deriveKey(pw,salt),TE.encode(text));return PFX+toB64(salt)+':'+toB64(iv)+':'+toB64(ct)};
  const unlockText=async(msg,pw)=>{const [s,iv,ct]=msg.slice(PFX.length).split(':');return TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(iv)},await deriveKey(pw,fromB64(s)),fromB64(ct)))};
- const isLocked=l=>!!l&&typeof l.message==='string'&&l.message.startsWith(PFX);
+ const isLegacy=l=>!!l&&typeof l.message==='string'&&l.message.startsWith(PFX); // old encrypted letters
+ const isLocked=l=>!!l&&(!!l.password_hash||isLegacy(l));
+ // new letters: the message stays readable text in Supabase; only a salted hash of the password is stored (column password_hash)
+ const hashPw=async(pw,salt)=>toB64(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},await crypto.subtle.importKey('raw',TE.encode(pw),'PBKDF2',false,['deriveBits']),256));
+ const makeHash=async pw=>{const salt=crypto.getRandomValues(new Uint8Array(16));return toB64(salt)+':'+await hashPw(pw,salt)};
+ const checkHash=async(pw,stored)=>{const [s,h]=String(stored).split(':');return (await hashPw(pw,fromB64(s)))===h};
  const opened={};
 
  renderLetters=function(){$('letterGrid').innerHTML=letters().map((l,i)=>`<article class="card envelope" onclick="openLetter(${i})"><div class="env">${escapeHTML(l.icon)}</div><h3>${escapeHTML(l.title)}</h3><p>${isLocked(l)?'🔒 Cần mật khẩu để mở nà':'Ấn để mở nà ♡'}</p></article>`).join('')};
@@ -603,7 +608,7 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
  window.unlockLetter=async(i,mode)=>{
   const l=letters()[i],inp=$('ltPw'),pw=inp?inp.value:'';
   if(!l||!pw){toast('Nhập mật khẩu đã nè ♡');return}
-  try{const text=await unlockText(l.message,pw);opened[i]={pw,text};if(mode==='edit')form('✎ Chỉnh sửa thư ó',{...l,message:text},i,pw);else showLetter(i,l,text);if(typeof confetti==='function'&&mode!=='edit')try{confetti()}catch{}}
+  try{let text;if(isLegacy(l))text=await unlockText(l.message,pw);else{if(!await checkHash(pw,l.password_hash))throw new Error('bad');text=l.message}opened[i]={pw,text};if(mode==='edit')form('✎ Chỉnh sửa thư ó',{...l,message:text},i,pw);else showLetter(i,l,text);if(typeof confetti==='function'&&mode!=='edit')try{confetti()}catch{}}
   catch{toast('Sai mật khẩu rồi, thử lại nhaaa');if(inp){inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');inp.select()}}
  };
  openLetter=function(i){
@@ -611,7 +616,7 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
   if(isLocked(l)){if(!canCrypto()){toast('Trình duyệt này không hỗ trợ mở thư có mật khẩu (cần https).');return}askPw(i,l,'view');return}
   showLetter(i,l,l.message);
  };
- const form=(head,l,i,pw='')=>openModal(head,`<div class="memory-edit"><select id="ltI">${ICONS.map(e=>`<option ${e===l.icon?'selected':''}>${e}</option>`).join('')}</select><input id="ltT" value="${escapeHTML(l.title)}" placeholder="Viết một tựa đề đi ní"><textarea id="ltM" rows="7" placeholder="Viết lời chúc tình yêu hay gì cũm đượccccc…">${escapeHTML(l.message)}</textarea><input id="ltP" type="password" autocomplete="new-password" value="${escapeHTML(pw)}" placeholder="🔒 Mật khẩu (không bắt buộc)"><label style="font-size:12px;color:#9a8492;display:flex;gap:6px;align-items:center"><input type="checkbox" onchange="$('ltP').type=this.checked?'text':'password'" style="width:auto"> Hiện mật khẩu</label><small style="color:#9a8492;line-height:1.5">Để trống nếu muốn ai cũng mở được. Nếu quên mật khẩu thì sẽ không mở lại được lá thư đó đâu nha!</small><button class="btn" onclick="saveLetter(${i})">Save letter ♡</button>${i>=CONFIG.letters.length?`<button class="small-btn" onclick="deleteLetter(${i})">🗑 Xóa thư này</button>`:''}</div>`);
+ const form=(head,l,i,pw='')=>openModal(head,`<div class="memory-edit"><select id="ltI">${ICONS.map(e=>`<option ${e===l.icon?'selected':''}>${e}</option>`).join('')}</select><input id="ltT" value="${escapeHTML(l.title)}" placeholder="Viết một tựa đề đi ní"><textarea id="ltM" rows="7" placeholder="Viết lời chúc tình yêu hay gì cũm đượccccc…">${escapeHTML(l.message)}</textarea><input id="ltP" type="password" autocomplete="new-password" value="${escapeHTML(pw)}" placeholder="🔒 Mật khẩu (không bắt buộc)"><label style="font-size:12px;color:#9a8492;display:flex;gap:6px;align-items:center"><input type="checkbox" onchange="$('ltP').type=this.checked?'text':'password'" style="width:auto"> Hiện mật khẩu</label><small style="color:#9a8492;line-height:1.5">Để trống nếu muốn ai cũng mở được. Mật khẩu chỉ khóa trên trang web thôi, còn nội dung thư vẫn xem được trong Supabase nha.</small><button class="btn" onclick="saveLetter(${i})">Save letter ♡</button>${i>=CONFIG.letters.length?`<button class="small-btn" onclick="deleteLetter(${i})">🗑 Xóa thư này</button>`:''}</div>`);
  window.newLetter=()=>form('✍️ Viết thư mới nhá',{icon:'💌',title:'',message:''},-1);
  window.editLetter=i=>{
   const l=letters()[i];if(!l)return;
@@ -632,7 +637,8 @@ window.deleteLetter=i=>{
  window.saveLetter=async i=>{
   const v={icon:$('ltI').value,title:$('ltT').value.trim(),message:$('ltM').value.trim()},pw=$('ltP').value;
   if(!v.title||!v.message){toast('Một tiu đề và một lời nhắn nì ♡');return}
-  if(pw){if(!canCrypto()){toast('Trình duyệt này không hỗ trợ đặt mật khẩu (cần https hoặc localhost).');return}try{v.message=await lockText(v.message,pw)}catch(err){toast('Không khóa được thư: '+err.message);return}}
+  const had=i>=0&&!!(letters()[i]||{}).password_hash;
+  if(pw){if(!canCrypto()){toast('Trình duyệt này không hỗ trợ đặt mật khẩu (cần https hoặc localhost).');return}try{v.password_hash=await makeHash(pw)}catch(err){toast('Không khóa được thư: '+err.message);return}}else if(had)v.password_hash=null;
   try{if(i<0)savedLetters.push(sbOn?await post(LT,v):{...v,local:true});else{const l=letters()[i];Object.assign(l,v);if(l.id&&sbOn)await patch(LT,`id=eq.${l.id}`,v)}}catch(err){toast('Could not save: '+err.message);return}
   delete opened[i];
   closeModal();renderLetters();toast(pw?'Thư đã được khóa bằng mật khẩu 🔒':(sbOn?'Thư được lưu cho mọi người ♡':'Thư chỉ được hiển thị cho mỗi bạn thoi'));
