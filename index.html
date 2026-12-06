@@ -271,7 +271,7 @@ const CONFIG={
 const $=id=>document.getElementById(id);let rewards=new Set(),tracks=(CONFIG.localPlaylist||[]).map(t=>({...t,url:t.audioUrl})),trackIndex=0,shuffle=false,repeat=false;
 let spotifyItems=[],activeSpotify=-1;
 function enterWorld(){$('intro').classList.add('hide');toast('Welcome to your little world ♡')}
-$('introName').innerHTML=CONFIG.herName==='Your favorite person'?'Em <em>Nguyễn Bảo Nhi</em>':`${CONFIG.herName} <em>♡</em>`;
+$('introName').innerHTML=CONFIG.herName==='Your favorite person'?'Em <em>Nhí Nguyễn</em>':`${CONFIG.herName} <em>♡</em>`;
 function showPage(id){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'})}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
