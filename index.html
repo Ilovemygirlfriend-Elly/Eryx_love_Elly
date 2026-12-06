@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fff0f6"><title>Thế giới của chúng taa ♡</title>
+<meta name="theme-color" content="#fff0f6"><title>A Little World for You ♡</title>
 <meta name="description" content="A little world made just for you: memories, letters, games and music.">
-<meta property="og:title" content="Thế giới của chúng taaaaa ♡"><meta property="og:description" content="A little world made just for you: memories, letters, games and music."><meta property="og:type" content="website">
+<meta property="og:title" content="A Little World for You ♡"><meta property="og:description" content="A little world made just for you: memories, letters, games and music."><meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🎀%3C/text%3E%3C/svg%3E">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
@@ -135,6 +135,58 @@ input:focus,textarea:focus{border-color:#f2a2c2!important;box-shadow:0 0 0 4px #
 .cat-visit{position:fixed;bottom:0;width:104px;z-index:30;transform:translateY(112%);transition:transform .75s var(--spring)}.cat-visit.show{transform:translateY(30%)}
 .cat-visit .cat-say{left:50%;bottom:100%;margin-bottom:2px;transform:translateX(-50%) scale(0);transform-origin:50% 100%}.cat-visit .cat-say:after{left:50%;margin-left:-5px}.cat-visit.show .cat-say{transform:translateX(-50%) scale(1)}
 @media(max-width:700px){.cat-bar{width:64px;left:calc(50% - 32px)}.cat-visit{width:84px}}
+/* ===== LETTERS, WISHES, THEME SONG ===== */
+.wish-add{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.wish-add input{flex:1;min-width:220px;border:1px solid #f0d5e2;border-radius:12px;padding:12px 14px;outline:none;color:#604b59;font:inherit}
+.memory-edit select{width:100%;border:1px solid #f0d5e2;border-radius:12px;padding:10px 14px;font-size:22px;background:#fff;outline:none}
+#letters .section-head{align-items:flex-end;gap:14px;flex-wrap:wrap}
+.theme-player{position:fixed;right:16px;bottom:16px;z-index:40;display:none;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;background:#ffffffe6;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #fff;box-shadow:0 10px 30px #d79ab640;max-width:calc(100vw - 32px)}.theme-player.show{display:flex}
+.tp-txt small{display:block;font-size:10px;font-weight:700;letter-spacing:.06em;color:#b07c97}.tp-txt b{display:block;font-size:13px;color:#604b59;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-eq{display:flex;gap:2px;align-items:flex-end;height:16px}.tp-eq i{width:3px;height:100%;background:var(--pink);border-radius:2px;transform-origin:bottom;animation:eq .9s ease-in-out infinite;animation-play-state:paused}.theme-player.on .tp-eq i{animation-play-state:running}.tp-eq i:nth-child(2){animation-delay:-.3s}.tp-eq i:nth-child(3){animation-delay:-.6s}.tp-eq i:nth-child(4){animation-delay:-.15s}
+#themeHint{margin-top:14px;font-size:13px;color:#b07c97;display:none}
+/* ===== PLAYER CONTROLS ===== */
+input[type=range].seek,input[type=range].vol{-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;outline:none;cursor:pointer;margin:0;background:linear-gradient(to right,#f08db1 var(--p,0%),#f3dce8 var(--p,0%))}
+input[type=range].seek::-webkit-slider-thumb,input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #f08db1;box-shadow:0 2px 6px #d79ab655;transition:transform .15s}
+input[type=range].seek::-webkit-slider-thumb:hover,input[type=range].vol::-webkit-slider-thumb:hover{transform:scale(1.25)}
+input[type=range].seek::-moz-range-thumb,input[type=range].vol::-moz-range-thumb{width:8px;height:8px;border-radius:50%;background:#fff;border:3px solid #f08db1}
+input[type=range].seek::-moz-range-track,input[type=range].vol::-moz-range-track{background:transparent}
+.lp-seek,.tp-seek{display:flex;align-items:center;gap:9px;font-size:11px;color:#b07c97;font-variant-numeric:tabular-nums;margin:2px 0 10px}.lp-seek .seek,.tp-seek .seek{flex:1;min-width:0}
+.lp-row{flex-wrap:wrap;gap:8px}.lp-main{width:44px;height:44px;background:linear-gradient(135deg,#f7a1c2,#c9b4f5);color:#fff;font-size:15px;box-shadow:0 6px 14px #e9a4c277}
+.lp-vol{display:flex;align-items:center;gap:6px;margin-left:auto}.lp-vol .vol{width:90px}
+@media(max-width:560px){.lp-vol{margin-left:0;width:100%}.lp-vol .vol{flex:1;width:auto}}
+.theme-player{flex-direction:column;align-items:stretch;gap:0;border-radius:24px}.theme-player.open{padding:14px 14px 10px 16px;width:min(300px,calc(100vw - 32px))}
+.tp-row{display:flex;align-items:center;gap:10px}.tp-more{display:none;margin-bottom:10px}.theme-player.open .tp-more{display:block}.tp-ctl{display:flex;align-items:center;gap:7px}.tp-ctl .vol{flex:1;min-width:60px}
+/* ===== SPOTIFY SECTIONS ===== */
+.sp-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sp-tab{border:1px solid #f0d5e2;background:#fff;color:#a55f82;border-radius:999px;padding:9px 15px;font:600 13px 'DM Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.2s}
+.sp-tab span{background:#fff0f6;border-radius:999px;padding:1px 8px;font-size:11px;color:#b65f87}.sp-tab:hover{background:#fff6fa}
+.sp-tab.on{background:linear-gradient(135deg,#f7a1c2,#c9b4f5);color:#fff;border-color:transparent;box-shadow:0 6px 16px #e79ab955}.sp-tab.on span{background:#ffffff40;color:#fff}
+/* ===== EXTRA DREAMY + MORE CATS ===== */
+@keyframes dreamIn{from{opacity:0;filter:blur(8px);transform:translateY(14px)}}
+.section{animation:dreamIn .7s var(--ease) both}
+@keyframes hueSwing{50%{filter:hue-rotate(28deg)}}
+body:before{animation:drift 24s ease-in-out infinite alternate,hueSwing 40s ease-in-out infinite}
+body:after{animation:drift 28s ease-in-out infinite alternate-reverse,hueSwing 46s ease-in-out infinite reverse}
+.rainbow{position:absolute;left:-90px;bottom:-30px;width:560px;height:280px;background:radial-gradient(circle at 50% 100%,transparent 54%,#ffb3c855 55%,#ffe2a655 61%,#c9efc055 67%,#b8dcff55 73%,#d9c8ff55 79%,transparent 80%);animation:bob 9s ease-in-out infinite}
+.shoot{position:absolute;width:110px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,#ffd0e4aa,transparent);opacity:0;animation:shoot 1.7s ease-out forwards}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(-30deg)}12%{opacity:1}100%{opacity:0;transform:translate(-420px,240px) rotate(-30deg)}}
+.bubble{position:absolute;bottom:-60px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff 0 12%,#ffffff30 13% 40%,#e9d8ff22 60%,#ffd0e444 100%);border:1px solid #ffffffaa;box-shadow:inset 0 0 12px #fff8,0 0 14px #f6c1dc55;animation:bubbleUp linear forwards}
+@keyframes bubbleUp{0%{transform:translate(0,0);opacity:0}8%{opacity:1}50%{transform:translate(24px,-55vh)}100%{transform:translate(-10px,-118vh);opacity:.2}}
+.cloud.nap{opacity:.95!important}.nap-cat{position:absolute;left:20%;bottom:calc(100% + 34px);width:78px;pointer-events:none!important;cursor:default}.nap-cat .eyes{display:none}.nap-cat .joy-eyes{display:block}
+.zzz{position:absolute;left:62%;bottom:calc(100% + 70px);font:700 14px 'Baloo 2',sans-serif;color:#b79af0;opacity:0;animation:zUp 3.6s ease-in-out infinite}.zzz:nth-of-type(2){animation-delay:1.2s;font-size:11px}.zzz:nth-of-type(3){animation-delay:2.4s;font-size:9px}
+@keyframes zUp{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(16px,-34px) rotate(14deg)}}
+.walker{position:fixed;bottom:6px;left:0;width:60px;z-index:29;pointer-events:none;animation:walkR var(--t,16s) linear forwards}.walker.l{animation-name:walkL}
+@keyframes walkR{from{transform:translateX(-120px)}to{transform:translateX(calc(100vw + 120px))}}@keyframes walkL{from{transform:translateX(calc(100vw + 120px))}to{transform:translateX(-120px)}}
+.w-in{animation:hopWalk .55s ease-in-out infinite}@keyframes hopWalk{0%,100%{transform:rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+.paw{position:fixed;bottom:4px;font-size:12px;opacity:.7;pointer-events:none;z-index:28;animation:pawFade 3.2s ease-out forwards}@keyframes pawFade{to{opacity:0}}
+.trail{position:fixed;pointer-events:none;z-index:70;font-size:12px;transform:translate(-50%,-50%);animation:trail .9s ease-out forwards}@keyframes trail{to{opacity:0;transform:translate(-50%,calc(-50% + 18px)) scale(.3) rotate(40deg)}}
+.ripple{position:fixed;width:10px;height:10px;border:2px solid #f9a8c9;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:70;animation:ripple .6s ease-out forwards}@keyframes ripple{to{width:70px;height:70px;opacity:0}}
+.cat-peek{position:absolute;left:50%;bottom:calc(100% - 10px);width:92px;transform:translateX(-50%) translateY(40%) scale(.7);opacity:0;animation:peekUp .9s .5s var(--spring) forwards}@keyframes peekUp{to{transform:translateX(-50%);opacity:1}}
+.grid .card,.game-panel,.quizbox{position:relative}
+.grid .card:before,.grid .card:after,.game-panel:before,.game-panel:after,.quizbox:before,.quizbox:after{content:'';position:absolute;top:-10px;width:26px;height:24px;background:linear-gradient(#ffd9e8,#f7b6cf);clip-path:polygon(0 100%,50% 0,100% 100%);pointer-events:none;transition:transform .35s var(--spring)}
+.grid .card:before,.game-panel:before,.quizbox:before{left:26px;transform:rotate(-12deg)}.grid .card:after,.game-panel:after,.quizbox:after{right:26px;transform:rotate(12deg)}
+.grid .card:hover:before,.game-panel:hover:before,.quizbox:hover:before{transform:rotate(-22deg) translateY(-3px)}.grid .card:hover:after,.game-panel:hover:after,.quizbox:hover:after{transform:rotate(22deg) translateY(-3px)}
+.grid .card:hover,.memory:hover{box-shadow:0 24px 50px #d79ab633,0 0 0 1px #fff,0 0 42px #d9c8ff66}
+.section-head h2{text-shadow:0 2px 24px #ffd0e4}.section-head h2:after{content:'🐾 · · ✦';width:auto;height:auto;background:none;margin-top:8px;font-size:12px;letter-spacing:6px;opacity:.6;color:#c27c9d}
 </style></head>
 <body>
 <div class="ambient" id="ambient"></div>
@@ -174,9 +226,9 @@ input:focus,textarea:focus{border-color:#f2a2c2!important;box-shadow:0 0 0 4px #
  <div id="spotifyEmbed" style="margin-top:16px"></div>
 </div>
 <div class="section-head" style="margin-top:28px"><div><div class="eyebrow">Những bài hát được chọn dành cho thế giới của Nhí và meo meo</div><h2 style="font-size:25px">Bộ sưu tập nhạc của chúng ta</h2><p>Bài hát được thêm tự động từ playlist của chủ web nhó (Eryx bồ của Elly).</p></div></div>
-<div class="card player"><div class="album" id="albumArt">🎵</div><div><h3 id="trackName">Bài hát dành cho emmmm</h3><p id="trackHint">Chọn 1 bài hát từ danh sách local nà.</p><audio id="audioPlayer" controls style="width:100%;margin:6px 0"></audio><div class="track-controls"><button class="round" onclick="prevTrack()" title="Previous">⏮</button><button class="round" onclick="toggleShuffle()" id="shuffleBtn" title="Shuffle">🔀</button><button class="round" onclick="nextTrack()" title="Next">⏭</button><button class="round" onclick="toggleRepeat()" id="repeatBtn" title="Repeat">🔁</button></div></div></div>
+<div class="card player"><div class="album" id="albumArt">🎵</div><div><h3 id="trackName">A song for you</h3><p id="trackHint">Chọn 1 bài hát từ danh sách local nà.</p><audio id="audioPlayer" controls style="width:100%;margin:6px 0"></audio><div class="track-controls"><button class="round" onclick="prevTrack()" title="Previous">⏮</button><button class="round" onclick="toggleShuffle()" id="shuffleBtn" title="Shuffle">🔀</button><button class="round" onclick="nextTrack()" title="Next">⏭</button><button class="round" onclick="toggleRepeat()" id="repeatBtn" title="Repeat">🔁</button></div></div></div>
 <div class="card" style="margin-top:17px"><h3>Local playlist <small id="trackCount" style="font:500 12px 'DM Sans';color:#a98d9d"></small></h3><div id="trackList"><p>Sao hong có bài nào hết trơn z hảaaa.</p></div></div></section>
-<section class="section" id="secret"><div class="section-head"><div><div class="eyebrow">Suỵt đây là góc bí mật của bọn tui</div><h2>Phòng bí mật 🔐</h2><p>Có một lá thư bí mật được giấu ở đây dành cho Elly thoai.</p></div></div><div class="card secret"><div style="font-size:54px">🗝️</div><h3 id="secretTitle">Một bí mật nho nhỏ đang chờ đón</h3><p id="secretPrompt">Nhập ngày đặc biệt của chúng ta nhé.</p><input id="secretInput" type="password" placeholder="Ngày hôm đó đó"><br><button class="btn" onclick="unlockSecret()">Vừng ởi mở raaaaa ♡</button><div class="secret-letter" id="secretLetter"><div style="font-size:36px;margin:16px">💌</div><div class="letter-paper"><div class="eyebrow">Dành riêng cho em Nhí</div><h3>Một lá thư em hy vọng chị sẽ giữ mãi bên mình</h3><p id="secretLetterText">Em hy vọng là chúng ta sẽ mãi ở bên nhau dù bất kể cãi nhau hay bất đồng quan điểm, chúng ta sẽ dành mọi sự nuông chiều yêu thương cho nhau trao cho nhau những cái ôm nồng nàn đầy tình thương mà chúng ta gửi gắm để cầu mong cho hạnh phúc và tương lai của chị và em. Em sẽ mãi yêu chị, chị Nhi ạ, dù là hiện tại hay tương lai đều sẽ như vậy ạ, tình yêu em dành cho chị rất rộng lớn ạ, nó như là vũ trụ ạ, nó rất to lớn những vẫn mãi sẽ tiếp tục rộng lớn(fact). Để tóm gọn lại là em yêu chị, em thương chị, chị là tất cả đối với em, là người em thương, là người em mong được bước vào cùng lễ đường, là người mà em mong sẽ làm mẹ cho những đứa con sau này của chúng ta.  ♡</p><div style="text-align:right;color:#bd7a9b;font-family:'Playfair Display';font-style:italic">Và luôn luôn sẽ mãi yêu thương chị ạ, kính gửi từ Nguyễn Tuấn Khoa ♡</div></div></div></div></section>
+<section class="section" id="secret"><div class="section-head"><div><div class="eyebrow">Suỵt đây là góc bí mật của bọn tui</div><h2>Phòng bí mật 🔐</h2><p>Có một lá thư bí mật được giấu ở đây dành cho Elly thoai.</p></div></div><div class="card secret"><div style="font-size:54px">🗝️</div><h3 id="secretTitle">Một bí mật nho nhỏ đang chờ đón</h3><p id="secretPrompt">Nhập ngày đặc biệt của chúng ta nhé.</p><input id="secretInput" type="password" placeholder="Your secret word"><br><button class="btn" onclick="unlockSecret()">Vừng ởi mở raaaaa ♡</button><div class="secret-letter" id="secretLetter"><div style="font-size:36px;margin:16px">💌</div><div class="letter-paper"><div class="eyebrow">Dành riêng cho em Nhí</div><h3>Một lá thư em hy vọng chị sẽ giữ mãi bên mình</h3><p id="secretLetterText">Em hy vọng là chúng ta sẽ mãi ở bên nhau dù bất kể cãi nhau hay bất đồng quan điểm, chúng ta sẽ dành mọi sự nuông chiều yêu thương cho nhau trao cho nhau những cái ôm nồng nàn đầy tình thương mà chúng ta gửi gắm để cầu mong cho hạnh phúc và tương lai của chị và em. Em sẽ mãi yêu chị, chị Nhi ạ, dù là hiện tại hay tương lai đều sẽ như vậy ạ, tình yêu em dành cho chị rất rộng lớn ạ, nó như là vũ trụ ạ, nó rất to lớn những vẫn mãi sẽ tiếp tục rộng lớn(fact). Để tóm gọn lại là em yêu chị, em thương chị, chị là tất cả đối với em, là người em thương, là người em mong được bước vào cùng lễ đường, là người mà em mong sẽ làm mẹ cho những đứa con sau này của chúng ta.  ♡</p><div style="text-align:right;color:#bd7a9b;font-family:'Playfair Display';font-style:italic">Và luôn luôn sẽ mãi yêu thương chị ạ, kính gửi từ Nguyễn Tuấn Khoa ♡</div></div></div></div></section>
 </main><footer class="footer">Được làm bởi những tâm tư và tình cảm♡</footer></div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div><div class="toast" id="toast"></div>
 <script>
@@ -184,7 +236,7 @@ input:focus,textarea:focus{border-color:#f2a2c2!important;box-shadow:0 0 0 4px #
 const CONFIG={
  // SHARED PHOTOS: paste your Supabase Project URL + anon public key (run supabase_setup.sql first).
  supabase:{url:"https://kkutpowamorefystggqj.supabase.co",anonKey:"sb_publishable_du923XLpLT-wZ-i305N38g_Pz8XYgOk",bucket:"memories",table:"memories"},
- herName:"Your favorite person", secretPassword:"5/11/2026",
+ herName:"Your favorite person", secretPassword:"EryxElly5/11/2026",
 
  // Add songs here. Upload MP3 files to a PUBLIC Supabase Storage bucket,
  // then paste each file's public URL into audioUrl.
@@ -208,13 +260,13 @@ const CONFIG={
   {icon:"🎁",title:"Vì sao hỏ",message:"Chả vì sao cả, hong cần dịp zì đặc biệt, em vẫn sẽ dành thời gian và tâm huyết ra để tạo ra những thứ đáng yêu nho nhỏ như này để tặng chị, với mong muốn rằng chị sẽ luôn được cảm thấy yêu thương và trận trọng, EM YÊUUUUU CHỊIIIII. ♡"}
  ],
  quiz:[
-  {q:"Vì lí do gì mà chị và em bắt đầu nói chuyện",a:["Vô tình gặp gỡ trên mạng","Gặp gỡ nhau ở ngoài đời","Chị cho nyc của em khều em","Không cái nào cả"],correct:2,feedback:"Chị hay lắm liên hợp với Lina để khều em, nhưng ai bít rằng là sau này cả 2 đâm ra thích nhau đâuuuuu. ♡"},
-  {q:"First date của chúng ta là ở đâu ấy nhỉiiiii?",a:["Ở 1 quán cafe nào đó chill chill cùng nhau ngồi tâm tình","Vũng Tàu đi 3 ngày 2 đêm cơ đấy","Là 1 nhà hàng nào đó sang sang tí","ở rạp chiếu phim cùng nhau xem phim và thưởng thức không gian"],correct:1,feedback:"Bất ngờ thật lun íiiiiii, em cũng hong ngờ đến là chúng ta sẽ đi first date vừa xa vừa dài như zị, như tuần trăng mật í."},
-  {q:"Xin lũi nma vẫn under construction.",a:[".",".",".","."],correct:3,feedback:"chưa xong bạn ưiiiii."},
-  {q:"Xin lũi nma vẫn under construction.",a:[".",".",".","."],correct:3,feedback:"bảo là chưa xong rùi màaaaa."},
-  {q:"Xin lũi nma vẫn under construction.",a:[".",".",".","."],correct:3,feedback:"lì quá dạaaaaa. ♡"}
+  {q:"Which kind of moment feels the most like us?",a:["A silly conversation","A quiet little moment","An unexpected adventure","All of the above"],correct:3,feedback:"The best answer is the one that feels true to you two. ♡"},
+  {q:"What should we always make time for?",a:["Laughing together","Being honest","Making new memories","All of these"],correct:3,feedback:"A good connection has room for all of these."},
+  {q:"Pick our ideal little date mood.",a:["Cozy and relaxed","Explore somewhere new","Food and lots of talking","Surprise me"],correct:3,feedback:"There's no wrong answer when the company is good."},
+  {q:"What's a tiny thing worth celebrating?",a:["A thoughtful message","A shared joke","A small achievement","Every little thing"],correct:3,feedback:"Little things are not little when they mean something."},
+  {q:"What's waiting in our future?",a:["More laughs","More memories","More learning","A little bit of everything"],correct:3,feedback:"Here's to the chapters we haven't written yet. ♡"}
  ],
- wishes:["Em mong rằng chị lun lun tìm ra những niềm vui mỗi ngày.","Cầu mong những cố gắng nổ lực của chị sẽ được đền đáp bằng những kết quả vượt xa những gì đã mong chờ.","Em mong rằng chị sẽ luôn tự hào về bản thân mình vì chị đã đi được quãng đường rất xa.","Ước rằng chúng ta sẽ mãi tìm thấy nhau dù bất kể có chuyện gì xảy ra.","Mong rằng chúng ta sẽ luôn dành cho nhau những tình yêu và yêu thương.","Mong rằng chị sẽ tìm thấy sự bình yên khi cuộc sống trở nên ồn ào.","Mong rằng câu chuyện của em và anh sẽ trở thành những câu chuyện đáng để được kể đi kể lại cả hàng vạn lần.","Mong rằng những ước mơ của chúng ta sẽ càng ngày gần đến hơn."]
+ wishes:["I hope you always find reasons to laugh.","May your hard work bring you lovely opportunities.","I hope you feel proud of how far you've come.","May ordinary days surprise you in good ways.","I hope you never forget how much you matter.","May you find calm when life gets noisy.","I hope we keep making stories worth retelling.","May your dreams feel a little closer every day."]
 };
 const $=id=>document.getElementById(id);let rewards=new Set(),tracks=(CONFIG.localPlaylist||[]).map(t=>({...t,url:t.audioUrl})),trackIndex=0,shuffle=false,repeat=false;
 let spotifyItems=[],activeSpotify=-1;
@@ -250,7 +302,7 @@ async function sbAddPhoto(file){
 function renderMemories(){const g=$('memoryGrid');g.innerHTML='';CONFIG.memories.forEach(m=>addMemoryCard(m));savedMemories.forEach(m=>addMemoryCard(m,true))}
 function addMemoryCard(m,saved=false){
  const el=document.createElement('article'),img=saved?(m.local?m.image_url:sbPublic(m.image_path)):null,date=saved?m.date_label:m.date;el.className='card memory';
- el.innerHTML=`<div class="memory-photo">${img?`<img src="${escapeHTML(img)}" alt="${escapeHTML(m.title)}" loading="lazy">`:escapeHTML(m.emoji||'♡')}</div><div class="memory-body"><small>${escapeHTML(date||'A memory to keep')}</small><h3>${escapeHTML(m.title)}</h3><p>${escapeHTML(m.caption||'')}</p><button class="small-btn">Chỉnh lại ghi chú nòooo ✎</button></div>`;
+ el.innerHTML=`<div class="memory-photo">${img?`<img src="${escapeHTML(img)}" alt="${escapeHTML(m.title)}" loading="lazy">`:escapeHTML(m.emoji||'♡')}</div><div class="memory-body"><small>${escapeHTML(date||'A memory to keep')}</small><h3>${escapeHTML(m.title)}</h3><p>${escapeHTML(m.caption||'')}</p><button class="small-btn">Edit description ✎</button></div>`;
  el.querySelector('button').onclick=()=>editMemory(m,el,saved);$('memoryGrid').append(el);
 }
 function editMemory(m,card,saved=false){
@@ -265,28 +317,28 @@ function editMemory(m,card,saved=false){
 $('photoInput').addEventListener('change',async e=>{
  const files=[...e.target.files];e.target.value='';if(!files.length)return;
  if(!sbOn){files.forEach(f=>savedMemories.unshift({local:true,image_url:URL.createObjectURL(f),title:f.name.replace(/\.[^.]+$/,''),date_label:'A memory to keep',caption:'Click “Edit description” to write the story behind this photo.'}));renderMemories();toast('Added on this device only. Connect Supabase in CONFIG to share photos.');return}
- toast('Đang tải lênnn '+(files.length>1?files.length+' Ảnh':'Ảnh của bạnnn'));let ok=0;
+ toast('Uploading '+(files.length>1?files.length+' photos…':'your photo…'));let ok=0;
  for(const f of files){try{savedMemories.unshift(await sbAddPhoto(f));ok++}catch(err){console.warn(err);toast('Upload failed: '+err.message)}}
- if(ok){renderMemories();toast(ok>1?'Đã lưu ảnh cho chúng ta ♡':'Đã lưu ảnh cho chúng ta ♡')}
+ if(ok){renderMemories();toast(ok>1?'Photos saved for everyone ♡':'Photo saved for everyone ♡')}
 });
-if(sbOn){document.querySelector('#memories .section-head p').textContent='Những tấm ảnh nì là của chúng tui để nếu có ai vào sẽ thấy óooo ♡';sbLoadMemories()}
+if(sbOn){document.querySelector('#memories .section-head p').textContent='Photos you add are saved for everyone who visits ♡';sbLoadMemories()}
 
-function renderLetters(){$('letterGrid').innerHTML=CONFIG.letters.map((l,i)=>`<article class="card envelope" onclick="openLetter(${i})"><div class="env">${l.icon}</div><h3>${escapeHTML(l.title)}</h3><p>Ấn để mở ra nèee ♡</p></article>`).join('')}
+function renderLetters(){$('letterGrid').innerHTML=CONFIG.letters.map((l,i)=>`<article class="card envelope" onclick="openLetter(${i})"><div class="env">${l.icon}</div><h3>${escapeHTML(l.title)}</h3><p>Tap to open ♡</p></article>`).join('')}
 function openLetter(i){const l=CONFIG.letters[i];openModal(l.icon+' '+l.title,escapeHTML(l.message))}
-let qi=0,score=0,answered=false;function renderQuiz(){const q=CONFIG.quiz[qi];$('quizCount').textContent=`Câu hỏi ${qi+1} / ${CONFIG.quiz.length}`;$('quizBar').style.width=`${qi/CONFIG.quiz.length*100}%`;$('quizQuestion').textContent=q.q;$('quizFeedback').textContent='Hãy chọn câu trả lời mà bạn thấy đúng nhấttttt ♡';$('quizAnswers').innerHTML=q.a.map((a,i)=>`<button class="answer" onclick="answerQuiz(${i})">${escapeHTML(a)}</button>`).join('');$('quizNext').style.display='none';answered=false}
+let qi=0,score=0,answered=false;function renderQuiz(){const q=CONFIG.quiz[qi];$('quizCount').textContent=`QUESTION ${qi+1} / ${CONFIG.quiz.length}`;$('quizBar').style.width=`${qi/CONFIG.quiz.length*100}%`;$('quizQuestion').textContent=q.q;$('quizFeedback').textContent='Choose the answer that feels right ♡';$('quizAnswers').innerHTML=q.a.map((a,i)=>`<button class="answer" onclick="answerQuiz(${i})">${escapeHTML(a)}</button>`).join('');$('quizNext').style.display='none';answered=false}
 function answerQuiz(i){if(answered)return;answered=true;const q=CONFIG.quiz[qi];if(i===q.correct)score++;$('quizFeedback').textContent=q.feedback;$('quizAnswers').querySelectorAll('button').forEach((b,j)=>{b.disabled=true;b.style.opacity=j===i?'1':'.55'});$('quizNext').style.display='inline-block';$('quizNext').textContent=qi===CONFIG.quiz.length-1?'See result ♡':'Tiếp theooo →'}
-$('quizNext').onclick=()=>{if(qi<CONFIG.quiz.length-1){qi++;renderQuiz()}else{$('quizCount').textContent='QUIZ COMPLETE';$('quizBar').style.width='100%';$('quizQuestion').textContent='You made it to the end!';$('quizAnswers').innerHTML='';$('quizFeedback').textContent=`You matched ${score} of ${CONFIG.quiz.length} preset answers. The best part is making your own memories.`;$('quizNext').textContent='Chơi lại nà';$('quizNext').onclick=()=>{qi=0;score=0;renderQuiz()}}};
+$('quizNext').onclick=()=>{if(qi<CONFIG.quiz.length-1){qi++;renderQuiz()}else{$('quizCount').textContent='QUIZ COMPLETE';$('quizBar').style.width='100%';$('quizQuestion').textContent='You made it to the end!';$('quizAnswers').innerHTML='';$('quizFeedback').textContent=`You matched ${score} of ${CONFIG.quiz.length} preset answers. The best part is making your own memories.`;$('quizNext').textContent='Play again';$('quizNext').onclick=()=>{qi=0;score=0;renderQuiz()}}};
 function award(key,label){if(rewards.has(key))return;rewards.add(key);$('badgeShelf').innerHTML=[...rewards].map(k=>`<span title="${k}" style="font-size:30px">${({heart:'💗',pairs:'🎀',star:'🌟'})[k]}</span>`).join('');$(label).style.display='block';toast('A new keepsake has been unlocked!')}
 let hearts=0;function renderHeartTargets(){$('heartField').innerHTML=Array.from({length:7},()=>`<button class="heart-target" onclick="collectHeart()">♡</button>`).join('')}
 function collectHeart(){if(hearts>=5)return;hearts++;$('heartScore').textContent=`Hearts collected: ${hearts} / 5`;if(hearts===5)award('heart','heartReward')}
 function resetHearts(){hearts=0;$('heartScore').textContent='Hearts collected: 0 / 5';$('heartReward').style.display='none';renderHeartTargets()}
 let matchCards=[],flipped=[],matched=0,lock=false;function startMatch(){matchCards=['🌷','🌙','🎀','🌷','🌙','🎀'].sort(()=>Math.random()-.5);flipped=[];matched=0;lock=false;$('matchStatus').textContent='Pairs found: 0 / 3';$('matchReward').style.display='none';$('matchField').innerHTML=matchCards.map((v,i)=>`<button class="heart-target" id="mc${i}" onclick="flipCard(${i})">?</button>`).join('')}
 function flipCard(i){if(lock||flipped.includes(i)||$('mc'+i).textContent!=='?')return;$('mc'+i).textContent=matchCards[i];flipped.push(i);if(flipped.length===2){const [a,b]=flipped;if(matchCards[a]===matchCards[b]){matched++;flipped=[];$('matchStatus').textContent=`Pairs found: ${matched} / 3`;if(matched===3)award('pairs','matchReward')}else{lock=true;setTimeout(()=>{$('mc'+a).textContent='?';$('mc'+b).textContent='?';flipped=[];lock=false},700)}}}
-let hiddenStar=0;function startStarGame(){hiddenStar=Math.floor(Math.random()*9);$('starReward').style.display='none';$('starStatus').textContent='Tìm ngôi sao ẩn giấuuu!';$('starField').innerHTML=Array.from({length:9},(_,i)=>`<button class="heart-target" id="st${i}" onclick="pickStar(${i})">✧</button>`).join('')}
-function pickStar(i){const b=$('st'+i);if(b.disabled)return;if(i===hiddenStar){b.textContent='🌟';b.disabled=true;$('starStatus').textContent='Tìm thấy rùiiiiii!';award('star','starReward')}else{b.textContent='·';b.disabled=true;$('starStatus').textContent='Hong phải cái nì, cứ tìm típ nhé!'}}
-function renderWishes(){$('wishWall').innerHTML=CONFIG.wishes.map((w,i)=>`<button class="wish" onclick="revealWish(${i})"><div><span>✧</span><p>Chạm vào để mở ra nèeee</p></div></button>`).join('')}
+let hiddenStar=0;function startStarGame(){hiddenStar=Math.floor(Math.random()*9);$('starReward').style.display='none';$('starStatus').textContent='Find the hidden star!';$('starField').innerHTML=Array.from({length:9},(_,i)=>`<button class="heart-target" id="st${i}" onclick="pickStar(${i})">✧</button>`).join('')}
+function pickStar(i){const b=$('st'+i);if(b.disabled)return;if(i===hiddenStar){b.textContent='🌟';b.disabled=true;$('starStatus').textContent='You found the hidden star!';award('star','starReward')}else{b.textContent='·';b.disabled=true;$('starStatus').textContent='Not this one — keep looking!'}}
+function renderWishes(){$('wishWall').innerHTML=CONFIG.wishes.map((w,i)=>`<button class="wish" onclick="revealWish(${i})"><div><span>✧</span><p>Tap to reveal</p></div></button>`).join('')}
 function revealWish(i){const el=$('wishWall').children[i];el.innerHTML=`<div><span>⭐</span><p>${escapeHTML(CONFIG.wishes[i])}</p></div>`;el.disabled=true}
-function unlockSecret(){if($('secretInput').value.trim().toLowerCase()===CONFIG.secretPassword.toLowerCase()){$('secretLetter').classList.remove('open');void $('secretLetter').offsetWidth;$('secretLetter').classList.add('open');$('secretPrompt').textContent='Mở rùi chỉ dành cho chị thuiiii ♡';$('secretTitle').textContent='Welcome to the secret room!';toast('Ngày đặc biệt của chúng ta ♡')}else toast('Ơ kìa sai ùiii, thử lại nhoo.')}
+function unlockSecret(){if($('secretInput').value.trim().toLowerCase()===CONFIG.secretPassword.toLowerCase()){$('secretLetter').classList.remove('open');void $('secretLetter').offsetWidth;$('secretLetter').classList.add('open');$('secretPrompt').textContent='Unlocked, just for you ♡';$('secretTitle').textContent='Welcome to the secret room!';toast('Ngày đặc biệt của chúng ta ♡')}else toast('Ơ kìa sai ùiii, thử lại nhoo.')}
 
 function parseSpotifyLink(raw){
  const value=raw.trim();
@@ -308,7 +360,7 @@ function addSpotifyLink(){
 }
 function renderSpotifyList(){
  $('spotifyCount').textContent=`(${spotifyItems.length} saved)`;
- $('spotifyList').innerHTML=spotifyItems.length?spotifyItems.map((x,i)=>`<div class="track-row ${i===activeSpotify?'active':''}"><div class="track-info"><strong>${x.type.charAt(0).toUpperCase()+x.type.slice(1)}</strong><small>Spotify ${x.type}</small></div><div class="track-controls"><button class="round" onclick="selectSpotify(${i})">▶</button><button class="round" onclick="removeSpotify(${i})">×</button></div></div>`).join(''):'<p>Mắc zì chưa cài nào lun z.</p>';
+ $('spotifyList').innerHTML=spotifyItems.length?spotifyItems.map((x,i)=>`<div class="track-row ${i===activeSpotify?'active':''}"><div class="track-info"><strong>${x.type.charAt(0).toUpperCase()+x.type.slice(1)}</strong><small>Spotify ${x.type}</small></div><div class="track-controls"><button class="round" onclick="selectSpotify(${i})">▶</button><button class="round" onclick="removeSpotify(${i})">×</button></div></div>`).join(''):'<p>No Spotify links added yet. Paste one above to get started.</p>';
 }
 function selectSpotify(i){
  if(i<0||i>=spotifyItems.length)return;
@@ -404,11 +456,11 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
 /* ===== CAT JS ===== */
 (()=>{
  const catSVG=()=>`<svg viewBox="0 0 120 92" width="100%" aria-hidden="true"><path class="tail" d="M92 78C118 80 118 52 104 48" fill="none" stroke="#e9bdd0" stroke-width="11" stroke-linecap="round"/><path class="tail" d="M92 78C118 80 118 52 104 48" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><ellipse cx="60" cy="74" rx="38" ry="18" fill="#fff" stroke="#e9bdd0" stroke-width="1.8"/><g class="ear l"><path d="M33 32L29 7L53 22Z" fill="#fff" stroke="#e9bdd0" stroke-width="1.8" stroke-linejoin="round"/><path d="M36 27L34 14L46 22Z" fill="#ffc5d8"/></g><g class="ear r"><path d="M87 32L91 7L67 22Z" fill="#fff" stroke="#e9bdd0" stroke-width="1.8" stroke-linejoin="round"/><path d="M84 27L86 14L74 22Z" fill="#ffc5d8"/></g><ellipse cx="60" cy="44" rx="31" ry="25" fill="#fff" stroke="#e9bdd0" stroke-width="1.8"/><g class="eyes"><ellipse class="eye" cx="48" cy="44" rx="3.2" ry="4.6" fill="#5b3f52"/><ellipse class="eye" cx="72" cy="44" rx="3.2" ry="4.6" fill="#5b3f52"/><circle class="eye" cx="49.2" cy="42.2" r="1.2" fill="#fff"/><circle class="eye" cx="73.2" cy="42.2" r="1.2" fill="#fff"/></g><g class="joy-eyes" fill="none" stroke="#5b3f52" stroke-width="2.4" stroke-linecap="round"><path d="M43 46q5-7 10 0"/><path d="M67 46q5-7 10 0"/></g><ellipse cx="40" cy="52" rx="5.5" ry="3.4" fill="#ffb3cd" opacity=".65"/><ellipse cx="80" cy="52" rx="5.5" ry="3.4" fill="#ffb3cd" opacity=".65"/><path d="M57.5 49h5l-2.5 3z" fill="#f08db1"/><path d="M60 52q-4 5-8 1M60 52q4 5 8 1" fill="none" stroke="#b86f90" stroke-width="1.6" stroke-linecap="round"/><g stroke="#e3b3c7" stroke-width="1.4" stroke-linecap="round"><path d="M30 47l-14-3M30 52l-14 3M90 47l14-3M90 52l14 3"/></g><g transform="translate(84 12) rotate(14)"><path d="M0 0L-11-7L-11 7ZM0 0L11-7L11 7Z" fill="#f58fb6"/><circle r="3.4" fill="#e0709f"/></g><ellipse cx="46" cy="87" rx="9" ry="5" fill="#fff" stroke="#e9bdd0" stroke-width="1.8"/><ellipse cx="74" cy="87" rx="9" ry="5" fill="#fff" stroke="#e9bdd0" stroke-width="1.8"/></svg>`;
- const lines=['meow ♡','Chị dỏi lắm ó','pet me?','mrrp!','hi hi hi ♡','*purr purr*','ăn vặt nhó?','em ở đây lun rùiiii!','nya~'];
+ const lines=['meow ♡','psst… you’re doing great','pet me?','mrrp!','hi hi hi ♡','*purr purr*','snack break?','I live here now','nya~'];
  const rnd=a=>a[Math.random()*a.length|0];
  const make=(cls,host)=>{const el=document.createElement('div');el.className='cat '+cls;el.innerHTML=`<div class="cat-say"></div><div class="cat-inner">${catSVG()}</div>`;host.append(el);el.onclick=()=>pet(el);return el};
  const say=(el,msg,ms=2600)=>{el.querySelector('.cat-say').textContent=msg;el.classList.add('talk');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('talk'),ms)};
- const pet=el=>{el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop','joy');say(el,rnd(['purrrr…','mrrp!','nya~','♡ ♡ ♡','*zuiiii nên lắccccc*']),2000);burst(...center(el),8,70);setTimeout(()=>el.classList.remove('joy'),1600)};
+ const pet=el=>{el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop','joy');say(el,rnd(['purrrr…','mrrp!','nya~','♡ ♡ ♡','*happy wiggle*']),2000);burst(...center(el),8,70);setTimeout(()=>el.classList.remove('joy'),1600)};
  // cat on the nav bar (only at the top of the page)
  const bar=make('cat-bar',document.querySelector('.topbar'));
  const sync=()=>bar.classList.toggle('up',$('intro').classList.contains('hide')&&scrollY<30);
@@ -430,7 +482,7 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
  const rebuild=()=>{const cur=tracks[trackIndex],u=cur&&(cur.audioUrl||cur.url);tracks=[...baseTracks,...songs.map(toTrack)];const i=tracks.findIndex(t=>(t.audioUrl||t.url)===u);trackIndex=i<0?0:i;renderTracks();prime()};
  renderTracks=function(){
   $('trackCount').textContent=`(${tracks.length} songs)`;
-  $('trackList').innerHTML=tracks.length?tracks.map((t,i)=>`<div class="track-row ${i===trackIndex?'active':''}"><div class="track-info"><strong>${escapeHTML(t.title||t.name||'Untitled song')}</strong><small>${escapeHTML(t.artist||`Track ${i+1}`)}</small></div><div class="track-controls">${t.saved?`<button class="round" onclick="editSong(${i})" title="Edit">✎</button>`:''}<button class="round" onclick="playTrack(${i})" title="Play">▶</button></div></div>`).join(''):`<p>${sbOn?'Ủa sao trống quá v hảaaaaa ♡':'The playlist is being prepared. Come back for the music ♡'}</p>`;
+  $('trackList').innerHTML=tracks.length?tracks.map((t,i)=>`<div class="track-row ${i===trackIndex?'active':''}"><div class="track-info"><strong>${escapeHTML(t.title||t.name||'Untitled song')}</strong><small>${escapeHTML(t.artist||`Track ${i+1}`)}</small></div><div class="track-controls">${t.saved?`<button class="round" onclick="editSong(${i})" title="Edit">✎</button>`:''}<button class="round" onclick="playTrack(${i})" title="Play">▶</button></div></div>`).join(''):`<p>${sbOn?'No songs yet. Add some with the button above ♡':'The playlist is being prepared. Come back for the music ♡'}</p>`;
  };
  const clean=n=>n.replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim();
  async function add(f){
@@ -447,8 +499,8 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
  $('songInput').addEventListener('change',async e=>{
   const files=[...e.target.files];e.target.value='';if(!files.length)return;
   if(!sbOn){files.forEach(f=>songs.push({local:true,id:'local-'+Math.random().toString(36).slice(2),title:clean(f.name),artist:'',url:URL.createObjectURL(f)}));rebuild();toast('Added on this device only. Connect Supabase in CONFIG to share songs.');return}
-  let ok=0;for(const [i,f] of files.entries()){toast(`Đang up nhạccccc ${i+1} of ${files.length}…`);try{songs.push(await add(f));ok++}catch(err){console.warn(err);toast('Upload failed: '+err.message)}}
-  if(ok){rebuild();toast(ok>1?'Bài hát đã được lưu cho chúng ta ♡':'Bài hát đã được lưu cho chúng ta ♡')}
+  let ok=0;for(const [i,f] of files.entries()){toast(`Uploading song ${i+1} of ${files.length}…`);try{songs.push(await add(f));ok++}catch(err){console.warn(err);toast('Upload failed: '+err.message)}}
+  if(ok){rebuild();toast(ok>1?'Songs saved for everyone ♡':'Song saved for everyone ♡')}
  });
  // edit title / artist
  window.editSong=i=>{const t=tracks[i];if(!t||!t.saved)return;openModal('🎵 Edit song',`<div class="memory-edit"><input id="stT" value="${escapeHTML(t.title||'')}" placeholder="Song title"><input id="stA" value="${escapeHTML(t.artist||'')}" placeholder="Artist"><button class="btn" onclick="saveSong(${i})">Save song ♡</button></div>`)};
@@ -459,7 +511,7 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
   closeModal();rebuild();
  };
  async function load(){try{const r=await sbOK(await fetch(`${SB_URL}/rest/v1/${TB}?select=*&order=created_at.asc`,{headers:sbHead()}));songs=await r.json();rebuild()}catch(err){console.warn(err);toast('Could not load the shared songs right now.')}}
- if(sbOn){[...document.querySelectorAll('#playlist .section-head p')].pop().textContent='Những bản nhạc về chúng tuiiii ♡';load()}else rebuild();
+ if(sbOn){[...document.querySelectorAll('#playlist .section-head p')].pop().textContent='Songs added here are saved for everyone who visits ♡';load()}else rebuild();
 })();
 
 /* ===== SHARED SPOTIFY LIST (Supabase) ===== */
@@ -467,7 +519,7 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
  const TB=SB.spotifyTable||'spotify_links',_remove=removeSpotify,cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
  renderSpotifyList=function(){
   $('spotifyCount').textContent=`(${spotifyItems.length} saved)`;
-  $('spotifyList').innerHTML=spotifyItems.length?spotifyItems.map((x,i)=>`<div class="track-row ${i===activeSpotify?'active':''}"><div class="track-info"><strong>${escapeHTML(x.title||cap(x.type))}</strong><small>Spotify ${x.type}</small></div><div class="track-controls"><button class="round" onclick="selectSpotify(${i})">▶</button><button class="round" onclick="removeSpotify(${i})" title="Remove">×</button></div></div>`).join(''):'<p>Mắc zì trống trơn z.</p>';
+  $('spotifyList').innerHTML=spotifyItems.length?spotifyItems.map((x,i)=>`<div class="track-row ${i===activeSpotify?'active':''}"><div class="track-info"><strong>${escapeHTML(x.title||cap(x.type))}</strong><small>Spotify ${x.type}</small></div><div class="track-controls"><button class="round" onclick="selectSpotify(${i})">▶</button><button class="round" onclick="removeSpotify(${i})" title="Remove">×</button></div></div>`).join(''):'<p>No Spotify links added yet. Paste one above to get started.</p>';
  };
  if(!sbOn){renderSpotifyList();return}
  const clr=document.querySelector('[onclick="clearSpotifyList()"]');if(clr)clr.style.display='none';
@@ -486,5 +538,184 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
  };
  removeSpotify=async function(i){const x=spotifyItems[i];if(x&&x.rowId){try{await sbOK(await fetch(`${SB_URL}/rest/v1/${TB}?id=eq.${x.rowId}`,{method:'DELETE',headers:sbHead()}))}catch(err){toast('Could not remove: '+err.message);return}}_remove(i)};
  load();
+})();
+
+/* ===== SHARED LETTERS, WISHES & THEME SONG (Supabase) ===== */
+(()=>{
+ const LT=SB.letterTable||'letters',WT=SB.wishTable||'wishes',SONGB=SB.songBucket||'music',SONGT=SB.songTable||'songs';
+ let savedLetters=[],savedWishes=[];
+ const letters=()=>[...CONFIG.letters,...savedLetters],wishes=()=>[...CONFIG.wishes.map(text=>({text})),...savedWishes];
+ const get=async t=>(await sbOK(await fetch(`${SB_URL}/rest/v1/${t}?select=*&order=created_at.asc`,{headers:sbHead()}))).json();
+ const post=async(t,row)=>((await(await sbOK(await fetch(`${SB_URL}/rest/v1/${t}`,{method:'POST',headers:sbHead({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)}))).json())[0])||row;
+ const patch=async(t,q,v)=>sbOK(await fetch(`${SB_URL}/rest/v1/${t}?${q}`,{method:'PATCH',headers:sbHead({'Content-Type':'application/json'}),body:JSON.stringify(v)}));
+ /* ---- letters ---- */
+ const ICONS=['💌','🌧️','🌙','☀️','🫧','💗','🎁','🌷','🎀','✨','🌸','🧸'];
+ renderLetters=function(){$('letterGrid').innerHTML=letters().map((l,i)=>`<article class="card envelope" onclick="openLetter(${i})"><div class="env">${escapeHTML(l.icon)}</div><h3>${escapeHTML(l.title)}</h3><p>Tap to open ♡</p></article>`).join('')};
+ openLetter=function(i){const l=letters()[i];if(!l)return;openModal(escapeHTML(l.icon)+' '+escapeHTML(l.title),escapeHTML(l.message)+(i>=CONFIG.letters.length?`<div style="margin-top:14px"><button class="small-btn" onclick="editLetter(${i})">Edit ✎</button></div>`:''))};
+ const form=(head,l,i)=>openModal(head,`<div class="memory-edit"><select id="ltI">${ICONS.map(e=>`<option ${e===l.icon?'selected':''}>${e}</option>`).join('')}</select><input id="ltT" value="${escapeHTML(l.title)}" placeholder="Title, e.g. Open when you miss me"><textarea id="ltM" rows="7" placeholder="Write your message…">${escapeHTML(l.message)}</textarea><button class="btn" onclick="saveLetter(${i})">Save letter ♡</button></div>`);
+ window.newLetter=()=>form('✍️ Write a new letter',{icon:'💌',title:'',message:''},-1);
+ window.editLetter=i=>form('✎ Edit letter',letters()[i],i);
+ window.saveLetter=async i=>{
+  const v={icon:$('ltI').value,title:$('ltT').value.trim(),message:$('ltM').value.trim()};
+  if(!v.title||!v.message){toast('Add a title and a message first ♡');return}
+  try{if(i<0)savedLetters.push(sbOn?await post(LT,v):{...v,local:true});else{const l=letters()[i];Object.assign(l,v);if(l.id&&sbOn)await patch(LT,`id=eq.${l.id}`,v)}}catch(err){toast('Could not save: '+err.message);return}
+  closeModal();renderLetters();toast(sbOn?'Letter saved for everyone ♡':'Letter added on this device only');
+ };
+ document.querySelector('#letters .section-head').insertAdjacentHTML('beforeend','<button class="small-btn" onclick="newLetter()">＋ Write a letter</button>');
+ /* ---- wishes ---- */
+ const wishBtn=i=>`<button class="wish" onclick="revealWish(${i})"><div><span>✧</span><p>Tap to reveal</p></div></button>`;
+ renderWishes=function(){$('wishWall').innerHTML=wishes().map((w,i)=>wishBtn(i)).join('')};
+ revealWish=function(i){const el=$('wishWall').children[i],w=wishes()[i];if(!el||!w||el.disabled)return;el.innerHTML=`<div><span>⭐</span><p>${escapeHTML(w.text)}</p></div>`;el.disabled=true;el.classList.add('revealed');burst(...center(el),9)};
+ $('wishWall').insertAdjacentHTML('beforebegin','<div class="card wish-add"><input id="wishInput" maxlength="200" placeholder="Write a new wish for the sky…"><button class="btn" id="wishAdd">＋ Add wish</button></div>');
+ const addWish=async()=>{
+  const inp=$('wishInput'),text=inp.value.trim();if(!text)return;
+  try{savedWishes.push(sbOn?await post(WT,{text}):{text,local:true})}catch(err){toast('Could not save: '+err.message);return}
+  inp.value='';$('wishWall').insertAdjacentHTML('beforeend',wishBtn(wishes().length-1));toast(sbOn?'Wish saved for everyone ♡':'Wish added on this device only');
+  $('wishWall').lastElementChild.scrollIntoView({behavior:'smooth',block:'center'});
+ };
+ $('wishAdd').onclick=addWish;$('wishInput').addEventListener('keydown',e=>{if(e.key==='Enter')addWish()});
+ /* ---- theme song ---- */
+ const ta=new Audio();ta.loop=true;ta.preload='auto';let themeId=null,themeRow=null,entered=false,tvol=(()=>{try{return Math.min(1,Math.max(.05,+(localStorage.getItem('lw-tvol')||.55)))}catch{return .55}})();
+ const tp=document.createElement('div');tp.className='theme-player';
+ tp.innerHTML='<div class="tp-more"><div class="tp-seek"><span id="tpCur">0:00</span><input type="range" id="tpSeek" class="seek" min="0" max="1000" value="0" aria-label="Seek"><span id="tpDur">0:00</span></div><div class="tp-ctl"><button class="round" id="tpBack" title="Back 10 seconds">⏪</button><button class="round" id="tpFwd" title="Forward 10 seconds">⏩</button><button class="round" id="tpMute" title="Mute">🔊</button><input type="range" id="tpVol" class="vol" min="0" max="100" aria-label="Volume"></div></div><div class="tp-row"><div class="tp-eq"><i></i><i></i><i></i><i></i></div><div class="tp-txt"><small>THEME SONG</small><b id="tpTitle"></b></div><button class="round" id="tpPlay" title="Play / pause">▶</button><button class="round" id="tpOpen" title="Controls">⌃</button></div>';document.body.append(tp);
+ document.querySelector('.intro-card').insertAdjacentHTML('beforeend','<p id="themeHint">♪ Bật loa để nghe nhạc nền nhaaa</p>');
+ const fade=(to,ms=2500)=>{clearInterval(ta._f);const from=ta.volume,t0=Date.now();ta._f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);ta.volume=from+(to-from)*k;if(k>=1)clearInterval(ta._f)},60)};
+ const sync=()=>{tp.classList.toggle('on',!ta.paused);$('tpPlay').textContent=ta.paused?'▶':'❚❚'};
+ const tryPlay=()=>{ta.volume=0;return ta.play().then(()=>fade(tvol)).catch(()=>{})};
+ ta.addEventListener('play',sync);ta.addEventListener('pause',sync);
+ $('tpPlay').onclick=()=>{if(ta.paused){ta.volume=tvol;ta.play().catch(()=>{})}else ta.pause()};
+ $('tpOpen').onclick=()=>{tp.classList.toggle('open');$('tpOpen').textContent=tp.classList.contains('open')?'⌄':'⌃'};
+ $('tpBack').onclick=()=>lwSkip(ta,-10);$('tpFwd').onclick=()=>lwSkip(ta,10);
+ ta.volume=tvol;lwBindSeek(ta,$('tpSeek'),$('tpCur'),$('tpDur'));
+ lwBindVol(ta,$('tpVol'),$('tpMute'),v=>{clearInterval(ta._f);if(v>0){tvol=v;try{localStorage.setItem('lw-tvol',v)}catch{}}});
+ $('audioPlayer').addEventListener('play',()=>{if(!ta.paused)ta.pause()});
+ const useTheme=row=>{themeRow=row;themeId=row?row.id:null;renderTracks();if(!row){tp.classList.remove('show');ta.pause();return}ta.src=row.url;$('tpTitle').textContent=row.title||'Our song';tp.classList.add('show');$('themeHint').style.display='block';if(entered)tryPlay()};
+ const songUrl=p=>`${SB_URL}/storage/v1/object/public/${SONGB}/${p}`;
+ async function loadTheme(){try{const r=await sbOK(await fetch(`${SB_URL}/rest/v1/${SONGT}?select=id,title,audio_path&is_theme=eq.true&order=created_at.desc&limit=1`,{headers:sbHead()})),x=(await r.json())[0];useTheme(x?{id:x.id,title:x.title,url:songUrl(x.audio_path)}:null)}catch(err){console.warn(err)}}
+ async function setTheme(t){
+  try{await patch(SONGT,'is_theme=eq.true',{is_theme:false});await patch(SONGT,`id=eq.${t.id}`,{is_theme:true})}catch(err){toast('Could not set theme song: '+err.message);return}
+  entered=true;useTheme({id:t.id,title:t.title,url:t.audioUrl||t.url});toast('Theme song updated ♡');
+ }
+ const _rt=renderTracks;
+ renderTracks=function(){_rt();if(!sbOn)return;document.querySelectorAll('#trackList .track-row').forEach((row,i)=>{const t=tracks[i];if(!t||!t.saved||String(t.id).startsWith('local-'))return;const on=t.id===themeId,b=document.createElement('button');b.className='round';b.textContent=on?'★':'☆';b.title=on?'This is the website theme song':'Use as the website theme song';b.onclick=()=>setTheme(t);row.querySelector('.track-controls').prepend(b)})};
+ const _e4=enterWorld;enterWorld=function(){_e4();entered=true;if(themeRow)tryPlay()};
+ /* ---- load everything shared ---- */
+ if(sbOn){
+  get(LT).then(r=>{savedLetters=r;renderLetters()}).catch(err=>{console.warn(err);toast('Could not load the shared letters.')});
+  get(WT).then(r=>{savedWishes=r;renderWishes()}).catch(err=>{console.warn(err);toast('Could not load the shared wishes.')});
+  loadTheme();
+ }
+ renderLetters();renderWishes();
+})();
+
+/* ===== PLAYER CONTROLS (seek, volume, skip) ===== */
+function lwFmt(t){if(!isFinite(t))return'0:00';t=Math.max(0,t|0);return(t/60|0)+':'+String(t%60).padStart(2,'0')}
+function lwSkip(a,s){if(isFinite(a.duration))a.currentTime=Math.min(a.duration-.1,Math.max(0,a.currentTime+s))}
+function lwBindSeek(a,seek,cur,dur){
+ let drag=false;
+ const paint=()=>{const d=a.duration,ok=isFinite(d)&&d>0;if(!drag)seek.value=ok?Math.round(a.currentTime/d*1000):0;seek.style.setProperty('--p',seek.value/10+'%');cur.textContent=lwFmt(drag&&ok?seek.value/1000*d:a.currentTime);dur.textContent=ok?lwFmt(d):'0:00'};
+ seek.addEventListener('input',()=>{drag=true;paint()});
+ seek.addEventListener('change',()=>{const d=a.duration;if(isFinite(d)&&d>0)a.currentTime=seek.value/1000*d;drag=false;paint()});
+ ['timeupdate','loadedmetadata','durationchange','emptied'].forEach(e=>a.addEventListener(e,paint));paint();
+}
+function lwBindVol(a,vol,mute,onSet){
+ const paint=()=>{const v=a.muted?0:a.volume;vol.value=Math.round(v*100);vol.style.setProperty('--p',v*100+'%');mute.textContent=v===0?'🔇':v<.5?'🔉':'🔊'};
+ vol.addEventListener('input',()=>{const v=vol.value/100;a.muted=v===0;if(v>0)a.volume=v;onSet&&onSet(v);paint()});
+ mute.onclick=()=>{a.muted=!a.muted;if(!a.muted&&a.volume===0)a.volume=.5;paint()};
+ a.addEventListener('volumechange',paint);paint();
+}
+// local playlist player: custom controls instead of the native bar
+(()=>{
+ const ap=$('audioPlayer');ap.controls=false;ap.removeAttribute('controls');ap.style.display='none';
+ const row=ap.parentElement.querySelector('.track-controls');
+ row.insertAdjacentHTML('beforebegin','<div class="lp-seek"><span id="lpCur">0:00</span><input type="range" id="lpSeek" class="seek" min="0" max="1000" value="0" aria-label="Seek"><span id="lpDur">0:00</span></div>');
+ row.classList.add('lp-row');
+ row.innerHTML='<button class="round" onclick="toggleShuffle()" id="shuffleBtn" title="Shuffle">🔀</button><button class="round" onclick="prevTrack()" title="Previous">⏮</button><button class="round" id="lpBack" title="Back 10 seconds">⏪</button><button class="round lp-main" id="lpPlay" title="Play / pause">▶</button><button class="round" id="lpFwd" title="Forward 10 seconds">⏩</button><button class="round" onclick="nextTrack()" title="Next">⏭</button><button class="round" onclick="toggleRepeat()" id="repeatBtn" title="Repeat">🔁</button><span class="lp-vol"><button class="round" id="lpMute" title="Mute">🔊</button><input type="range" id="lpVol" class="vol" min="0" max="100" aria-label="Volume"></span>';
+ $('lpPlay').onclick=()=>{if(!ap.getAttribute('src')){if(tracks.length)playTrack(trackIndex);return}ap.paused?ap.play().catch(()=>{}):ap.pause()};
+ $('lpBack').onclick=()=>lwSkip(ap,-10);$('lpFwd').onclick=()=>lwSkip(ap,10);
+ const ps=()=>{$('lpPlay').textContent=ap.paused?'▶':'❚❚'};['play','pause','ended','emptied'].forEach(e=>ap.addEventListener(e,ps));
+ lwBindSeek(ap,$('lpSeek'),$('lpCur'),$('lpDur'));
+ let sv=1;try{sv=+(localStorage.getItem('lw-vol')??1)}catch{}ap.volume=isNaN(sv)?1:Math.min(1,Math.max(0,sv));
+ lwBindVol(ap,$('lpVol'),$('lpMute'),v=>{try{localStorage.setItem('lw-vol',v)}catch{}});
+ const _pt=prevTrack;prevTrack=function(){if(ap.currentTime>3){ap.currentTime=0;return}_pt()};
+})();
+
+/* ===== SPOTIFY SECTIONS (songs, albums, playlists, artists, podcasts) ===== */
+(()=>{
+ const TB=SB.spotifyTable||'spotify_links',cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+ const TABS=[
+  {k:'song',icon:'🎵',label:'Bài hát',types:['track'],ph:'https://open.spotify.com/track/…',btn:'Thêm bài hát ♡',hint:'Dán link của 1 bài hát Spotify nè (Share → Copy link). Album, playlist, nghệ sĩ có tab riêng nhaaa.',empty:'Chưa có bài hát nào hết dạaaa.'},
+  {k:'album',icon:'💿',label:'Album',types:['album'],ph:'https://open.spotify.com/album/…',btn:'Thêm album ♡',hint:'Dán link của 1 album Spotify.',empty:'Chưa có album nào hết dạaaa.'},
+  {k:'playlist',icon:'📻',label:'Playlist',types:['playlist'],ph:'https://open.spotify.com/playlist/…',btn:'Thêm playlist ♡',hint:'Dán link của cả 1 playlist Spotify.',empty:'Chưa có playlist nào hết dạaaa.'},
+  {k:'artist',icon:'🎤',label:'Nghệ sĩ',types:['artist'],ph:'https://open.spotify.com/artist/…',btn:'Thêm nghệ sĩ ♡',hint:'Dán link trang nghệ sĩ Spotify.',empty:'Chưa có nghệ sĩ nào hết dạaaa.'},
+  {k:'podcast',icon:'🎙️',label:'Podcast',types:['show','episode'],ph:'https://open.spotify.com/show/…',btn:'Thêm podcast ♡',hint:'Dán link của 1 show hoặc 1 tập podcast.',empty:'Chưa có podcast nào hết dạaaa.'}
+ ];
+ const tabOf=t=>TABS.find(x=>x.types.includes(t)),idxOf=u=>spotifyItems.findIndex(x=>x.url===u),lastIn={};
+ let cur=TABS[0];
+ const bar=document.createElement('div');bar.className='sp-tabs';
+ const c1=$('spotifyInput').closest('.card'),c2=$('spotifyList').closest('.card');c1.before(bar);
+ const embed=it=>{$('spotifyEmbed').innerHTML=`<iframe title="Spotify ${it.type} player" style="border-radius:16px;border:0" src="${it.embed}" width="100%" height="${it.type==='track'||it.type==='episode'?152:352}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`};
+ function render(){
+  bar.innerHTML=TABS.map(t=>`<button class="sp-tab ${t===cur?'on':''}" onclick="spTab('${t.k}')">${t.icon} ${t.label}<span>${spotifyItems.filter(x=>t.types.includes(x.type)).length}</span></button>`).join('');
+  c1.querySelector('h3').textContent=`${cur.icon} Thêm ${cur.label.toLowerCase()} từ Spotify`;c1.querySelector('p').textContent=cur.hint;
+  $('spotifyInput').placeholder=cur.ph;c1.querySelector('.btn').textContent=cur.btn;
+  c2.querySelector('h3').firstChild.textContent=cur.label+' ';
+  const idx=spotifyItems.map((x,i)=>i).filter(i=>cur.types.includes(spotifyItems[i].type));
+  $('spotifyCount').textContent=`(${idx.length} saved)`;
+  $('spotifyList').innerHTML=idx.length?idx.map(i=>{const x=spotifyItems[i];return`<div class="track-row ${i===activeSpotify?'active':''}"><div class="track-info"><strong>${escapeHTML(x.title||cap(x.type))}</strong><small>${x.type==='track'?'Bài hát':cap(x.type)}</small></div><div class="track-controls"><button class="round" onclick="selectSpotify(${i})">▶</button><button class="round" onclick="removeSpotify(${i})" title="Remove">×</button></div></div>`}).join(''):`<p>${cur.empty}</p>`;
+ }
+ renderSpotifyList=render;
+ window.spTab=k=>{cur=TABS.find(t=>t.k===k);const i=idxOf(lastIn[cur.k]);activeSpotify=i;if(i>=0)embed(spotifyItems[i]);else $('spotifyEmbed').innerHTML='';render()};
+ selectSpotify=function(i){if(i<0||i>=spotifyItems.length)return;const it=spotifyItems[i];cur=tabOf(it.type);activeSpotify=i;lastIn[cur.k]=it.url;embed(it);render()};
+ async function getTitle(url){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000),r=await fetch('https://open.spotify.com/oembed?url='+encodeURIComponent(url),{signal:c.signal});clearTimeout(t);return r.ok?(await r.json()).title||'':''}catch{return''}}
+ addSpotifyLink=async function(){
+  const item=parseSpotifyLink($('spotifyInput').value);
+  if(!item){toast('Please paste a valid Spotify share link.');return}
+  const t=tabOf(item.type),dupe=idxOf(item.url);
+  if(dupe>=0){toast('That one is already in the list.');$('spotifyInput').value='';selectSpotify(dupe);return}
+  if(sbOn){
+   toast('Saving…');item.title=await getTitle(item.url);
+   try{const r=await fetch(`${SB_URL}/rest/v1/${TB}`,{method:'POST',headers:sbHead({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({type:item.type,spotify_id:item.id,url:item.url,title:item.title})});
+    if(r.status===409){toast('That one is already in the shared list. Reload to see it.');return}
+    await sbOK(r);item.rowId=(await r.json())[0]?.id}catch(err){toast('Could not save: '+err.message);return}
+  }
+  spotifyItems.push(item);$('spotifyInput').value='';selectSpotify(spotifyItems.length-1);
+  toast(`Saved in ${t.label}${sbOn?' for everyone':''} ♡`);
+ };
+ removeSpotify=async function(i){
+  const x=spotifyItems[i];if(!x)return;
+  if(x.rowId&&sbOn){try{await sbOK(await fetch(`${SB_URL}/rest/v1/${TB}?id=eq.${x.rowId}`,{method:'DELETE',headers:sbHead()}))}catch(err){toast('Could not remove: '+err.message);return}}
+  spotifyItems.splice(i,1);
+  if(activeSpotify===i){activeSpotify=-1;$('spotifyEmbed').innerHTML=''}else if(activeSpotify>i)activeSpotify--;
+  render();
+ };
+ clearSpotifyList=function(){if(sbOn)return;spotifyItems=spotifyItems.filter(x=>!cur.types.includes(x.type));Object.keys(lastIn).forEach(k=>delete lastIn[k]);activeSpotify=-1;$('spotifyEmbed').innerHTML='';render()};
+ render();
+})();
+
+/* ===== EXTRA DREAMY + MORE CATS JS ===== */
+(()=>{
+ const sky=document.querySelector('.sky'),src=document.querySelector('.cat-bar svg'),rnd=(a,b)=>a+Math.random()*(b-a),ready=()=>!document.hidden&&!REDUCE&&$('intro').classList.contains('hide');
+ const svg=()=>src?src.cloneNode(true).outerHTML:'';
+ sky.insertAdjacentHTML('afterbegin','<div class="rainbow"></div>');
+ // cat napping on a drifting cloud
+ const nap=document.createElement('div');nap.className='cloud nap';nap.style.cssText='--w:230px;--d:190s;--dl:-70s;top:20%';
+ nap.innerHTML=`<div class="cat nap-cat">${svg()}</div><b class="zzz">z</b><b class="zzz">z</b><b class="zzz">Z</b>`;sky.append(nap);
+ // dreamy bubbles + shooting stars
+ setInterval(()=>{if(!ready())return;const b=document.createElement('div'),s=rnd(14,46);b.className='bubble';b.style.cssText=`left:${rnd(0,96)}%;width:${s}px;height:${s}px;animation-duration:${rnd(12,20)}s`;sky.append(b);setTimeout(()=>b.remove(),21000)},1500);
+ const shoot=()=>{if(ready()){const e=document.createElement('div');e.className='shoot';e.style.cssText=`left:${rnd(35,95)}%;top:${rnd(2,35)}%`;sky.append(e);setTimeout(()=>e.remove(),1800)}setTimeout(shoot,rnd(7000,14000))};setTimeout(shoot,5000);
+ // a cat strolls along the bottom, leaving paw prints
+ const walk=()=>{if(ready()&&src){const w=document.createElement('div'),left=Math.random()<.5;w.className='walker'+(left?' l':'');w.style.setProperty('--t',rnd(14,20)+'s');w.innerHTML=`<div class="cat w-in">${svg()}</div>`;document.body.append(w);
+  const p=setInterval(()=>{const x=w.getBoundingClientRect().left+22,e=document.createElement('span');e.className='paw';e.textContent='🐾';e.style.cssText=`left:${x}px;transform:rotate(${left?-90:90}deg)`;document.body.append(e);setTimeout(()=>e.remove(),3300)},650);
+  setTimeout(()=>{clearInterval(p);w.remove()},21000)}setTimeout(walk,rnd(28000,55000))};setTimeout(walk,14000);
+ // cat peeking over the intro card
+ if(src)document.querySelector('.intro-card').insertAdjacentHTML('afterbegin',`<div class="cat cat-peek">${svg()}</div>`);
+ // extra cute floaters
+ setInterval(()=>{if(!ready())return;const set=['🐾','🧶','🐟','🐱','🌈','🍓','☁️'],el=document.createElement('span');el.className='floaty';el.textContent=set[Math.random()*set.length|0];el.style.left=rnd(0,100)+'%';el.style.fontSize=rnd(18,34)+'px';el.style.animationDuration=rnd(12,20)+'s';$('ambient').append(el);setTimeout(()=>el.remove(),21000)},2600);
+ // sparkle trail + tap ripples
+ if(matchMedia('(pointer:fine)').matches&&!REDUCE){let last=0;addEventListener('pointermove',e=>{const n=performance.now();if(n-last<70)return;last=n;const s=document.createElement('span');s.className='trail';s.textContent=['✦','✧','♡','·'][Math.random()*4|0];s.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;color:${['#f58fb6','#c9b4f5','#ffd1e1'][Math.random()*3|0]}`;document.body.append(s);setTimeout(()=>s.remove(),900)})}
+ if(!REDUCE)addEventListener('click',e=>{const r=document.createElement('i');r.className='ripple';r.style.cssText=`left:${e.clientX}px;top:${e.clientY}px`;document.body.append(r);setTimeout(()=>r.remove(),650)});
+ // gentle sky parallax on scroll
+ addEventListener('scroll',()=>{sky.style.transform=`translateY(${-scrollY*.06}px)`},{passive:true});
 })();
 </script></body></html>
