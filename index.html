@@ -763,4 +763,22 @@ function lwBindVol(a,vol,mute,onSet){
  $('tpBackTheme').onclick=()=>{ap.pause();mode='theme';ta.volume=window.lwTvol();ta.play().catch(()=>{});label();paint()};
  setInterval(()=>{label();paint()},600);label();paint();
 })();
+
+/* ===== ONE MUSIC AT A TIME (theme song / local playlist / Spotify embed) ===== */
+(()=>{
+ const ta=window.themeAudio,ap=$('audioPlayer'),box=$('spotifyEmbed');let spOn=false;
+ if(!ta||!ap||!box)return;
+ const stopSpotify=()=>{const f=box.querySelector('iframe');if(!f)return;const src=f.src;f.src='about:blank';setTimeout(()=>{f.src=src},60)};
+ // theme song or local playlist starts -> silence Spotify
+ [ta,ap].forEach(a=>a.addEventListener('play',()=>{if(spOn){spOn=false;stopSpotify()}}));
+ // user clicks into the Spotify player (window loses focus to the iframe) -> pause theme + local music
+ addEventListener('blur',()=>setTimeout(()=>{
+  const a=document.activeElement;
+  if(a&&a.tagName==='IFRAME'&&box.contains(a)){
+   spOn=true;
+   if(!ta.paused)ta.pause();
+   if(!ap.paused)ap.pause();
+  }
+ },0));
+})();
 </script></body></html>
