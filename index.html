@@ -208,6 +208,12 @@ body:after{animation:drift 28s ease-in-out infinite alternate-reverse,hueSwing 4
 .polaroid-cap p{margin:8px 0 0;font:500 21px/1.25 'Caveat','Segoe Script',cursive;color:#7c6573;max-height:96px;overflow:auto;white-space:pre-line}
 .polaroid-x{position:absolute;right:-12px;top:-12px;width:36px;height:36px;border:0;border-radius:50%;background:#fff;color:#b9698d;font-size:22px;box-shadow:0 4px 14px #0003;cursor:pointer;z-index:2}
 @media(prefers-reduced-motion:reduce){.polaroid,.polaroid-ov.show{animation:none}}
+
+/* wish edit/delete buttons */
+.wish{position:relative}
+.wish-act{position:absolute;top:8px;right:8px;display:flex;gap:5px}
+.wish-act button{width:28px;height:28px;border:0;border-radius:50%;background:#fff;color:#b65f87;font-size:13px;line-height:1;box-shadow:0 2px 8px #c7849f33;cursor:pointer;transition:transform .15s}
+.wish-act button:hover{transform:scale(1.12);background:#ffeaf2}
 </style></head>
 <body>
 <div class="ambient" id="ambient"></div>
@@ -633,18 +639,25 @@ window.deleteLetter=i=>{
  };
  document.querySelector('#letters .section-head').insertAdjacentHTML('beforeend','<button class="small-btn" onclick="newLetter()">＋ Viết thư nhoooo</button>');
  /* ---- wishes ---- */
- const wishBtn=i=>`<button class="wish" onclick="revealWish(${i})"><div><span>✧</span><p>Chạm vào để mở ra nèeee</p></div></button>`;
- renderWishes=function(){$('wishWall').innerHTML=wishes().map((w,i)=>wishBtn(i)).join('')};
  const wishDel=i=>i>=CONFIG.wishes.length;
+ const wishActs=i=>`<div class="wish-act"><button type="button" title="Sửa đìu ước" onclick="event.stopPropagation();editWish(${i})">✎</button><button type="button" title="Xóa đìu ước" onclick="event.stopPropagation();deleteWish(${i})">🗑</button></div>`;
+ const wishBtn=i=>`<div class="wish" role="button" tabindex="0" onclick="revealWish(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();revealWish(${i})}"><div><span>✧</span><p>Chạm vào để mở ra nèeee</p></div>${wishDel(i)?wishActs(i):''}</div>`;
+ renderWishes=function(){$('wishWall').innerHTML=wishes().map((w,i)=>wishBtn(i)).join('')};
  revealWish=function(i){
-  const el=$('wishWall').children[i],w=wishes()[i];if(!el||!w||el.disabled)return;
-  if(el.classList.contains('revealed')){ // tapping an opened wish: show it with a delete button (like letters)
-   if(wishDel(i))openModal('⭐ Đìu ước',escapeHTML(w.text)+`<div style="margin-top:14px"><button class="small-btn" onclick="deleteWish(${i})">🗑 Xóa đìu ước</button></div>`);
-   return;
-  }
-  el.innerHTML=`<div><span>⭐</span><p>${escapeHTML(w.text)}</p>${wishDel(i)?'<small style="opacity:.6;font-size:10px">chạm lần nữa để xóa 🗑</small>':''}</div>`;
-  if(!wishDel(i))el.disabled=true;
+  const el=$('wishWall').children[i],w=wishes()[i];if(!el||!w||el.classList.contains('revealed'))return;
+  el.innerHTML=`<div><span>⭐</span><p>${escapeHTML(w.text)}</p></div>${wishDel(i)?wishActs(i):''}`;
   el.classList.add('revealed');burst(...center(el),9);
+ };
+ window.editWish=i=>{
+  const w=wishes()[i];if(!w||!wishDel(i))return;
+  openModal('✎ Sửa đìu ước',`<div class="memory-edit"><input id="wishEditInput" maxlength="200" value="${escapeHTML(w.text)}" placeholder="Viết đìu ước mới…" onkeydown="if(event.key==='Enter')saveWish(${i})"><button class="btn" onclick="saveWish(${i})">Save đìu ước ♡</button><button class="small-btn" onclick="deleteWish(${i})">🗑 Xóa đìu ước này</button></div>`);
+  setTimeout(()=>{const x=$('wishEditInput');x&&x.focus()},50);
+ };
+ window.saveWish=async i=>{
+  const w=wishes()[i],text=($('wishEditInput').value||'').trim();if(!w||!wishDel(i))return;
+  if(!text){toast('Viết gì đó đã nè ♡');return}
+  try{if(w.id&&sbOn)await patch(WT,`id=eq.${w.id}`,{text})}catch(err){toast('Could not save: '+err.message);return}
+  w.text=text;closeModal();renderWishes();toast(sbOn?'Đã sửa cho mọi người ♡':'Đã sửa đìu ước rồi nè ♡');
  };
  window.deleteWish=i=>{
   const w=wishes()[i];if(!w||!wishDel(i))return;
