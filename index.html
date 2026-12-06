@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fff0f6"><title>A Little World for You ♡</title>
+<meta name="theme-color" content="#fff0f6"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet"><title>A Little World for You ♡</title>
 <meta name="description" content="A little world made just for you: memories, letters, games and music.">
 <meta property="og:title" content="A Little World for You ♡"><meta property="og:description" content="A little world made just for you: memories, letters, games and music."><meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🎀%3C/text%3E%3C/svg%3E">
@@ -191,6 +191,23 @@ body:after{animation:drift 28s ease-in-out infinite alternate-reverse,hueSwing 4
 .tp-pn{display:none}.theme-player.main .tp-pn{display:inline-block}
 .tp-acts{display:flex;flex-direction:column;gap:6px;margin-top:10px}.tp-acts .small-btn{width:100%}
 .theme-player.open{width:min(330px,calc(100vw - 32px))}
+
+/* ===== POLAROID VIEWER ===== */
+.memory-photo{cursor:zoom-in}
+.polaroid-ov{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:#513c4d88;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.polaroid-ov.show{display:grid;animation:poFade .25s ease}
+@keyframes poFade{from{opacity:0}to{opacity:1}}
+.polaroid{position:relative;width:min(380px,88vw);background:#fff;padding:16px 16px 20px;border-radius:4px;box-shadow:0 30px 70px #2d1a2866,0 3px 10px #0002;transform:rotate(-3deg);animation:poDrop .65s cubic-bezier(.3,1.4,.5,1)}
+@keyframes poDrop{0%{opacity:0;transform:translateY(-60px) rotate(-12deg) scale(.85)}100%{opacity:1;transform:rotate(-3deg)}}
+.polaroid:before{content:'';position:absolute;top:-13px;left:50%;width:96px;height:28px;transform:translateX(-50%) rotate(3deg);background:#f7c6dbb0;box-shadow:0 1px 3px #0001}
+.polaroid-img{width:100%;aspect-ratio:1/1;background:linear-gradient(135deg,#ffe0ec,#e9e1ff);display:grid;place-items:center;font-size:90px;color:#d88eae;overflow:hidden;box-shadow:inset 0 0 0 1px #0000000d}
+.polaroid-img img{width:100%;height:100%;object-fit:cover;display:block}
+.polaroid-cap{text-align:center;padding:16px 6px 0;font-family:'Caveat','Segoe Script','Bradley Hand',cursive;color:#5b4452}
+.polaroid-cap b{display:block;font-size:30px;line-height:1.1;font-weight:700}
+.polaroid-cap small{display:block;font-size:20px;color:#b9739a;margin-top:4px}
+.polaroid-cap p{margin:8px 0 0;font:500 21px/1.25 'Caveat','Segoe Script',cursive;color:#7c6573;max-height:96px;overflow:auto;white-space:pre-line}
+.polaroid-x{position:absolute;right:-12px;top:-12px;width:36px;height:36px;border:0;border-radius:50%;background:#fff;color:#b9698d;font-size:22px;box-shadow:0 4px 14px #0003;cursor:pointer;z-index:2}
+@media(prefers-reduced-motion:reduce){.polaroid,.polaroid-ov.show{animation:none}}
 </style></head>
 <body>
 <div class="ambient" id="ambient"></div>
@@ -234,7 +251,7 @@ body:after{animation:drift 28s ease-in-out infinite alternate-reverse,hueSwing 4
 <div class="card" style="margin-top:17px"><h3>Local playlist <small id="trackCount" style="font:500 12px 'DM Sans';color:#a98d9d"></small></h3><div id="trackList"><p>Sao hong có bài nào hết trơn z hảaaa.</p></div></div></section>
 <section class="section" id="secret"><div class="section-head"><div><div class="eyebrow">Suỵt đây là góc bí mật của bọn tui</div><h2>Phòng bí mật 🔐</h2><p>Có một lá thư bí mật được giấu ở đây dành cho Elly thoai.</p></div></div><div class="card secret"><div style="font-size:54px">🗝️</div><h3 id="secretTitle">Một bí mật nho nhỏ đang chờ đón</h3><p id="secretPrompt">Nhập ngày đặc biệt của chúng ta nhé.</p><input id="secretInput" type="password" placeholder="Ngày hốm đấyyyy"><br><button class="btn" onclick="unlockSecret()">Vừng ởi mở raaaaa ♡</button><div class="secret-letter" id="secretLetter"><div style="font-size:36px;margin:16px">💌</div><div class="letter-paper"><div class="eyebrow">Dành riêng cho em Nhí</div><h3>Một lá thư em hy vọng chị sẽ giữ mãi bên mình</h3><p id="secretLetterText">Em hy vọng là chúng ta sẽ mãi ở bên nhau dù bất kể cãi nhau hay bất đồng quan điểm, chúng ta sẽ dành mọi sự nuông chiều yêu thương cho nhau trao cho nhau những cái ôm nồng nàn đầy tình thương mà chúng ta gửi gắm để cầu mong cho hạnh phúc và tương lai của chị và em. Em sẽ mãi yêu chị, chị Nhi ạ, dù là hiện tại hay tương lai đều sẽ như vậy ạ, tình yêu em dành cho chị rất rộng lớn ạ, nó như là vũ trụ ạ, nó rất to lớn những vẫn mãi sẽ tiếp tục rộng lớn(fact). Để tóm gọn lại là em yêu chị, em thương chị, chị là tất cả đối với em, là người em thương, là người em mong được bước vào cùng lễ đường, là người mà em mong sẽ làm mẹ cho những đứa con sau này của chúng ta.  ♡</p><div style="text-align:right;color:#bd7a9b;font-family:'Playfair Display';font-style:italic">Và luôn luôn sẽ mãi yêu thương chị ạ, kính gửi từ Nguyễn Tuấn Khoa ♡</div></div></div></div></section>
 </main><footer class="footer">Được làm bởi những tâm tư và tình cảm♡</footer></div>
-<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div><div class="toast" id="toast"></div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div><div class="polaroid-ov" id="polaroidOv"><div class="polaroid" role="dialog" aria-modal="true" aria-label="Photo"><button class="polaroid-x" id="polaroidX" aria-label="Close">×</button><div class="polaroid-img" id="polaroidImg"></div><div class="polaroid-cap" id="polaroidCap"></div></div></div><div class="toast" id="toast"></div>
 <script>
 // PERSONALIZE EVERYTHING HERE. Replace the sample name, captions, messages, and password.
 const CONFIG={
@@ -304,10 +321,19 @@ async function sbAddPhoto(file){
  return (await r.json())[0]||row;
 }
 function renderMemories(){const g=$('memoryGrid');g.innerHTML='';CONFIG.memories.forEach(m=>addMemoryCard(m));savedMemories.forEach(m=>addMemoryCard(m,true))}
+function openPolaroid(m,img,date){
+ $('polaroidImg').innerHTML=img?`<img src="${escapeHTML(img)}" alt="${escapeHTML(m.title||'')}">`:escapeHTML(m.emoji||'♡');
+ $('polaroidCap').innerHTML=`<b>${escapeHTML(m.title||'')}</b><small>${escapeHTML(date||'A memory to keep')}</small>${m.caption?`<p>${escapeHTML(m.caption)}</p>`:''}`;
+ $('polaroidOv').classList.add('show');
+}
+function closePolaroid(){$('polaroidOv').classList.remove('show')}
+$('polaroidOv').addEventListener('click',e=>{if(e.target===$('polaroidOv'))closePolaroid()});
+$('polaroidX').onclick=closePolaroid;
+addEventListener('keydown',e=>{if(e.key==='Escape')closePolaroid()});
 function addMemoryCard(m,saved=false){
  const el=document.createElement('article'),img=saved?(m.local?m.image_url:sbPublic(m.image_path)):null,date=saved?m.date_label:m.date;el.className='card memory';
  el.innerHTML=`<div class="memory-photo">${img?`<img src="${escapeHTML(img)}" alt="${escapeHTML(m.title)}" loading="lazy">`:escapeHTML(m.emoji||'♡')}</div><div class="memory-body"><small>${escapeHTML(date||'A memory to keep')}</small><h3>${escapeHTML(m.title)}</h3><p>${escapeHTML(m.caption||'')}</p><button class="small-btn">Chỉnh lại ghi chú nàaaaa ✎</button></div>`;
- el.querySelector('button').onclick=()=>editMemory(m,el,saved);$('memoryGrid').append(el);
+ el.querySelector('button').onclick=()=>editMemory(m,el,saved);el.querySelector('.memory-photo').onclick=()=>openPolaroid(m,img,date);$('memoryGrid').append(el);
 }
 function editMemory(m,card,saved=false){
  const body=card.querySelector('.memory-body'),dk=saved?'date_label':'date';
@@ -554,16 +580,56 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
  const patch=async(t,q,v)=>sbOK(await fetch(`${SB_URL}/rest/v1/${t}?${q}`,{method:'PATCH',headers:sbHead({'Content-Type':'application/json'}),body:JSON.stringify(v)}));
  /* ---- letters ---- */
  const ICONS=['💌','🌧️','🌙','☀️','🫧','💗','🎁','🌷','🎀','✨','🌸','🧸'];
- renderLetters=function(){$('letterGrid').innerHTML=letters().map((l,i)=>`<article class="card envelope" onclick="openLetter(${i})"><div class="env">${escapeHTML(l.icon)}</div><h3>${escapeHTML(l.title)}</h3><p>Ấn để mở nà ♡</p></article>`).join('')};
- openLetter=function(i){const l=letters()[i];if(!l)return;openModal(escapeHTML(l.icon)+' '+escapeHTML(l.title),escapeHTML(l.message)+(i>=CONFIG.letters.length?`<div style="margin-top:14px"><button class="small-btn" onclick="editLetter(${i})">Edit ✎</button></div>`:''))};
- const form=(head,l,i)=>openModal(head,`<div class="memory-edit"><select id="ltI">${ICONS.map(e=>`<option ${e===l.icon?'selected':''}>${e}</option>`).join('')}</select><input id="ltT" value="${escapeHTML(l.title)}" placeholder="Viết một tựa đề đi ní"><textarea id="ltM" rows="7" placeholder="Viết lời chúc tình yêu hay gì cũm đượccccc…">${escapeHTML(l.message)}</textarea><button class="btn" onclick="saveLetter(${i})">Save letter ♡</button></div>`);
+ /* optional letter password: the message is ENCRYPTED (AES-GCM, key from password via PBKDF2) before it is saved,
+    so even someone reading the database only sees scrambled text. */
+ const TE=new TextEncoder(),TD=new TextDecoder(),PFX='enc1:';
+ const toB64=u=>{let s='';new Uint8Array(u).forEach(c=>s+=String.fromCharCode(c));return btoa(s)},fromB64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+ const canCrypto=()=>!!(window.crypto&&crypto.subtle);
+ const deriveKey=async(pw,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},await crypto.subtle.importKey('raw',TE.encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ const lockText=async(text,pw)=>{const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await deriveKey(pw,salt),TE.encode(text));return PFX+toB64(salt)+':'+toB64(iv)+':'+toB64(ct)};
+ const unlockText=async(msg,pw)=>{const [s,iv,ct]=msg.slice(PFX.length).split(':');return TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(iv)},await deriveKey(pw,fromB64(s)),fromB64(ct)))};
+ const isLocked=l=>!!l&&typeof l.message==='string'&&l.message.startsWith(PFX);
+ const opened={};
+
+ renderLetters=function(){$('letterGrid').innerHTML=letters().map((l,i)=>`<article class="card envelope" onclick="openLetter(${i})"><div class="env">${escapeHTML(l.icon)}</div><h3>${escapeHTML(l.title)}</h3><p>${isLocked(l)?'🔒 Cần mật khẩu để mở nà':'Ấn để mở nà ♡'}</p></article>`).join('')};
+ const showLetter=(i,l,text)=>openModal(escapeHTML(l.icon)+' '+escapeHTML(l.title),escapeHTML(text)+(i>=CONFIG.letters.length?`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="small-btn" onclick="editLetter(${i})">Edit ✎</button><button class="small-btn" onclick="deleteLetter(${i})">🗑 Xóa thư</button></div>`:''));
+ const askPw=(i,l,mode)=>{openModal('🔒 '+escapeHTML(l.title),`<div class="memory-edit"><p style="margin:0">Lá thư này có mật khẩu nè, nhập vô để mở nhaaa ♡</p><input id="ltPw" type="password" placeholder="Nhập mật khẩu…" autocomplete="off" onkeydown="if(event.key==='Enter')unlockLetter(${i},'${mode}')"><button class="btn" onclick="unlockLetter(${i},'${mode}')">Mở thư ♡</button></div>`);setTimeout(()=>{const x=$('ltPw');x&&x.focus()},50)};
+ window.unlockLetter=async(i,mode)=>{
+  const l=letters()[i],inp=$('ltPw'),pw=inp?inp.value:'';
+  if(!l||!pw){toast('Nhập mật khẩu đã nè ♡');return}
+  try{const text=await unlockText(l.message,pw);opened[i]={pw,text};if(mode==='edit')form('✎ Chỉnh sửa thư ó',{...l,message:text},i,pw);else showLetter(i,l,text);if(typeof confetti==='function'&&mode!=='edit')try{confetti()}catch{}}
+  catch{toast('Sai mật khẩu rồi, thử lại nhaaa');if(inp){inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');inp.select()}}
+ };
+ openLetter=function(i){
+  const l=letters()[i];if(!l)return;
+  if(isLocked(l)){if(!canCrypto()){toast('Trình duyệt này không hỗ trợ mở thư có mật khẩu (cần https).');return}askPw(i,l,'view');return}
+  showLetter(i,l,l.message);
+ };
+ const form=(head,l,i,pw='')=>openModal(head,`<div class="memory-edit"><select id="ltI">${ICONS.map(e=>`<option ${e===l.icon?'selected':''}>${e}</option>`).join('')}</select><input id="ltT" value="${escapeHTML(l.title)}" placeholder="Viết một tựa đề đi ní"><textarea id="ltM" rows="7" placeholder="Viết lời chúc tình yêu hay gì cũm đượccccc…">${escapeHTML(l.message)}</textarea><input id="ltP" type="password" autocomplete="new-password" value="${escapeHTML(pw)}" placeholder="🔒 Mật khẩu (không bắt buộc)"><label style="font-size:12px;color:#9a8492;display:flex;gap:6px;align-items:center"><input type="checkbox" onchange="$('ltP').type=this.checked?'text':'password'" style="width:auto"> Hiện mật khẩu</label><small style="color:#9a8492;line-height:1.5">Để trống nếu muốn ai cũng mở được. Nếu quên mật khẩu thì sẽ không mở lại được lá thư đó đâu nha!</small><button class="btn" onclick="saveLetter(${i})">Save letter ♡</button>${i>=CONFIG.letters.length?`<button class="small-btn" onclick="deleteLetter(${i})">🗑 Xóa thư này</button>`:''}</div>`);
  window.newLetter=()=>form('✍️ Viết thư mới nhá',{icon:'💌',title:'',message:''},-1);
- window.editLetter=i=>form('✎ Chỉnh sửa thư ó',letters()[i],i);
+ window.editLetter=i=>{
+  const l=letters()[i];if(!l)return;
+  if(isLocked(l)){if(opened[i]){form('✎ Chỉnh sửa thư ó',{...l,message:opened[i].text},i,opened[i].pw)}else askPw(i,l,'edit');return}
+  form('✎ Chỉnh sửa thư ó',l,i);
+ };
+window.deleteLetter=i=>{
+  const l=letters()[i];if(!l||i<CONFIG.letters.length)return;
+  openModal('🗑 Xóa thư?',`<div class="memory-edit"><p style="margin:0">Xóa lá thư <b>${escapeHTML(l.title)}</b> thật hông? Xóa rồi là mất luôn${sbOn?' cho cả hai người':''} đó nha.</p><button class="btn" onclick="confirmDeleteLetter(${i})">Xóa luôn đi</button><button class="small-btn" onclick="closeModal()">Thôi giữ lại</button></div>`);
+ };
+ window.confirmDeleteLetter=async i=>{
+  const l=letters()[i];if(!l||i<CONFIG.letters.length)return;
+  try{if(l.id&&sbOn)await sbOK(await fetch(`${SB_URL}/rest/v1/${LT}?id=eq.${l.id}`,{method:'DELETE',headers:sbHead()}))}catch(err){toast('Không xóa được: '+err.message);return}
+  savedLetters.splice(i-CONFIG.letters.length,1);
+  Object.keys(opened).forEach(k=>delete opened[k]);
+  closeModal();renderLetters();toast('Đã xóa thư rồi nè 🗑');
+ };
  window.saveLetter=async i=>{
-  const v={icon:$('ltI').value,title:$('ltT').value.trim(),message:$('ltM').value.trim()};
+  const v={icon:$('ltI').value,title:$('ltT').value.trim(),message:$('ltM').value.trim()},pw=$('ltP').value;
   if(!v.title||!v.message){toast('Một tiu đề và một lời nhắn nì ♡');return}
+  if(pw){if(!canCrypto()){toast('Trình duyệt này không hỗ trợ đặt mật khẩu (cần https hoặc localhost).');return}try{v.message=await lockText(v.message,pw)}catch(err){toast('Không khóa được thư: '+err.message);return}}
   try{if(i<0)savedLetters.push(sbOn?await post(LT,v):{...v,local:true});else{const l=letters()[i];Object.assign(l,v);if(l.id&&sbOn)await patch(LT,`id=eq.${l.id}`,v)}}catch(err){toast('Could not save: '+err.message);return}
-  closeModal();renderLetters();toast(sbOn?'Thư được lưu cho mọi người ♡':'Thư chỉ được hiển thị cho mỗi bạn thoi');
+  delete opened[i];
+  closeModal();renderLetters();toast(pw?'Thư đã được khóa bằng mật khẩu 🔒':(sbOn?'Thư được lưu cho mọi người ♡':'Thư chỉ được hiển thị cho mỗi bạn thoi'));
  };
  document.querySelector('#letters .section-head').insertAdjacentHTML('beforeend','<button class="small-btn" onclick="newLetter()">＋ Viết thư nhoooo</button>');
  /* ---- wishes ---- */
