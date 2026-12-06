@@ -641,7 +641,7 @@ window.deleteLetter=i=>{
  /* ---- wishes ---- */
  const wishDel=i=>i>=CONFIG.wishes.length;
  const wishActs=i=>`<div class="wish-act"><button type="button" title="Sửa đìu ước" onclick="event.stopPropagation();editWish(${i})">✎</button><button type="button" title="Xóa đìu ước" onclick="event.stopPropagation();deleteWish(${i})">🗑</button></div>`;
- const wishBtn=i=>`<div class="wish" role="button" tabindex="0" onclick="revealWish(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();revealWish(${i})}"><div><span>✧</span><p>Chạm vào để mở ra nèeee</p></div>${wishDel(i)?wishActs(i):''}</div>`;
+ const wishBtn=i=>`<div class="wish" role="button" tabindex="0" onclick="revealWish(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();revealWish(${i})}"><div><span>✧</span><p>Chạm vào để mở ra nèeee</p></div></div>`;
  renderWishes=function(){$('wishWall').innerHTML=wishes().map((w,i)=>wishBtn(i)).join('')};
  revealWish=function(i){
   const el=$('wishWall').children[i],w=wishes()[i];if(!el||!w||el.classList.contains('revealed'))return;
