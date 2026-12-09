@@ -417,13 +417,109 @@ html[data-theme=dark] .booth input{background:#1c1626;border-color:#4a3558;color
 .card p.qtext{font:600 18px/1.55 'Playfair Display',serif;color:var(--ink)}
 .card p.note-t{font:600 17px/1.55 'Playfair Display',serif;color:var(--ink)}
 .dash .card p.note-t,.dash .card p{margin:4px 0}
+
+/* ===== SECRET CHAT (Messenger-style) ===== */
+.chat-wrap{margin-top:22px}.chat-wrap[hidden]{display:none}
+.chat{--c1:#f58fb6;--c2:#c9b4f5;--bt:#f3e8ef;--btc:var(--ink);position:relative;display:flex;flex-direction:column;height:min(78vh,780px);min-height:440px;background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 60px #c7849f33;overflow:hidden}
+.chat [hidden]{display:none!important}
+.chat.full{position:fixed;inset:0;z-index:15;height:100dvh;max-height:none;border-radius:0;border:0}
+body.chat-full{overflow:hidden}
+body.chat-full .cog,body.chat-full .theme-player{display:none}
+.chat button{font-family:inherit;cursor:pointer}
+.chat-head{display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);flex:none}
+.ch-av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 18px 'Baloo 2';color:#fff;background:var(--grad);flex:none}
+.ch-info{flex:1;min-width:0}.ch-info b{display:block;font:700 17px 'Baloo 2';color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch-info small{font-size:12px;color:var(--muted)}.ch-info small.on{color:#2faf6f}.ch-info small.on:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#2faf6f;margin-right:5px}
+.ch-btns{display:flex;gap:4px}.ch-btns button{position:relative;width:36px;height:36px;border:0;border-radius:50%;background:transparent;font-size:18px;color:var(--c1)}.ch-btns button:hover{background:var(--pink2)}
+.ch-btns i{position:absolute;right:1px;top:1px;min-width:16px;height:16px;border-radius:8px;background:var(--c1);color:#fff;font:800 10px/16px 'DM Sans';font-style:normal;text-align:center}
+.ch-pinbar{display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--pink2);border-bottom:1px solid var(--line);cursor:pointer;flex:none}.ch-pinbar div{min-width:0}.ch-pinbar b{display:block;font-size:12px;color:var(--rose)}.ch-pinbar small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-body{flex:1;overflow-y:auto;padding:10px 12px 8px;position:relative;scroll-behavior:auto;overscroll-behavior:contain}
+.ch-old{text-align:center;font-size:12px;color:var(--muted);min-height:6px;padding:4px}
+.ch-date{text-align:center;font-size:11px;font-weight:700;color:var(--muted);margin:14px 0 8px;letter-spacing:.02em}
+.ch-empty{display:grid;justify-items:center;gap:6px;text-align:center;color:var(--muted);padding:50px 20px}.ch-empty div{font-size:54px}.ch-empty p{font-size:14px;line-height:1.6;margin:0}
+.cm{display:flex;align-items:flex-end;gap:7px;margin:1.5px 0;position:relative;transition:transform .15s}
+.cm.mine{justify-content:flex-end}.cm-av{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 12px 'DM Sans';color:#fff}.cm-av.sp{visibility:hidden}
+.cm-col{display:flex;flex-direction:column;max-width:min(78%,520px);min-width:0}.cm.mine .cm-col{align-items:flex-end}
+.cm-line{display:flex;align-items:center;gap:6px;position:relative}.cm.mine .cm-line{flex-direction:row-reverse}
+.cm-bub{background:var(--bt);color:var(--btc);padding:8px 13px;border-radius:19px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap;word-break:break-word}
+.cm-bub a{color:inherit;text-decoration:underline}.cm.mine .cm-bub{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff}
+.cm.theirs.first .cm-bub,.cm.theirs.mid .cm-bub{border-bottom-left-radius:5px}.cm.theirs.last .cm-bub,.cm.theirs.mid .cm-bub{border-top-left-radius:5px}
+.cm.mine.first .cm-bub,.cm.mine.mid .cm-bub{border-bottom-right-radius:5px}.cm.mine.last .cm-bub,.cm.mine.mid .cm-bub{border-top-right-radius:5px}
+.cm-bub.big{background:none!important;font-size:46px;line-height:1.1;padding:2px 4px;color:inherit}.cm-bub .ed{display:block;font-size:10px;opacity:.7;font-style:normal;margin-top:2px}
+.cm-bub.gone{background:transparent!important;border:1px dashed var(--line);color:var(--muted)!important;font-style:italic;font-size:13px}
+.cm-bub.media{padding:0;background:none!important;position:relative;overflow:hidden;border-radius:18px;line-height:0}
+.cm-img{max-width:min(300px,62vw);max-height:360px;width:auto;height:auto;border-radius:16px;display:block;cursor:zoom-in;background:var(--pink2)}
+.cm-vid{max-width:min(300px,62vw);max-height:380px;border-radius:16px;background:#000;display:block}
+.cm-bub.file{padding:0}.cm-bub.file a{display:flex;gap:10px;align-items:center;padding:10px 14px;color:inherit;text-decoration:none}.cm-bub.file b{display:block;font-size:14px}.cm-bub.file small{opacity:.75;font-size:11px}.cm-bub.file span{font-size:26px}
+.up{position:absolute;inset:0;display:grid;place-items:center;background:#0006;color:#fff;border-radius:inherit}.up b{font:700 14px 'DM Sans'}.up.bar{background:#ffffff33}
+.cm-reply{background:var(--pink2);color:var(--muted);border-radius:14px;padding:6px 11px 14px;font-size:12px;margin-bottom:-10px;max-width:100%;cursor:pointer;line-height:1.35}.cm-reply small{display:block;font-weight:800;color:var(--rose)}.cm-reply span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.cm.mine .cm-reply{text-align:right}
+.cm-rx{align-self:flex-start;margin:-9px 6px 0;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:1px 7px;font-size:13px;box-shadow:0 2px 6px #0002;position:relative;z-index:1;color:var(--ink)}.cm.mine .cm-rx{align-self:flex-end}.cm-rx b{font:700 11px 'DM Sans';margin-left:3px;color:var(--muted)}
+.cm-meta{display:none;font-size:10px;color:var(--muted);margin:2px 8px}.cm.show-t .cm-meta{display:block}
+.cm .st{font-size:11px;color:var(--muted);margin:2px 8px}.cm .st.bad{color:#e0526f;font-weight:700}
+.cm.failed .cm-bub{outline:2px solid #e0526f55}.cm.pending .cm-bub{opacity:.82}
+.pn{font-size:12px}
+.cm-act{display:none;gap:1px;flex:none}.cm:hover .cm-act{display:flex}.cm-act button{width:26px;height:26px;border:0;border-radius:50%;background:transparent;font-size:14px;opacity:.75;padding:0}.cm-act button:hover{background:var(--pink2);opacity:1}
+@media(hover:none){.cm-act{display:none!important}}
+.cm.flash .cm-bub{animation:chFlash 1.4s ease}@keyframes chFlash{0%,60%{box-shadow:0 0 0 4px var(--c1)}100%{box-shadow:0 0 0 0 transparent}}
+.cm-sys{text-align:center;font-size:12px;color:var(--muted);margin:10px 8px}.cm-sys span{background:var(--pink2);padding:3px 11px;border-radius:99px}
+.ch-typing .cm-bub{display:flex;gap:4px;padding:12px 14px}.ch-typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:chDot 1s infinite}.ch-typing i:nth-child(2){animation-delay:.15s}.ch-typing i:nth-child(3){animation-delay:.3s}@keyframes chDot{50%{transform:translateY(-4px);opacity:.5}}
+/* voice */
+.cm-bub.voice{padding:8px 12px;position:relative;overflow:hidden}
+.vm{display:flex;align-items:center;gap:9px;min-width:210px}.vm-play{width:32px;height:32px;border-radius:50%;border:0;background:#ffffff40;color:inherit;font-size:13px;flex:none}.cm.theirs .vm-play{background:var(--c1);color:#fff}
+.vm-bars{display:flex;align-items:center;gap:2px;height:30px;flex:1;cursor:pointer}.vm-bars i{display:block;width:3px;flex:1;max-width:4px;border-radius:2px;background:currentColor;opacity:.4}.vm-bars i.on{opacity:1}
+.vm-t{font-size:11px;min-width:30px;text-align:right}.vm-sp{border:0;background:#ffffff33;color:inherit;border-radius:99px;font:700 10px 'DM Sans';padding:3px 6px}.cm.theirs .vm-sp{background:var(--pink2);color:var(--rose)}
+/* input bar */
+.ch-ctx{display:flex;align-items:center;gap:10px;padding:7px 14px;border-top:1px solid var(--line);background:var(--pink2);flex:none}.ch-ctx div{flex:1;min-width:0}.ch-ctx b{display:block;font-size:12px;color:var(--rose)}.ch-ctx small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch-ctx button{border:0;background:transparent;font-size:20px;color:var(--muted)}
+.ch-bar{display:flex;align-items:flex-end;gap:6px;padding:9px 10px;border-top:1px solid var(--line);flex:none;position:relative;background:var(--panel)}
+.ch-ib{width:38px;height:38px;border:0;border-radius:50%;background:transparent;font-size:21px;flex:none;padding:0;color:var(--c1)}.ch-ib:hover{background:var(--pink2)}
+.ch-input{flex:1;display:flex;align-items:flex-end;background:var(--bt);border-radius:22px;padding:0 4px 0 14px;min-width:0}
+.ch-input textarea{flex:1;border:0;outline:0;background:transparent;resize:none;font:15px/1.4 'DM Sans',sans-serif;color:var(--ink);padding:9px 0;max-height:120px;min-width:0}
+.ch-input .ch-ib{width:34px;height:34px;font-size:19px}
+.ch-send{width:40px;height:40px;border:0;border-radius:50%;background:transparent;font-size:23px;flex:none;padding:0;color:var(--c1);transition:transform .2s var(--spring)}.ch-send.on{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;font-size:17px}.ch-send:active{transform:scale(.9)}
+.ch-attach{position:relative}.ch-pop{position:absolute;left:0;bottom:46px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px #0003;padding:6px;display:grid;min-width:140px;z-index:5}.ch-pop button{border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:10px;font-size:14px;color:var(--ink)}.ch-pop button:hover{background:var(--pink2)}
+.ch-rec{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);flex:none;background:var(--panel)}.ch-rec b{font-size:14px;min-width:36px;color:var(--ink)}
+.rdot{width:11px;height:11px;border-radius:50%;background:#ef4a63;animation:rdot 1s infinite}@keyframes rdot{50%{opacity:.25}}
+.rbars{flex:1;display:flex;align-items:center;gap:2px;height:32px;overflow:hidden}.rbars i{flex:1;max-width:5px;border-radius:2px;background:var(--c1);height:8%}
+.ch-emoji{position:absolute;left:10px;right:10px;bottom:62px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px #0003;z-index:6;overflow:hidden}
+.ce-tabs{display:flex;border-bottom:1px solid var(--line)}.ce-tabs button{flex:1;border:0;background:transparent;font-size:18px;padding:8px 0}.ce-tabs button.on{background:var(--pink2)}
+.ce-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px;max-height:170px;overflow:auto}.ce-grid button{border:0;background:transparent;font-size:23px;border-radius:8px;padding:4px 0}.ce-grid button:hover{background:var(--pink2)}
+.ch-down{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;z-index:4;border:0;border-radius:99px;background:var(--panel);color:var(--rose);box-shadow:0 6px 18px #0003;padding:7px 14px;font:700 12px 'DM Sans'}
+/* menus */
+.ch-menu{position:absolute;z-index:12;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 44px #0004;padding:6px;min-width:200px;max-width:92%}
+.mn-react{display:flex;gap:2px;padding:4px 4px 6px;border-bottom:1px solid var(--line);margin-bottom:4px}.mn-react button{flex:1;border:0;background:transparent;font-size:24px;border-radius:12px;padding:3px 0;transition:transform .18s var(--spring)}.mn-react button:hover{transform:scale(1.3)}.mn-react button.on{background:var(--pink2)}
+.mn-items{display:grid}.mn-items button{display:flex;gap:10px;align-items:center;border:0;background:transparent;text-align:left;padding:9px 12px;border-radius:11px;font-size:14px;color:var(--ink)}.mn-items button:hover{background:var(--pink2)}.mn-items button span{width:22px;text-align:center}.mn-items .danger{color:#e0526f}
+.mn-themes{display:flex;gap:10px;padding:10px}.mn-themes button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;padding:0}.mn-themes button.on{border-color:var(--ink)}
+/* side panel */
+.ch-panel{position:absolute;inset:0;z-index:10;background:var(--panel);display:flex;flex-direction:column;animation:fadeUp .25s var(--ease)}
+.pn-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex:none}.pn-head>button{border:0;background:var(--pink2);color:var(--rose);width:36px;height:36px;border-radius:50%;font-size:18px;flex:none}
+.pn-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.pn-tabs button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:7px 12px;font:700 12px 'DM Sans';white-space:nowrap;color:var(--rose)}.pn-tabs button.on{background:var(--grad);color:#fff;border-color:transparent}
+.pn-search{padding:10px 12px;flex:none}.pn-search input{width:100%;border:1px solid var(--line);border-radius:99px;padding:10px 16px;background:var(--bt);color:var(--ink);font:inherit;outline:none}
+.pn-body{flex:1;overflow:auto;padding:6px 12px 14px}.pn-empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:14px;line-height:1.6}
+.pn-item{display:flex;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--ink);text-decoration:none}.pn-t{min-width:0;flex:1}.pn-t b{font-size:13px}.pn-t small{margin-left:7px;color:var(--muted);font-size:11px}.pn-t p{margin:2px 0 0;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pn-t mark{background:#ffe08a;color:#6b4b00;border-radius:3px}
+.pn-x{border:0;background:var(--pink2);border-radius:50%;width:32px;height:32px;font-size:15px}
+.pn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.pg{position:relative;border:0;padding:0;aspect-ratio:1/1;background:var(--pink2);overflow:hidden;border-radius:8px}.pg img,.pg video{width:100%;height:100%;object-fit:cover;display:block}.pg span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:26px;text-shadow:0 2px 8px #0008}
+/* lightbox */
+.ch-lb{position:absolute;inset:0;z-index:20;background:#0c0710ee;display:flex;align-items:center;justify-content:center}.lb-stage{max-width:100%;max-height:100%;display:grid;place-items:center;padding:56px 44px}.lb-stage img,.lb-stage video{max-width:100%;max-height:calc(100% - 10px);border-radius:10px;object-fit:contain}
+.lb-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:12px 14px;color:#fff;font-size:13px;z-index:2}.lb-top span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb-top a,.lb-top button{border:0;background:#ffffff26;color:#fff;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;text-decoration:none}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:50%;background:#ffffff26;color:#fff;font-size:26px;z-index:2}.lb-nav.l{left:8px}.lb-nav.r{right:8px}
+.nav-badge{display:inline-block;min-width:16px;height:16px;border-radius:8px;background:#ef4a63;color:#fff;font:800 10px/16px 'DM Sans';font-style:normal;text-align:center;margin-left:5px;vertical-align:middle}.nav-badge[hidden]{display:none}
+@media(max-width:600px){.chat{height:calc(100dvh - 180px);min-height:420px;border-radius:20px}.cm-col{max-width:84%}.ce-grid{grid-template-columns:repeat(7,1fr)}}
+/* dark */
+html[data-theme=dark] .chat{--bt:#2f2438;box-shadow:0 24px 60px #0007}
+html[data-theme=dark] .ch-pop,html[data-theme=dark] .ch-menu,html[data-theme=dark] .ch-emoji{background:#241c30;border-color:#4a3558}
+html[data-theme=dark] .cm-reply{background:#3a2a46}html[data-theme=dark] .ch-pinbar,html[data-theme=dark] .ch-ctx{background:#33243f}
+html[data-theme=dark] .ch-input textarea,html[data-theme=dark] .ch-info b{color:var(--ink)}
+body.chat-full .season,body.chat-full .cat,body.chat-full .cat-visit,body.chat-full .cat-bar,body.chat-full .walker,body.chat-full .paw,body.chat-full .cat-peek,body.chat-full .nap-cat,body.chat-full .zzz,body.chat-full .garland{display:none!important}
+
+.ch-info small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+@media(max-width:600px){.ch-btns{gap:0}.ch-btns button{width:32px;height:34px;font-size:17px}.chat-head{gap:8px;padding:10px}.ch-av{width:38px;height:38px}}
 </style></head>
 <body>
 <div class="ambient" id="ambient"></div>
 <div class="intro" id="intro"><div class="intro-card"><div class="intro-bow">🎀</div><div class="eyebrow">MÓN QUÀ MÀ TUI ĐÃ HỨAAAAA</div><h1 id="introName">Em <em>Nhí Nguyễn</em></h1><p>Đây sẽ là một trang web không gian riêng của chị và em để chúng mình theo dõi lại hành trình và liên tục update cho mối tình này ạ.</p><button class="btn" onclick="enterWorld()">Xin mời vào Ạaaaa ♡</button></div></div>
 <div class="app">
 <header class="topbar"><div class="brand">Thế giới của riêng chúng taaa <span>♡</span></div><nav class="nav" id="nav">
-<button class="active" data-page="home">Trang chủ</button><button data-page="memories">Kỉ niệm</button><button data-page="letters">lời tâm tình</button><button data-page="quiz">Câu hỏi</button><button data-page="games">Trò chơi</button><button data-page="together">Cùng nhau</button><button data-page="wishes">Ưóc nguyện</button><button data-page="playlist">Danh sách nhạc</button><button data-page="secret">Bí mật!!!</button></nav></header>
+<button class="active" data-page="home">Trang chủ</button><button data-page="memories">Kỉ niệm</button><button data-page="letters">lời tâm tình</button><button data-page="quiz">Câu hỏi</button><button data-page="games">Trò chơi</button><button data-page="together">Cùng nhau</button><button data-page="wishes">Ưóc nguyện</button><button data-page="playlist">Danh sách nhạc</button><button data-page="secret">Bí mật!!!<i class="nav-badge" id="secBadge" hidden></i></button></nav></header>
 <main>
 <section class="section active" id="home"><div class="special-banner" id="specialBanner" hidden></div><div class="hero"><div><div class="eyebrow">✿ Được làm bởi rất nhiều tình yêu và thương nhớ ✿</div><h1>Một vũ trụ nhỏ,<br><em>dành riêng cho chị.</em></h1><p>Đâu đó giữa những ký ức của chúng, những trò chơi ngớ ngẩn vô tri, và biết bao điều anh muốn kể với em — là một thế giới nhỏ bé. Hãy cứ thong thả khám phá nó nhéeeeeee. ♡ ♡</p><div class="hero-actions"><button class="btn" onclick="showPage('memories')">Khám phá thế giới của riêng chúng ta ♡</button><button class="btn secondary" onclick="showPage('letters')">Mở những lá thư xinh xắn nàoooooo!!!</button></div></div><div class="hero-art"><div class="big-heart"><span>♡</span></div></div></div>
 <div class="dash"><div class="card dash-days" id="dashDays"></div><div class="card dash-note" id="dashNote"></div><div class="card dash-next" id="dashNext"></div></div>
@@ -467,7 +563,7 @@ html[data-theme=dark] .booth input{background:#1c1626;border-color:#4a3558;color
 <div class="section-head" style="margin-top:28px"><div><div class="eyebrow">Những bài hát được chọn dành cho thế giới của Nhí và meo meo</div><h2 style="font-size:25px">Bộ sưu tập nhạc của chúng ta</h2><p>Bài hát được thêm tự động từ playlist của chủ web nhó (Eryx bồ của Elly).</p></div></div>
 <div class="card player"><div class="album" id="albumArt">🎵</div><div><h3 id="trackName">A song for you</h3><p id="trackHint">Chọn 1 bài hát từ danh sách local nà.</p><audio id="audioPlayer" controls style="width:100%;margin:6px 0"></audio><div class="track-controls"><button class="round" onclick="prevTrack()" title="Previous">⏮</button><button class="round" onclick="toggleShuffle()" id="shuffleBtn" title="Shuffle">🔀</button><button class="round" onclick="nextTrack()" title="Next">⏭</button><button class="round" onclick="toggleRepeat()" id="repeatBtn" title="Repeat">🔁</button></div></div></div>
 <div class="card" style="margin-top:17px"><h3>Local playlist <small id="trackCount" style="font:500 12px 'DM Sans';color:#a98d9d"></small></h3><div id="trackList"><p>Sao hong có bài nào hết trơn z hảaaa.</p></div></div></section>
-<section class="section" id="secret"><div class="section-head"><div><div class="eyebrow">Suỵt đây là góc bí mật của bọn tui</div><h2>Phòng bí mật 🔐</h2><p>Có một lá thư bí mật được giấu ở đây dành cho Elly thoai.</p></div></div><div class="card secret"><div style="font-size:54px">🗝️</div><h3 id="secretTitle">Một bí mật nho nhỏ đang chờ đón</h3><p id="secretPrompt">Nhập ngày đặc biệt của chúng ta nhé.</p><input id="secretInput" type="password" placeholder="Ngày hốm đấyyyy"><br><button class="btn" onclick="unlockSecret()">Vừng ởi mở raaaaa ♡</button><div class="secret-letter" id="secretLetter"><div style="font-size:36px;margin:16px">💌</div><div class="letter-paper"><div class="eyebrow">Dành riêng cho em Nhí</div><h3>Một lá thư em hy vọng chị sẽ giữ mãi bên mình</h3><p id="secretLetterText">Em hy vọng là chúng ta sẽ mãi ở bên nhau dù bất kể cãi nhau hay bất đồng quan điểm, chúng ta sẽ dành mọi sự nuông chiều yêu thương cho nhau trao cho nhau những cái ôm nồng nàn đầy tình thương mà chúng ta gửi gắm để cầu mong cho hạnh phúc và tương lai của chị và em. Em sẽ mãi yêu chị, chị Nhi ạ, dù là hiện tại hay tương lai đều sẽ như vậy ạ, tình yêu em dành cho chị rất rộng lớn ạ, nó như là vũ trụ ạ, nó rất to lớn những vẫn mãi sẽ tiếp tục rộng lớn(fact). Để tóm gọn lại là em yêu chị, em thương chị, chị là tất cả đối với em, là người em thương, là người em mong được bước vào cùng lễ đường, là người mà em mong sẽ làm mẹ cho những đứa con sau này của chúng ta.  ♡</p><div style="text-align:right;color:#bd7a9b;font-family:'Playfair Display';font-style:italic">Và luôn luôn sẽ mãi yêu thương chị ạ, kính gửi từ Nguyễn Tuấn Khoa ♡</div></div></div></div></section>
+<section class="section" id="secret"><div class="section-head"><div><div class="eyebrow">Suỵt đây là góc bí mật của bọn tui</div><h2>Phòng bí mật 🔐</h2><p>Có một lá thư bí mật được giấu ở đây dành cho Elly thoai, và một phòng chat nho nhỏ chỉ của hai đứa mình nữa.</p></div></div><div class="card secret"><div style="font-size:54px">🗝️</div><h3 id="secretTitle">Một bí mật nho nhỏ đang chờ đón</h3><p id="secretPrompt">Nhập ngày đặc biệt của chúng ta nhé.</p><input id="secretInput" type="password" placeholder="Ngày hốm đấyyyy"><br><button class="btn" onclick="unlockSecret()">Vừng ởi mở raaaaa ♡</button><div class="secret-letter" id="secretLetter"><div style="font-size:36px;margin:16px">💌</div><div class="letter-paper"><div class="eyebrow">Dành riêng cho em Nhí</div><h3>Một lá thư em hy vọng chị sẽ giữ mãi bên mình</h3><p id="secretLetterText">Em hy vọng là chúng ta sẽ mãi ở bên nhau dù bất kể cãi nhau hay bất đồng quan điểm, chúng ta sẽ dành mọi sự nuông chiều yêu thương cho nhau trao cho nhau những cái ôm nồng nàn đầy tình thương mà chúng ta gửi gắm để cầu mong cho hạnh phúc và tương lai của chị và em. Em sẽ mãi yêu chị, chị Nhi ạ, dù là hiện tại hay tương lai đều sẽ như vậy ạ, tình yêu em dành cho chị rất rộng lớn ạ, nó như là vũ trụ ạ, nó rất to lớn những vẫn mãi sẽ tiếp tục rộng lớn(fact). Để tóm gọn lại là em yêu chị, em thương chị, chị là tất cả đối với em, là người em thương, là người em mong được bước vào cùng lễ đường, là người mà em mong sẽ làm mẹ cho những đứa con sau này của chúng ta.  ♡</p><div style="text-align:right;color:#bd7a9b;font-family:'Playfair Display';font-style:italic">Và luôn luôn sẽ mãi yêu thương chị ạ, kính gửi từ Nguyễn Tuấn Khoa ♡</div></div></div></div><div class="chat-wrap" id="chatWrap" hidden></div></section>
 </main><footer class="footer">Được làm bởi những tâm tư và tình cảm♡</footer></div>
 <button class="cog" id="cogBtn" aria-label="Cài đặt" aria-expanded="false" title="Cài đặt">⚙️</button>
 <div class="settings" id="settingsPanel" role="dialog" aria-label="Cài đặt">
@@ -1566,6 +1662,397 @@ const LW_QUESTIONS=(CONFIG.dailyQuestions&&CONFIG.dailyQuestions.length)?CONFIG.
  if(heart){heart.style.cursor='pointer';heart.addEventListener('click',e=>{hc++;burst(e.clientX,e.clientY,6,60);clearTimeout(ht);ht=setTimeout(()=>hc=0,2500);if(hc>=10){hc=0;if(typeof confetti==='function')confetti();rain(['💗','💖','💝','♡'],36);toast('Em yêu chị nhiều lắm luôn á 💗')}})}
  // 5) cats say special things on special days
  const sp=window.lwSpecials&&window.lwSpecials();if(sp&&window.lwCatLines)sp.forEach(x=>window.lwCatLines.unshift(x.t));
+})();
+
+/* ===== SECRET CHAT (Messenger-style): text, photos, video, voice, files, reply, react, pin, edit, unsend, search, history ===== */
+(()=>{
+ const TB='chat_messages',PT=LW.table('chat_presence'),BUCKET=SB.chatBucket||'chat',MAXB=50*1024*1024;
+ const REACTS=['❤️','😆','😮','😢','😠','👍'];
+ const EMO={'😀':'😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😋 😛 😜 🤪 🤗 🤭 🤔 😏 😌 😴 🥱 😢 😭 🥺 😤 😡 🤒 🥳 😎 🤓 😱 🙈'.split(' '),'❤️':'❤️ 🧡 💛 💚 💙 💜 🤍 🖤 💖 💗 💓 💞 💕 💘 💝 💌 💋 🌹 🌷 🌸 ✨ ⭐ 🌙 ☀️ 🌈 🎀 🎁 🎉 💐 🫶 😻'.split(' '),'👍':'👍 👎 👏 🙌 🙏 🤝 💪 👌 ✌️ 🤞 🤟 🤙 👋 🫰 🤌 ☝️ 👉 👈 🫂 🤲'.split(' '),'🐱':'🐱 🐈 😺 😸 😻 😽 🙀 🐶 🐰 🐻 🐼 🐨 🦊 🐸 🐥 🦋 🐝 🐢 🦄 🐾'.split(' '),'🍓':'🍓 🍒 🍑 🍉 🍎 🍌 🍦 🍰 🧁 🍩 🍪 🍫 🍭 ☕ 🧋 🍵 🍕 🍔 🍜 🍣'.split(' ')};
+ const THEMES={pink:['#f58fb6','#c9b4f5'],lav:['#b9a3ef','#8fb4f5'],mint:['#6fd3b4','#8fd0f0'],sun:['#ffb36b','#ff7aa8'],ocean:['#5aa9ff','#7d7aff']};
+ const wrap=$('chatWrap');if(!wrap)return;
+ let me='',msgs=new Map(),oldest='',noMore=false,loadingOld=false,lastSync='',unread=0,replyTo=null,editing=null,pres={},started=false,failedSetup=false,
+     seenSent='',typingSent=0,pollT=null,tick=0,theme='pink',sndOn=true,full=false,stick=true,hid=new Set(),cache=new Map(),dvCache=new Map(),menuEl=null,lbList=[],lbI=0,rec=null;
+ try{hid=new Set(JSON.parse(localStorage.getItem('lw-chat-hidden')||'[]'));theme=localStorage.getItem('lw-chat-theme')||'pink';sndOn=localStorage.getItem('lw-chat-snd')!=='0'}catch{}
+ const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}));
+ const J={'Content-Type':'application/json'},rest=(t,q='')=>`${SB_URL}/rest/v1/${t}${q}`,enc=encodeURIComponent;
+ const jget=async(q)=>(await sbOK(await fetch(rest(TB,q),{headers:sbHead()}))).json();
+ const ins=async row=>(await(await sbOK(await fetch(rest(TB),{method:'POST',headers:sbHead({...J,Prefer:'return=representation'}),body:JSON.stringify(row)}))).json())[0]||row;
+ const upd=async(id,v)=>{const r=await sbOK(await fetch(rest(TB,`?id=eq.${id}`),{method:'PATCH',headers:sbHead({...J,Prefer:'return=representation'}),body:JSON.stringify(v)}));try{return(await r.json())[0]}catch{return null}};
+ const mediaUrl=m=>m.pending&&m.localUrl?m.localUrl:`${SB_URL}/storage/v1/object/public/${BUCKET}/${m.media_path}`;
+ const nowIso=()=>new Date().toISOString();
+ const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+ const colorFor=n=>`hsl(${hash(n)%360} 70% 72%)`;
+ const fmtT=d=>new Date(d).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+ const sameDay=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+ const dayLabel=d=>{const x=new Date(d),t=new Date(),y=new Date(Date.now()-864e5);return sameDay(x,t)?'Hôm nay':sameDay(x,y)?'Hôm qua':x.toLocaleDateString('vi-VN',{weekday:'short',day:'numeric',month:'numeric',year:x.getFullYear()===t.getFullYear()?undefined:'numeric'})};
+ const fmtSize=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+ const fmtDur=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+ const linkify=t=>escapeHTML(t).replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+ const isBig=t=>{const x=String(t||'').replace(/\s/g,'');return !!x&&[...x].length<=6&&/^(?:\p{Extended_Pictographic}|\u200d|\ufe0f|\u{1F3FB}-\u{1F3FF})+$/u.test(x)};
+ const snippet=m=>!m?'Tin nhắn':m.deleted?'Tin nhắn đã bị gỡ':m.kind==='image'?'🖼️ Ảnh':m.kind==='video'?'🎞️ Video':m.kind==='audio'?'🎤 Tin nhắn thoại':m.kind==='file'?'📎 '+(m.media_name||'Tệp'):(m.body||'').slice(0,90);
+ const cmp=(a,b)=>(!!a.pending-!!b.pending)||String(a.created_at).localeCompare(String(b.created_at));
+ const other=()=>{const r=Object.values(pres).find(p=>p.who&&p.who!==me);if(r)return r.who;const s=[...msgs.values()].reverse().find(m=>m.sender&&m.sender!==me&&m.kind!=='system');return s?s.sender:''};
+
+ /* ---------- shell ---------- */
+ const emojiBtns=Object.entries(EMO);
+ wrap.innerHTML=`<div class="chat" id="chat">
+  <div class="chat-head"><div class="ch-av" id="chAv">💗</div><div class="ch-info"><b id="chName">Phòng chat bí mật</b><small id="chStatus"></small></div>
+   <div class="ch-btns"><button type="button" data-p="search" title="Tìm kiếm">🔎</button><button type="button" data-p="pins" title="Tin nhắn đã ghim">📌<i id="chPinN" hidden></i></button><button type="button" data-p="media" title="Ảnh, video & tệp">🖼️</button><button type="button" id="chMore" title="Tùy chọn">⋯</button><button type="button" id="chFull" title="Toàn màn hình">⛶</button></div></div>
+  <div class="ch-pinbar" id="chPinBar" hidden><span>📌</span><div><b></b><small></small></div></div>
+  <div class="ch-body" id="chBody"><div class="ch-old" id="chOld"></div><div id="chList"></div><div class="cm theirs ch-typing" id="chTyping" hidden><div class="cm-av"></div><div class="cm-col"><div class="cm-bub"><i></i><i></i><i></i></div></div></div></div>
+  <button type="button" class="ch-down" id="chDown" hidden>⬇️ <span></span></button>
+  <div class="ch-ctx" id="chCtx" hidden><div><b></b><small></small></div><button type="button" aria-label="Hủy">×</button></div>
+  <div class="ch-bar" id="chBar"><div class="ch-attach"><button type="button" class="ch-ib" id="chPlus" title="Đính kèm">➕</button><div class="ch-pop" id="chAtt" hidden><button type="button" data-f="image">🖼️ Ảnh</button><button type="button" data-f="video">🎞️ Video</button><button type="button" data-f="file">📎 Tệp</button></div></div><button type="button" class="ch-ib" id="chMic" title="Ghi âm">🎤</button><div class="ch-input"><textarea id="chText" rows="1" maxlength="4000" placeholder="Aa" aria-label="Nhắn tin"></textarea><button type="button" class="ch-ib" id="chEmo" title="Emoji">😊</button></div><button type="button" class="ch-send" id="chSend" title="Gửi">👍</button></div>
+  <div class="ch-rec" id="chRec" hidden><button type="button" class="ch-ib" id="chRecX" title="Hủy">🗑️</button><span class="rdot"></span><b id="chRecT">0:00</b><div class="rbars" id="chRecB"></div><button type="button" class="ch-send on" id="chRecS" title="Gửi">➤</button></div>
+  <div class="ch-emoji" id="chEmoji" hidden><div class="ce-tabs">${emojiBtns.map(([k],i)=>`<button type="button" data-t="${k}" class="${i?'':'on'}">${k}</button>`).join('')}</div><div class="ce-grid" id="chEmoG"></div></div>
+  <div class="ch-panel" id="chPanel" hidden><div class="pn-head"><button type="button" id="pnBack">←</button><div class="pn-tabs"><button data-p="pins">📌 Đã ghim</button><button data-p="media">🖼️ Ảnh & video</button><button data-p="files">📎 Tệp</button><button data-p="search">🔎 Tìm</button></div></div><div class="pn-search" id="pnSearch" hidden><input id="pnQ" placeholder="Tìm tin nhắn…" autocomplete="off"></div><div class="pn-body" id="pnBody"></div></div>
+  <div class="ch-lb" id="chLb" hidden><div class="lb-top"><span id="lbCap"></span><a id="lbDl" download title="Tải về">⬇️</a><button type="button" id="lbX">×</button></div><button type="button" class="lb-nav l" id="lbPrev">‹</button><div class="lb-stage" id="lbStage"></div><button type="button" class="lb-nav r" id="lbNext">›</button></div>
+  <input type="file" id="chFi" accept="image/*" multiple hidden><input type="file" id="chFv" accept="video/*" multiple hidden><input type="file" id="chFf" multiple hidden>
+ </div>`;
+ const chat=$('chat'),body=$('chBody'),list=$('chList'),txt=$('chText');
+ const q=s=>chat.querySelector(s);
+ const applyTheme=()=>{const t=THEMES[theme]||THEMES.pink;chat.style.setProperty('--c1',t[0]);chat.style.setProperty('--c2',t[1])};applyTheme();
+ $('chEmoG').dataset.t='😀';
+
+ /* ---------- data merge + sync ---------- */
+ const put=m=>{const o=msgs.get(m.id);if(o&&o.updated_at&&m.updated_at&&String(o.updated_at)>String(m.updated_at)&&!o.pending)return false;msgs.set(m.id,{...o,...m,pending:false,failed:false});const u=m.updated_at||m.created_at;if(u&&String(u)>lastSync)lastSync=String(u);if(m.created_at&&(!oldest||String(m.created_at)<oldest))oldest=String(m.created_at);return true};
+ const visible=()=>started&&!document.hidden&&!!document.querySelector('#secret.active');
+ async function loadLatest(){
+  const rows=await jget('?select=*&order=created_at.desc&limit=40');rows.forEach(put);noMore=rows.length<40;render({bottom:true});
+ }
+ async function loadOlder(){
+  if(loadingOld||noMore||!oldest)return;loadingOld=true;$('chOld').textContent='Đang tải tin nhắn cũ…';
+  try{const rows=await jget(`?select=*&order=created_at.desc&limit=30&created_at=lt.${enc(oldest)}`);rows.forEach(put);if(rows.length<30)noMore=true;const h=body.scrollHeight;render({keepFrom:h})}catch(e){console.warn(e)}
+  loadingOld=false;$('chOld').textContent=noMore?'— Đây là đầu cuộc trò chuyện —':'';
+ }
+ async function sync(){
+  if(!started)return;
+  try{
+   const rows=lastSync?await jget(`?select=*&order=updated_at.asc&limit=200&updated_at=gt.${enc(lastSync)}`):await jget('?select=*&order=created_at.desc&limit=40');
+   let fresh=0,wasBottom=nearBottom();
+   rows.forEach(r=>{const had=msgs.has(r.id);if(put(r)&&!had&&r.sender!==me&&r.kind!=='system'&&!hid.has(r.id)){fresh++}});
+   if(rows.length){render({bottom:wasBottom});if(fresh)incoming(fresh)}
+   if(tick%2===0||fresh){const ps=await PT.list();pres={};ps.forEach(p=>{pres[p.who]=p});head();typing()}
+   if(visible())markSeen();
+  }catch(e){console.warn('chat sync',e)}
+ }
+ const nearBottom=()=>body.scrollHeight-body.scrollTop-body.clientHeight<90;
+ function incoming(n){
+  if(!visible()){unread+=n;badge();ding()}else{ding();if(!nearBottom()){showDown(n)}}
+ }
+ function badge(){const b=$('secBadge');if(b){b.hidden=!unread;b.textContent=unread>9?'9+':unread}document.title=(unread?`(${unread}) `:'')+document.title.replace(/^\(\d+\)\s/,'')}
+ function ding(){if(!sndOn)return;try{const A=window.AudioContext||window.webkitAudioContext,ac=new A(),o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(880,ac.currentTime);o.frequency.setValueAtTime(1320,ac.currentTime+.09);g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.12,ac.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.3);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.32);setTimeout(()=>ac.close(),500)}catch{}}
+ function showDown(n){const d=$('chDown');d.hidden=false;const s=d.querySelector('span');s.textContent=n?`${n} tin mới`:'Xuống cuối'}
+ $('chDown').onclick=()=>{body.scrollTo({top:body.scrollHeight,behavior:'smooth'});$('chDown').hidden=true};
+
+ /* ---------- presence: seen, typing, active ---------- */
+ const markSeen=()=>{
+  const last=[...msgs.values()].filter(m=>!m.pending).sort(cmp).pop();if(!last)return;
+  if(last.created_at>seenSent||tick%8===0){seenSent=last.created_at;PT.upsert({who:me,seen_at:last.created_at,active_at:nowIso()},'who').catch(()=>{})}
+  if(unread){unread=0;badge()}
+ };
+ const head=()=>{
+  const o=other(),p=o&&pres[o],act=p&&p.active_at&&Date.now()-new Date(p.active_at)<75000;
+  $('chName').textContent=o||'Phòng chat bí mật';$('chAv').textContent=o?o.trim().charAt(0).toUpperCase():'💗';$('chAv').style.background=o?colorFor(o):'';
+  const s=$('chStatus');s.className=act?'on':'';
+  s.textContent=!o?'Chờ người ấy vào phòng…':act?'Đang hoạt động':p&&p.active_at?'Hoạt động '+ago(p.active_at):'Chưa hoạt động';
+ };
+ const ago=t=>{const m=Math.floor((Date.now()-new Date(t))/60000);return m<1?'vừa xong':m<60?m+' phút trước':m<1440?Math.floor(m/60)+' giờ trước':Math.floor(m/1440)+' ngày trước'};
+ function typing(){const o=other(),p=o&&pres[o],on=!!(p&&p.typing_at&&Date.now()-new Date(p.typing_at)<8000);const t=$('chTyping'),was=!t.hidden;t.hidden=!on;if(on){t.querySelector('.cm-av').textContent=o.charAt(0).toUpperCase();t.querySelector('.cm-av').style.background=colorFor(o);if(!was&&nearBottom())body.scrollTop=body.scrollHeight}}
+ const sendTyping=()=>{if(Date.now()-typingSent<2500)return;typingSent=Date.now();PT.upsert({who:me,typing_at:nowIso(),active_at:nowIso()},'who').catch(()=>{})};
+
+ /* ---------- rendering ---------- */
+ function seenText(m){const o=other(),p=o&&pres[o];return p&&p.seen_at&&String(p.seen_at)>=String(m.created_at)?'Đã xem':'Đã gửi'}
+ function voiceHTML(m){
+  const pk=(m.meta&&m.meta.peaks)||Array.from({length:40},(_,i)=>.25+((hash(m.id+i)%70)/100));
+  return`<div class="vm" data-id="${m.id}"><button type="button" class="vm-play" aria-label="Phát">▶</button><div class="vm-bars">${pk.map(v=>`<i style="height:${Math.round(14+v*86)}%"></i>`).join('')}</div><span class="vm-t">${fmtDur(m.duration)}</span><button type="button" class="vm-sp" title="Tốc độ">1x</button></div>`;
+ }
+ function bubbleHTML(m){
+  if(m.deleted)return`<div class="cm-bub gone">Tin nhắn đã bị gỡ</div>`;
+  const u=m.kind!=='text'?escapeHTML(mediaUrl(m)):'',dm=m.meta||{};
+  if(m.kind==='image')return`<div class="cm-bub media"><img class="cm-img" src="${u}" alt="Ảnh" loading="lazy" ${dm.w?`width="${dm.w}" height="${dm.h}" style="aspect-ratio:${dm.w}/${dm.h}"`:''}>${m.pending?`<div class="up"><b>${Math.round((m.prog||0)*100)}%</b></div>`:''}</div>`;
+  if(m.kind==='video')return`<div class="cm-bub media"><video class="cm-vid" src="${u}#t=0.1" preload="metadata" playsinline controls ${dm.w?`style="aspect-ratio:${dm.w}/${dm.h}"`:''}></video>${m.pending?`<div class="up"><b>${Math.round((m.prog||0)*100)}%</b></div>`:''}</div>`;
+  if(m.kind==='audio')return`<div class="cm-bub voice">${voiceHTML(m)}${m.pending?`<div class="up bar"><b>${Math.round((m.prog||0)*100)}%</b></div>`:''}</div>`;
+  if(m.kind==='file')return`<div class="cm-bub file"><a href="${u}" download="${escapeHTML(m.media_name||'tep')}" target="_blank" rel="noopener"><span>📎</span><div><b>${escapeHTML(m.media_name||'Tệp')}</b><small>${fmtSize(m.media_size||0)}</small></div></a>${m.pending?`<div class="up bar"><b>${Math.round((m.prog||0)*100)}%</b></div>`:''}</div>`;
+  return`<div class="cm-bub ${isBig(m.body)?'big':''}">${linkify(m.body||'')}${m.edited?'<em class="ed">đã chỉnh sửa</em>':''}</div>`;
+ }
+ function nodeFor(m,pos,lastMine){
+  const mine=m.sender===me,rp=m.reply_to&&msgs.get(m.reply_to),reacts=m.reacts||{},names=Object.keys(reacts),cnt={};names.forEach(n=>{cnt[reacts[n]]=(cnt[reacts[n]]||0)+1});
+  const ver=[m.updated_at,m.body,m.edited,m.pinned,m.deleted,JSON.stringify(m.reacts||{}),m.pending,m.failed,pos,lastMine&&(m.failed?'f':m.pending?'p':seenText(m)),rp&&rp.updated_at,hid.size,theme].join('|');
+  const c=cache.get(m.id);if(c&&c.ver===ver)return c.el;
+  const el=document.createElement('div');el.id='m-'+m.id;el.dataset.id=m.id;
+  if(m.kind==='system'){el.className='cm-sys';el.innerHTML=`<span>${escapeHTML(m.body)}</span>`;cache.set(m.id,{ver,el});return el}
+  el.className=`cm ${mine?'mine':'theirs'} ${pos} k-${m.kind}${m.deleted?' dead':''}${m.pinned?' pinned':''}${m.pending?' pending':''}${m.failed?' failed':''}`;
+  const av=!mine?((pos==='last'||pos==='single')?`<div class="cm-av" style="background:${colorFor(m.sender)}">${escapeHTML((m.sender||'?').charAt(0).toUpperCase())}</div>`:'<div class="cm-av sp"></div>'):'';
+  const quote=m.reply_to&&!m.deleted?`<div class="cm-reply" data-jump="${m.reply_to}"><small>${escapeHTML(rp?(rp.sender===me?'Bạn':rp.sender):'Tin nhắn')}</small><span>${escapeHTML(snippet(rp))}</span></div>`:'';
+  const rx=names.length&&!m.deleted?`<button type="button" class="cm-rx" data-rx="1" title="${escapeHTML(names.map(n=>n+' '+reacts[n]).join('\n'))}">${Object.keys(cnt).slice(0,3).join('')}${names.length>1?`<b>${names.length}</b>`:''}</button>`:'';
+  const status=lastMine?(m.failed?'<span class="st bad">Gửi lỗi · chạm để gửi lại</span>':m.pending?'<span class="st">Đang gửi…</span>':`<span class="st">${seenText(m)}</span>`):'';
+  el.innerHTML=`${av}<div class="cm-col">${quote}<div class="cm-line">${m.pinned&&!m.deleted?'<span class="pn" title="Đã ghim">📌</span>':''}${bubbleHTML(m)}${m.deleted?'':`<div class="cm-act"><button type="button" data-a="react" title="Cảm xúc">😊</button><button type="button" data-a="reply" title="Trả lời">↩️</button><button type="button" data-a="more" title="Khác">⋯</button></div>`}</div>${rx}<div class="cm-meta">${fmtT(m.created_at)}</div>${status}</div>`;
+  cache.set(m.id,{ver,el});return el;
+ }
+ function render(o={}){
+  const wasBottom=o.bottom||nearBottom(),all=[...msgs.values()].filter(m=>!hid.has(m.id)||m.kind==='system').sort(cmp),nodes=[];
+  const lastMineId=(()=>{for(let i=all.length-1;i>=0;i--)if(all[i].sender===me&&all[i].kind!=='system')return all[i].id;return null})();
+  let prev=null;const usedDv=new Set();
+  all.forEach((m,i)=>{
+   const nx=all[i+1];
+   if(!prev||new Date(m.created_at)-new Date(prev.created_at)>3600e3){const k='dv-'+m.id;usedDv.add(k);let d=dvCache.get(k);if(!d){d=document.createElement('div');d.className='ch-date';dvCache.set(k,d)}d.textContent=`${dayLabel(m.created_at)}, ${fmtT(m.created_at)}`;nodes.push(d)}
+   const near=(a,b)=>a&&b&&a.sender===b.sender&&a.kind!=='system'&&b.kind!=='system'&&Math.abs(new Date(b.created_at)-new Date(a.created_at))<120e3;
+   const f=!near(prev,m),l=!near(m,nx),pos=f&&l?'single':f?'first':l?'last':'mid';
+   nodes.push(nodeFor(m,pos,m.id===lastMineId));prev=m;
+  });
+  [...dvCache.keys()].forEach(k=>{if(!usedDv.has(k))dvCache.delete(k)});
+  if(!all.length){list.innerHTML='<div class="ch-empty"><div>👋</div><p>Chưa có tin nhắn nào.<br>Gửi lời chào đầu tiên đi nè!</p></div>';return}
+  // dividers are re-created each time (cheap); message nodes are reused so playing media is not interrupted
+  list.querySelectorAll('.ch-empty').forEach(e=>e.remove());
+  let i=0;for(const n of nodes){if(list.children[i]!==n)list.insertBefore(n,list.children[i]||null);i++}
+  while(list.children.length>nodes.length)list.lastChild.remove();
+  [...cache.keys()].forEach(k=>{if(!msgs.has(k)||(hid.has(k)&&msgs.get(k).kind!=='system'))cache.delete(k)});
+  pinInfo();voiceRefresh();
+  if(o.keepFrom!=null)body.scrollTop+=body.scrollHeight-o.keepFrom;
+  else if(wasBottom){body.scrollTop=body.scrollHeight;$('chDown').hidden=true;stick=true}
+ }
+ function pinInfo(){
+  const pins=[...msgs.values()].filter(m=>m.pinned&&!m.deleted).sort((a,b)=>String(b.pinned_at).localeCompare(String(a.pinned_at))),bar=$('chPinBar'),n=$('chPinN');
+  n.hidden=!pins.length;n.textContent=pins.length;bar.hidden=!pins.length;
+  if(pins.length){bar.querySelector('b').textContent=pins.length>1?`${pins.length} tin nhắn đã ghim`:'Tin nhắn đã ghim';bar.querySelector('small').textContent=snippet(pins[0]);bar.dataset.id=pins[0].id}
+ }
+ $('chPinBar').onclick=()=>jumpTo($('chPinBar').dataset.id);
+ body.addEventListener('scroll',()=>{if(body.scrollTop<70&&!noMore)loadOlder();if(nearBottom())$('chDown').hidden=true},{passive:true});
+ body.addEventListener('load',()=>{if(stick&&nearBottom())body.scrollTop=body.scrollHeight},true);
+ body.addEventListener('scroll',()=>{stick=nearBottom()},{passive:true});
+
+ /* ---------- send ---------- */
+ const strip=m=>{const{pending,failed,localUrl,prog,_blob,...r}=m;delete r.created_at;delete r.updated_at;return r};
+ async function deliver(m){
+  m.failed=false;m.pending=true;render({bottom:true});
+  try{const row=await ins(strip(m));if(m.localUrl&&m.kind!=='text'){/* keep local blob until public URL loads */}msgs.set(m.id,{...m,...row,pending:false,failed:false});lastSync=String(row.updated_at||lastSync);if(row.created_at&&String(row.created_at)<oldest)oldest=String(row.created_at);render({bottom:true});markSeen()}
+  catch(err){m.pending=false;m.failed=true;msgs.set(m.id,m);render({bottom:true});toast('Gửi chưa được: '+err.message+(/relation|schema|not find|404/i.test(err.message)?' (chạy supabase_setup_chat.sql chưa nè?)':''))}
+ }
+ function newMsg(p){const m={id:uuid(),created_at:nowIso(),updated_at:nowIso(),sender:me,kind:'text',body:'',reply_to:replyTo?replyTo.id:null,...p,pending:true};msgs.set(m.id,m);setReply(null);return m}
+ async function sendText(){
+  const t=txt.value.trim();if(!t)return;
+  if(editing){const m=editing;setEdit(null);txt.value='';autosize();if(t===m.body)return;m.body=t;m.edited=true;render();try{const r=await upd(m.id,{body:t,edited:true});if(r)put(r);render()}catch(e){toast('Chưa sửa được: '+e.message)}return}
+  txt.value='';autosize();sendBtn();const m=newMsg({body:t});stick=true;deliver(m);
+ }
+ const sendLike=()=>{const m=newMsg({body:'👍'});stick=true;deliver(m)};
+ const extOf=(f,b)=>(f&&f.name&&f.name.includes('.')?f.name.split('.').pop():(b.type.split('/')[1]||'bin').split(';')[0]).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';
+ const putFile=(path,blob,onP)=>new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',`${SB_URL}/storage/v1/object/${BUCKET}/${path}`);Object.entries(sbHead({'cache-control':'max-age=31536000'})).forEach(([k,v])=>x.setRequestHeader(k,v));x.setRequestHeader('Content-Type',(blob.type||'application/octet-stream').split(';')[0]);x.upload.onprogress=e=>e.lengthComputable&&onP&&onP(e.loaded/e.total);x.onload=()=>x.status>=200&&x.status<300?res():rej(new Error((()=>{try{return JSON.parse(x.responseText).message||'HTTP '+x.status}catch{return'HTTP '+x.status}})()));x.onerror=()=>rej(new Error('mất kết nối'));x.send(blob)});
+ const setProg=(id,p)=>{const m=msgs.get(id);if(!m)return;m.prog=p;const el=document.getElementById('m-'+id);if(el){el.querySelectorAll('.up b').forEach(b=>b.textContent=Math.round(p*100)+'%');el.style.setProperty('--p',p)}};
+ const videoMeta=f=>new Promise(res=>{const v=document.createElement('video'),u=URL.createObjectURL(f);v.preload='metadata';v.onloadedmetadata=()=>{res({w:v.videoWidth,h:v.videoHeight,d:v.duration});URL.revokeObjectURL(u)};v.onerror=()=>{res({});URL.revokeObjectURL(u)};v.src=u});
+ async function uploadMsg(m,blob){
+  m.pending=true;m.failed=false;render({bottom:true});
+  try{await putFile(m.media_path,blob,p=>setProg(m.id,p));setProg(m.id,1);const row=await ins(strip(m));msgs.set(m.id,{...m,...row,pending:false,failed:false});lastSync=String(row.updated_at||lastSync);render({bottom:true});markSeen()}
+  catch(err){m.pending=false;m.failed=true;m._blob=blob;msgs.set(m.id,m);render({bottom:true});toast('Gửi chưa được: '+err.message+(/bucket|not found|404/i.test(err.message)?' (chạy supabase_setup_chat.sql chưa nè?)':''))}
+ }
+ async function sendFile(f){
+  if(f.size>MAXB){toast(`"${f.name}" lớn hơn 50MB, chưa gửi được nha`);return}
+  let kind=f.type.startsWith('image/')?'image':f.type.startsWith('video/')?'video':'file',blob=f,meta={};
+  if(kind==='image'){blob=await compressImage(f,1600,.85);try{const b=await createImageBitmap(blob);meta={w:b.width,h:b.height}}catch{}}
+  if(kind==='video'){const v=await videoMeta(f);meta={w:v.w,h:v.h}; var dur=v.d}
+  const path=`${Date.now()}-${uuid().replace(/-/g,'').slice(0,16)}.${extOf(f,blob)}`;
+  const m=newMsg({kind,media_path:path,media_type:(blob.type||'').split(';')[0],media_name:f.name,media_size:blob.size,duration:Number.isFinite(dur)?dur:null,meta,localUrl:URL.createObjectURL(blob),prog:0});
+  stick=true;await uploadMsg(m,blob);
+ }
+ chat.querySelector('#chFi').onchange=e=>{[...e.target.files].forEach(f=>sendFile(f));e.target.value=''};
+ chat.querySelector('#chFv').onchange=e=>{[...e.target.files].forEach(f=>sendFile(f));e.target.value=''};
+ chat.querySelector('#chFf').onchange=e=>{[...e.target.files].forEach(f=>sendFile(f));e.target.value=''};
+ $('chPlus').onclick=e=>{e.stopPropagation();$('chAtt').hidden=!$('chAtt').hidden;$('chEmoji').hidden=true};
+ $('chAtt').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('chAtt').hidden=true;({image:'chFi',video:'chFv',file:'chFf'})[b.dataset.f]&&$({image:'chFi',video:'chFv',file:'chFf'}[b.dataset.f]).click()};
+ // paste or drop images
+ txt.addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();fs.forEach(sendFile)}});
+ ['dragover','drop'].forEach(ev=>chat.addEventListener(ev,e=>{if(!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();if(ev==='drop')[...e.dataTransfer.files].forEach(sendFile)}));
+ // retry failed
+ list.addEventListener('click',e=>{const el=e.target.closest('.cm.failed');if(!el||e.target.closest('.cm-act'))return;const m=msgs.get(el.dataset.id);if(!m)return;if(m._blob)uploadMsg(m,m._blob);else deliver(m)});
+
+ /* ---------- input bar ---------- */
+ const autosize=()=>{txt.style.height='auto';txt.style.height=Math.min(txt.scrollHeight,120)+'px'};
+ const sendBtn=()=>{const has=!!txt.value.trim();const b=$('chSend');b.textContent=editing?'✓':has?'➤':'👍';b.classList.toggle('on',has||!!editing);$('chMic').hidden=has||!!editing};
+ txt.addEventListener('input',()=>{autosize();sendBtn();if(txt.value.trim())sendTyping()});
+ txt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();sendText()}if(e.key==='Escape'){if(editing){setEdit(null);txt.value='';autosize();sendBtn()}else if(replyTo)setReply(null)}});
+ $('chSend').onclick=()=>txt.value.trim()||editing?sendText():sendLike();
+ function setReply(m){replyTo=m;editing=null;const c=$('chCtx');c.hidden=!m;if(m){c.querySelector('b').textContent='Đang trả lời '+(m.sender===me?'chính bạn':m.sender);c.querySelector('small').textContent=snippet(m);txt.focus()}}
+ function setEdit(m){editing=m;replyTo=null;const c=$('chCtx');c.hidden=!m;if(m){c.querySelector('b').textContent='Chỉnh sửa tin nhắn';c.querySelector('small').textContent=m.body.slice(0,90);txt.value=m.body;autosize();txt.focus()}sendBtn()}
+ $('chCtx').querySelector('button').onclick=()=>{if(editing){setEdit(null);txt.value='';autosize();sendBtn()}else setReply(null)};
+
+ /* emoji picker */
+ const fillEmo=k=>{$('chEmoG').innerHTML=EMO[k].map(e=>`<button type="button">${e}</button>`).join('')};fillEmo('😀');
+ $('chEmo').onclick=e=>{e.stopPropagation();$('chEmoji').hidden=!$('chEmoji').hidden;$('chAtt').hidden=true};
+ $('chEmoji').onclick=e=>{e.stopPropagation();const t=e.target.closest('.ce-tabs button');if(t){fillEmo(t.dataset.t);$('chEmoji').querySelectorAll('.ce-tabs button').forEach(b=>b.classList.toggle('on',b===t));return}const b=e.target.closest('.ce-grid button');if(!b)return;const s=txt.selectionStart??txt.value.length;txt.value=txt.value.slice(0,s)+b.textContent+txt.value.slice(txt.selectionEnd??s);txt.focus();txt.selectionStart=txt.selectionEnd=s+b.textContent.length;autosize();sendBtn();sendTyping()};
+ document.addEventListener('click',e=>{if(!chat.contains(e.target)||!e.target.closest('.ch-attach,.ch-emoji,#chEmo')){$('chAtt').hidden=true;$('chEmoji').hidden=true}if(menuEl&&!e.target.closest('.ch-menu'))closeMenu()});
+
+ /* ---------- voice recording ---------- */
+ async function recStart(){
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Trình duyệt này chưa hỗ trợ ghi âm 🎤');return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{toast('Cần cho phép micro để ghi âm nha 🎤');return}
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  const mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[],peaks=[];let an=null,ac=null;
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  try{const A=window.AudioContext||window.webkitAudioContext;ac=new A();const src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=512;src.connect(an)}catch{}
+  const buf=new Uint8Array(512),t0=Date.now();
+  const bars=$('chRecB');bars.innerHTML=Array.from({length:34},()=>'<i></i>').join('');
+  const iv=setInterval(()=>{let mx=0;if(an){an.getByteTimeDomainData(buf);for(const v of buf)mx=Math.max(mx,Math.abs(v-128))}const p=Math.min(1,mx/90);peaks.push(p);
+   const bs=bars.children,n=bs.length,tail=peaks.slice(-n);for(let i=0;i<n;i++){const v=tail[i-(n-tail.length)];bs[i].style.height=(v==null?8:10+v*90)+'%'}
+   const s=(Date.now()-t0)/1000;$('chRecT').textContent=fmtDur(s);if(s>=300)recStop(true)},90);
+  rec={mr,stream,chunks,peaks,t0,iv,ac,mime:mr.mimeType||mime};mr.start(250);
+  $('chRec').hidden=false;$('chBar').hidden=true;$('chRecT').textContent='0:00';
+ }
+ function recStop(send){
+  if(!rec)return;const r=rec;rec=null;clearInterval(r.iv);
+  r.mr.onstop=async()=>{
+   r.stream.getTracks().forEach(t=>t.stop());try{r.ac&&r.ac.close()}catch{}
+   $('chRec').hidden=true;$('chBar').hidden=false;
+   const dur=(Date.now()-r.t0)/1000;if(!send)return;if(dur<.8){toast('Ghi âm hơi ngắn, giữ lâu hơn xíu nha 🎤');return}
+   const type=(r.mime||'audio/webm').split(';')[0],blob=new Blob(r.chunks,{type}),N=40,pk=r.peaks,out=[];
+   for(let i=0;i<N;i++){const a=Math.floor(i*pk.length/N),b=Math.max(a+1,Math.floor((i+1)*pk.length/N));out.push(Math.max(...pk.slice(a,b),0))}
+   const mx=Math.max(...out,.05),norm=out.map(v=>+(Math.max(.08,v/mx)).toFixed(2));
+   const path=`${Date.now()}-${uuid().replace(/-/g,'').slice(0,16)}.${type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm'}`;
+   const m=newMsg({kind:'audio',media_path:path,media_type:type,media_name:'Tin nhắn thoại',media_size:blob.size,duration:+dur.toFixed(1),meta:{peaks:norm},localUrl:URL.createObjectURL(blob),prog:0});
+   stick=true;await uploadMsg(m,blob);
+  };
+  try{r.mr.stop()}catch{r.stream.getTracks().forEach(t=>t.stop());$('chRec').hidden=true;$('chBar').hidden=false}
+ }
+ $('chMic').onclick=recStart;$('chRecX').onclick=()=>recStop(false);$('chRecS').onclick=()=>recStop(true);
+
+ /* ---------- voice playback ---------- */
+ const va=new Audio();va.preload='auto';let vid=null,vrate=1;
+ const vmEl=id=>document.querySelector(`#m-${CSS.escape(id)} .vm`);
+ function voiceRefresh(){document.querySelectorAll('.vm').forEach(v=>{const id=v.dataset.id,m=msgs.get(id);if(!m)return;const on=vid===id,bars=v.querySelectorAll('.vm-bars i'),dur=m.duration||va.duration||0,f=on&&dur?Math.min(1,va.currentTime/dur):0;bars.forEach((b,i)=>b.classList.toggle('on',i<f*bars.length));v.querySelector('.vm-play').textContent=on&&!va.paused?'⏸':'▶';v.querySelector('.vm-t').textContent=on&&!va.paused?fmtDur(Math.max(0,dur-va.currentTime)):fmtDur(m.duration);v.querySelector('.vm-sp').textContent=(on?vrate:1)+'x'})}
+ function playVoice(id){
+  const m=msgs.get(id);if(!m)return;
+  if(vid===id){if(va.paused)va.play().catch(()=>{});else va.pause();voiceRefresh();return}
+  vid=id;va.src=mediaUrl(m);va.playbackRate=vrate;
+  try{window.themeAudio&&!themeAudio.paused&&themeAudio.pause();const ap=$('audioPlayer');ap&&!ap.paused&&ap.pause()}catch{}
+  chat.querySelectorAll('video').forEach(v=>v.pause());
+  va.play().catch(()=>toast('Chưa phát được tin nhắn thoại này 🥺'));voiceRefresh();
+ }
+ ['timeupdate','play','pause','ended'].forEach(ev=>va.addEventListener(ev,()=>{if(ev==='ended'){va.currentTime=0}voiceRefresh()}));
+ chat.addEventListener('play',e=>{if(e.target.tagName==='VIDEO'){if(!va.paused)va.pause();chat.querySelectorAll('video').forEach(v=>{if(v!==e.target)v.pause()});try{window.themeAudio&&!themeAudio.paused&&themeAudio.pause();const ap=$('audioPlayer');ap&&!ap.paused&&ap.pause()}catch{}}},true);
+ list.addEventListener('click',e=>{
+  const v=e.target.closest('.vm');if(!v)return;const id=v.dataset.id;
+  if(e.target.closest('.vm-play'))playVoice(id);
+  else if(e.target.closest('.vm-sp')){vrate=vrate===1?1.5:vrate===1.5?2:1;if(vid===id)va.playbackRate=vrate;voiceRefresh()}
+  else if(e.target.closest('.vm-bars')&&vid===id){const r=v.querySelector('.vm-bars').getBoundingClientRect(),m=msgs.get(id),d=m.duration||va.duration;if(d){try{va.currentTime=Math.max(0,Math.min(d,(e.clientX-r.left)/r.width*d))}catch{}}}
+ });
+
+ /* ---------- message actions: menu, react, pin, edit, delete ---------- */
+ const myReact=m=>(m.reacts||{})[me];
+ async function react(m,emoji){
+  const r={...(m.reacts||{})};if(r[me]===emoji)delete r[me];else r[me]=emoji;m.reacts=r;render();
+  try{const row=await upd(m.id,{reacts:r});if(row)put(row);render()}catch(e){toast('Chưa gửi được cảm xúc: '+e.message)}
+ }
+ async function pin(m,on){
+  try{const row=await upd(m.id,{pinned:on,pinned_by:on?me:null,pinned_at:on?nowIso():null});if(row)put(row);else{m.pinned=on}
+   if(on)await ins({id:uuid(),sender:me,kind:'system',body:`${me} đã ghim một tin nhắn: “${snippet(m).slice(0,40)}”`,reply_to:m.id}).then(r=>{put(r)}).catch(()=>{});
+   render();toast(on?'Đã ghim tin nhắn 📌':'Đã bỏ ghim')}catch(e){toast('Chưa ghim được: '+e.message)}
+ }
+ async function unsend(m){
+  const p=m.media_path;try{const row=await upd(m.id,{deleted:true,body:'',media_path:null,media_name:null,meta:null,pinned:false,reacts:{}});if(row)put(row);else Object.assign(m,{deleted:true,body:''});render();toast('Đã gỡ tin nhắn');
+   if(p)fetch(`${SB_URL}/storage/v1/object/${BUCKET}/${p}`,{method:'DELETE',headers:sbHead()}).catch(()=>{})}catch(e){toast('Chưa gỡ được: '+e.message)}
+ }
+ const hideForMe=m=>{hid.add(m.id);try{localStorage.setItem('lw-chat-hidden',JSON.stringify([...hid]))}catch{}render();toast('Đã xóa ở phía bạn')};
+ function closeMenu(){if(menuEl){menuEl.remove();menuEl=null}}
+ function openMenu(m,anchor,mode){
+  closeMenu();const mine=m.sender===me,r=anchor.getBoundingClientRect(),cr=chat.getBoundingClientRect();
+  const items=[];
+  if(!m.deleted){
+   items.push(['↩️','Trả lời',()=>setReply(m)]);
+   if(m.kind==='text')items.push(['📋','Sao chép',()=>{navigator.clipboard&&navigator.clipboard.writeText(m.body).then(()=>toast('Đã sao chép ♡'))}]);
+   if(['image','video','audio','file'].includes(m.kind))items.push(['⬇️','Tải về',()=>{const a=document.createElement('a');a.href=mediaUrl(m);a.download=m.media_name||'';a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}]);
+   items.push([m.pinned?'📍':'📌',m.pinned?'Bỏ ghim':'Ghim',()=>pin(m,!m.pinned)]);
+   if(mine&&m.kind==='text'&&!m.pending)items.push(['✏️','Chỉnh sửa',()=>setEdit(m)]);
+  }
+  items.push(['🙈','Xóa ở phía tôi',()=>hideForMe(m)]);
+  if(mine&&!m.deleted&&!m.pending)items.push(['🗑️','Gỡ với mọi người',null,true]);
+  menuEl=document.createElement('div');menuEl.className='ch-menu';
+  menuEl.innerHTML=(mode!=='more'&&!m.deleted?`<div class="mn-react">${REACTS.map(e=>`<button type="button" data-e="${e}" class="${myReact(m)===e?'on':''}">${e}</button>`).join('')}</div>`:'')+(mode==='react'?'':`<div class="mn-items">${items.map(([i,t,f,d],k)=>`<button type="button" data-k="${k}" class="${d?'danger':''}"><span>${i}</span>${t}</button>`).join('')}</div>`);
+  chat.append(menuEl);
+  const w=menuEl.offsetWidth,h=menuEl.offsetHeight;let x=r.left-cr.left+(mine?r.width-w:0),y=r.top-cr.top-h-6;if(y<54)y=r.bottom-cr.top+6;if(y+h>cr.height-8)y=Math.max(54,cr.height-h-8);x=Math.max(8,Math.min(cr.width-w-8,x));menuEl.style.left=x+'px';menuEl.style.top=y+'px';
+  menuEl.onclick=e=>{e.stopPropagation();const re=e.target.closest('.mn-react button');if(re){closeMenu();react(m,re.dataset.e);return}const b=e.target.closest('.mn-items button');if(!b)return;const it=items[+b.dataset.k];if(it[3]){if(!b.dataset.sure){b.dataset.sure=1;b.innerHTML='<span>⚠️</span>Chắc chưa? Bấm lại để gỡ';return}closeMenu();unsend(m);return}closeMenu();it[2]()};
+ }
+ list.addEventListener('click',e=>{
+  const act=e.target.closest('.cm-act button');
+  if(act){const el=e.target.closest('.cm'),m=msgs.get(el.dataset.id);if(!m)return;e.stopPropagation();const a=act.dataset.a;if(a==='reply')setReply(m);else openMenu(m,act,a==='react'?'react':'more');return}
+  const j=e.target.closest('[data-jump]');if(j){jumpTo(j.dataset.jump);return}
+  const rx=e.target.closest('.cm-rx');if(rx){const m=msgs.get(rx.closest('.cm').dataset.id);if(m)showReactors(m);return}
+  const img=e.target.closest('.cm-img');if(img){openLb(img.closest('.cm').dataset.id,null);return}
+  const meta=e.target.closest('.cm-bub');if(meta&&!e.target.closest('a,video,.vm')){const c=meta.closest('.cm');if(c)c.classList.toggle('show-t')}
+ });
+ // double-tap = ❤️ ; long-press = menu ; swipe right = reply
+ let lp=null,t0={x:0,y:0,t:0,el:null,dx:0},lastTap=0;
+ list.addEventListener('dblclick',e=>{const c=e.target.closest('.cm');if(!c||e.target.closest('a,video,.vm,.cm-act'))return;const m=msgs.get(c.dataset.id);if(m&&!m.deleted)react(m,'❤️')});
+ list.addEventListener('touchstart',e=>{const c=e.target.closest('.cm');if(!c||!e.touches[0])return;t0={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),el:c,dx:0};clearTimeout(lp);lp=setTimeout(()=>{const m=msgs.get(c.dataset.id);if(m){navigator.vibrate&&navigator.vibrate(12);openMenu(m,c.querySelector('.cm-bub')||c,'full');t0.el=null}},520)},{passive:true});
+ list.addEventListener('touchmove',e=>{if(!t0.el||!e.touches[0])return;const dx=e.touches[0].clientX-t0.x,dy=e.touches[0].clientY-t0.y;if(Math.abs(dx)>10||Math.abs(dy)>10)clearTimeout(lp);if(Math.abs(dx)>Math.abs(dy)&&dx>0&&dx<90){t0.dx=dx;t0.el.style.transform=`translateX(${dx*.6}px)`}},{passive:true});
+ list.addEventListener('touchend',e=>{clearTimeout(lp);const c=t0.el;if(!c)return;c.style.transform='';if(t0.dx>55){const m=msgs.get(c.dataset.id);if(m&&!m.deleted)setReply(m)}else if(Date.now()-t0.t<250&&Math.abs(t0.dx)<8&&!e.target.closest('a,video,.vm,.cm-act,.cm-img')){if(Date.now()-lastTap<320){const m=msgs.get(c.dataset.id);if(m&&!m.deleted)react(m,'❤️')}lastTap=Date.now()}t0.el=null;t0.dx=0});
+ function showReactors(m){
+  const r=m.reacts||{};openPanel('react');$('pnBody').innerHTML=`<div class="pn-list">${Object.keys(r).map(n=>`<div class="pn-item"><div class="cm-av" style="background:${colorFor(n)}">${escapeHTML(n.charAt(0).toUpperCase())}</div><div><b>${escapeHTML(n===me?'Bạn':n)}</b></div><span style="margin-left:auto;font-size:22px">${r[n]}</span></div>`).join('')}</div>`;
+ }
+
+ /* ---------- jump to a message (loads older history if needed) ---------- */
+ async function jumpTo(id){
+  closePanel();let tries=0;
+  while(!document.getElementById('m-'+id)&&!noMore&&tries<25){tries++;await loadOlder()}
+  if(!document.getElementById('m-'+id)){try{const rows=await jget(`?id=eq.${id}&select=*`);if(rows[0]){put(rows[0]);render()}}catch{}}
+  const el=document.getElementById('m-'+id);if(!el){toast('Không tìm thấy tin nhắn này 🥺');return}
+  el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+ }
+
+ /* ---------- lightbox ---------- */
+ function openLb(id,list2){
+  lbList=list2||[...msgs.values()].filter(m=>(m.kind==='image'||m.kind==='video')&&!m.deleted&&!hid.has(m.id)).sort(cmp);lbI=Math.max(0,lbList.findIndex(m=>m.id===id));
+  $('chLb').hidden=false;paintLb();
+ }
+ function paintLb(){const m=lbList[lbI];if(!m){closeLb();return}const u=mediaUrl(m);$('lbStage').innerHTML=m.kind==='video'?`<video src="${escapeHTML(u)}" controls autoplay playsinline></video>`:`<img src="${escapeHTML(u)}" alt="">`;$('lbCap').textContent=`${m.sender===me?'Bạn':m.sender} · ${new Date(m.created_at).toLocaleDateString('vi-VN')} ${fmtT(m.created_at)}  (${lbI+1}/${lbList.length})`;$('lbDl').href=u;$('lbDl').setAttribute('download',m.media_name||'');$('lbPrev').hidden=lbI<=0;$('lbNext').hidden=lbI>=lbList.length-1}
+ function closeLb(){$('chLb').hidden=true;$('lbStage').innerHTML=''}
+ $('lbX').onclick=closeLb;$('lbPrev').onclick=()=>{lbI--;paintLb()};$('lbNext').onclick=()=>{lbI++;paintLb()};$('chLb').addEventListener('click',e=>{if(e.target.id==='chLb'||e.target.id==='lbStage')closeLb()});
+ addEventListener('keydown',e=>{if(!started)return;if(!$('chLb').hidden){if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft'&&lbI>0){lbI--;paintLb()}if(e.key==='ArrowRight'&&lbI<lbList.length-1){lbI++;paintLb()}return}if(e.key==='Escape'){if(!$('chPanel').hidden)closePanel();else if(menuEl)closeMenu();else if(full)toggleFull(false)}});
+
+ /* ---------- side panel: pinned / media / files / search ---------- */
+ let panelTab='';
+ function openPanel(tab){$('chPanel').hidden=false;panelTab=tab;$('chPanel').querySelectorAll('.pn-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===tab));$('pnSearch').hidden=tab!=='search';$('pnBody').innerHTML='<p class="pn-empty">Đang tải…</p>';if(tab==='pins')loadPins();else if(tab==='media')loadMedia();else if(tab==='files')loadFiles();else if(tab==='search'){$('pnBody').innerHTML='<p class="pn-empty">Gõ để tìm trong toàn bộ lịch sử trò chuyện 🔎</p>';setTimeout(()=>$('pnQ').focus(),50)}}
+ function closePanel(){$('chPanel').hidden=true;panelTab=''}
+ chat.querySelectorAll('.ch-btns [data-p]').forEach(b=>b.onclick=()=>openPanel(b.dataset.p));
+ $('chPanel').querySelectorAll('.pn-tabs button').forEach(b=>b.onclick=()=>openPanel(b.dataset.p));$('pnBack').onclick=closePanel;
+ const rowHTML=m=>`<div class="pn-item" data-id="${m.id}"><div class="cm-av" style="background:${colorFor(m.sender)}">${escapeHTML((m.sender||'?').charAt(0).toUpperCase())}</div><div class="pn-t"><b>${escapeHTML(m.sender===me?'Bạn':m.sender)}</b><small>${new Date(m.created_at).toLocaleDateString('vi-VN')} ${fmtT(m.created_at)}</small><p>${escapeHTML(snippet(m))}</p></div></div>`;
+ async function loadPins(){try{const rows=await jget('?select=*&pinned=eq.true&deleted=eq.false&order=pinned_at.desc&limit=100');rows.forEach(put);$('pnBody').innerHTML=rows.length?`<div class="pn-list">${rows.map(m=>rowHTML(m).replace('</div></div>',`</div><button type="button" class="pn-x" data-unpin="${m.id}" title="Bỏ ghim">📍</button></div>`)).join('')}</div>`:'<p class="pn-empty">Chưa có tin nhắn nào được ghim.<br>Giữ vào một tin nhắn rồi chọn “Ghim” nha 📌</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
+ async function loadMedia(){try{const rows=await jget('?select=*&kind=in.(image,video)&deleted=eq.false&order=created_at.desc&limit=120');rows.forEach(put);window._lwMedia=rows;$('pnBody').innerHTML=rows.length?`<div class="pn-grid">${rows.map((m,i)=>`<button type="button" class="pg" data-i="${i}">${m.kind==='image'?`<img src="${escapeHTML(mediaUrl(m))}" alt="" loading="lazy">`:`<video src="${escapeHTML(mediaUrl(m))}#t=0.1" preload="metadata" muted></video><span>▶</span>`}</button>`).join('')}</div>`:'<p class="pn-empty">Chưa có ảnh hay video nào 🖼️</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
+ async function loadFiles(){try{const rows=await jget('?select=*&kind=eq.file&deleted=eq.false&order=created_at.desc&limit=100');$('pnBody').innerHTML=rows.length?`<div class="pn-list">${rows.map(m=>`<a class="pn-item" href="${escapeHTML(mediaUrl(m))}" target="_blank" rel="noopener" download="${escapeHTML(m.media_name||'')}"><span style="font-size:26px">📎</span><div class="pn-t"><b>${escapeHTML(m.media_name||'Tệp')}</b><small>${fmtSize(m.media_size||0)} · ${new Date(m.created_at).toLocaleDateString('vi-VN')}</small></div></a>`).join('')}</div>`:'<p class="pn-empty">Chưa có tệp nào 📎</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
+ let st=null;$('pnQ').addEventListener('input',()=>{clearTimeout(st);const v=$('pnQ').value.trim();if(!v){$('pnBody').innerHTML='<p class="pn-empty">Gõ để tìm trong toàn bộ lịch sử trò chuyện 🔎</p>';return}st=setTimeout(async()=>{try{const rows=await jget(`?select=*&kind=eq.text&deleted=eq.false&body=ilike.${enc('*'+v.replace(/[*%,()]/g,' ')+'*')}&order=created_at.desc&limit=60`);const re=new RegExp('('+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');$('pnBody').innerHTML=rows.length?`<div class="pn-list">${rows.map(m=>rowHTML(m).replace(/<p>(.*?)<\/p>/s,(x,t)=>`<p>${t.replace(re,'<mark>$1</mark>')}</p>`)).join('')}</div>`:'<p class="pn-empty">Không thấy tin nhắn nào khớp 🥺</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tìm được 🥺</p>'}},320)});
+ $('pnBody').addEventListener('click',async e=>{
+  const un=e.target.closest('[data-unpin]');if(un){const m=msgs.get(un.dataset.unpin);if(m){await pin(m,false);loadPins()}return}
+  const g=e.target.closest('.pg');if(g){openLb(null,window._lwMedia);lbI=+g.dataset.i;paintLb();return}
+  const it=e.target.closest('.pn-item[data-id]');if(it&&panelTab!=='react')jumpTo(it.dataset.id);
+ });
+
+ /* ---------- header menu ---------- */
+ $('chMore').onclick=e=>{e.stopPropagation();closeMenu();const r=$('chMore').getBoundingClientRect(),cr=chat.getBoundingClientRect();menuEl=document.createElement('div');menuEl.className='ch-menu';
+  menuEl.innerHTML=`<div class="mn-items"><button data-k="theme"><span>🎨</span>Đổi màu cuộc trò chuyện</button><button data-k="snd"><span>${sndOn?'🔔':'🔕'}</span>Âm báo tin nhắn: ${sndOn?'bật':'tắt'}</button><button data-k="full"><span>⛶</span>${full?'Thu nhỏ':'Toàn màn hình'}</button></div>`;
+  chat.append(menuEl);menuEl.style.top=(r.bottom-cr.top+6)+'px';menuEl.style.left=Math.max(8,r.right-cr.left-menuEl.offsetWidth)+'px';
+  menuEl.onclick=ev=>{ev.stopPropagation();const b=ev.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='snd'){sndOn=!sndOn;try{localStorage.setItem('lw-chat-snd',sndOn?'1':'0')}catch{}closeMenu();toast(sndOn?'Đã bật âm báo 🔔':'Đã tắt âm báo 🔕')}else if(k==='full'){closeMenu();toggleFull()}else if(k==='theme'){menuEl.innerHTML=`<div class="mn-themes">${Object.entries(THEMES).map(([n,c])=>`<button type="button" data-t="${n}" class="${n===theme?'on':''}" style="background:linear-gradient(135deg,${c[0]},${c[1]})" title="${n}"></button>`).join('')}</div>`;menuEl.onclick=e2=>{e2.stopPropagation();const t=e2.target.closest('[data-t]');if(!t)return;theme=t.dataset.t;try{localStorage.setItem('lw-chat-theme',theme)}catch{}applyTheme();closeMenu()}}};
+ };
+ function toggleFull(v){full=v==null?!full:v;if(full)document.body.append(chat);else wrap.append(chat);chat.classList.toggle('full',full);document.body.classList.toggle('chat-full',full);$('chFull').textContent=full?'⤢':'⛶';setTimeout(()=>{body.scrollTop=body.scrollHeight},60)}
+ $('chFull').onclick=()=>toggleFull();
+
+ /* ---------- start / stop ---------- */
+ async function start(){
+  if(started)return;
+  if(!sbOn){wrap.hidden=false;chat.innerHTML='<div class="ch-empty" style="margin:auto"><div>🔌</div><p>Chat cần kết nối Supabase để hai bạn nhắn cho nhau nha.</p></div>';return}
+  me=LW.me();
+  if(!me){wrap.hidden=false;if(window.lwNeedName){lwNeedName();window._afterName=()=>start()}return}
+  started=true;wrap.hidden=false;head();
+  try{await loadLatest();PT.upsert({who:me,active_at:nowIso()},'who').catch(()=>{});const ps=await PT.list();ps.forEach(p=>{pres[p.who]=p});head();typing();markSeen()}
+  catch(err){failedSetup=true;list.innerHTML=`<div class="ch-empty"><div>🛠️</div><p>Chưa mở được phòng chat: ${escapeHTML(err.message)}<br>Hãy chạy file <b>supabase_setup_chat.sql</b> trong Supabase rồi tải lại trang nha.</p></div>`}
+  clearInterval(pollT);pollT=setInterval(()=>{tick++;if(document.hidden&&tick%6)return;if(!visible()&&tick%3)return;if(visible()&&tick%10===0)PT.upsert({who:me,active_at:nowIso()},'who').catch(()=>{});sync()},3000);
+  setTimeout(()=>{body.scrollTop=body.scrollHeight},120);
+ }
+ window.lwChatStart=start;
+ document.addEventListener('visibilitychange',()=>{if(started&&visible()){markSeen();sync()}});
+ const _sp2=showPage;showPage=function(id){_sp2(id);if(id==='secret'&&started){unread=0;badge();setTimeout(()=>{markSeen();body.scrollTop=body.scrollHeight},120)}};
+ // reveal after the secret password is correct (also remembered for this browser tab)
+ const _us=unlockSecret;unlockSecret=function(){_us();const ok=$('secretInput').value.trim().toLowerCase()===CONFIG.secretPassword.toLowerCase();if(ok){try{sessionStorage.setItem('lw-secret-ok','1')}catch{}start()}};
+ try{if(sessionStorage.getItem('lw-secret-ok')==='1'&&LW.me()){$('secretPrompt').textContent='Đã mở khóa rồi nè ♡';$('secretTitle').textContent='Chào mừng đến với căn phòng bí mật!';start()}}catch{}
+ sendBtn();
 })();
 
 /* ===== SETTINGS (cog wheel): theme, page volume, sleep timer, effects, text size ===== */
