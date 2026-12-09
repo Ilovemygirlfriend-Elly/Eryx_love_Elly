@@ -1,7 +1,7 @@
 // Service worker: makes the site installable and lets it open offline (the page itself is cached).
 // Live data (Supabase) is never cached, so photos, letters and answers are always fresh when online.
-const V = 'our-world-v1';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const V = 'our-world-v2';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png', './favicon.ico'];
 const OFFLINE = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Offline</title><body style="font-family:system-ui;background:#fffafd;color:#604b59;display:grid;place-items:center;min-height:100vh;text-align:center;margin:0"><div><div style="font-size:56px">🌙</div><h2>Bạn đang offline</h2><p>Bật mạng lại rồi mở lại trang nha ♡</p></div>';
 
 self.addEventListener('install', e => {
