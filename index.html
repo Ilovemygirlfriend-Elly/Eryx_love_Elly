@@ -510,6 +510,12 @@ body.chat-full .cog,body.chat-full .theme-player{display:none}
 .ch-emoji{position:absolute;left:10px;right:10px;bottom:62px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px #0003;z-index:6;overflow:hidden}
 .ce-tabs{display:flex;border-bottom:1px solid var(--line)}.ce-tabs button{flex:1;border:0;background:transparent;font-size:18px;padding:8px 0}.ce-tabs button.on{background:var(--pink2)}
 .ce-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px;max-height:170px;overflow:auto}.ce-grid button{border:0;background:transparent;font-size:23px;border-radius:8px;padding:4px 0}.ce-grid button:hover{background:var(--pink2)}
+#stkTabs{overflow-x:auto}#stkTabs button{flex:0 0 48px;min-height:42px;display:grid;place-items:center}#stkTabs img{width:28px;height:28px;object-fit:contain}
+.stk-head{display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}.stk-head b{flex:1;min-width:0;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stk-head button{border:0;background:var(--pink2);border-radius:10px;padding:4px 8px;font-size:12px;color:var(--rose);flex:none}
+.stk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;max-height:220px;overflow:auto}.stk-grid button{position:relative;border:0;background:transparent;border-radius:12px;padding:4px;aspect-ratio:1}.stk-grid button:hover{background:var(--pink2)}.stk-grid img{width:100%;height:100%;object-fit:contain;display:block}
+.stk-grid .add{border:2px dashed var(--line);color:var(--c1);font-size:26px}.stk-grid .x{position:absolute;top:0;right:0;width:20px;height:20px;border-radius:50%;background:#e86a8a;color:#fff;font:700 13px/20px sans-serif;text-align:center;font-style:normal}
+.stk-empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;padding:14px 6px;line-height:1.6}
+.cm-bub.sticker{background:none!important;padding:0!important;box-shadow:none!important;line-height:0}.cm-stk{width:132px;max-width:40vw;height:auto;display:block}
 .ch-down{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;z-index:4;border:0;border-radius:99px;background:var(--panel);color:var(--rose);box-shadow:0 6px 18px #0003;padding:7px 14px;font:700 12px 'DM Sans'}
 /* menus */
 .ch-menu{position:absolute;z-index:12;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 44px #0004;padding:6px;min-width:200px;max-width:92%}
@@ -1735,7 +1741,7 @@ window.LWV=(()=>{
  const fmtDur=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
  const linkify=t=>escapeHTML(t).replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
  const isBig=t=>{const x=String(t||'').replace(/\s/g,'');return !!x&&[...x].length<=6&&/^(?:\p{Extended_Pictographic}|\u200d|\ufe0f|\u{1F3FB}-\u{1F3FF})+$/u.test(x)};
- const snippet=m=>!m?'Tin nhắn':m.deleted?'Tin nhắn đã bị gỡ':m.kind==='image'?'🖼️ Ảnh':m.kind==='video'?'🎞️ Video':m.kind==='audio'?'🎤 Tin nhắn thoại':m.kind==='file'?'📎 '+(m.media_name||'Tệp'):(m.body||'').slice(0,90);
+ const snippet=m=>!m?'Tin nhắn':m.deleted?'Tin nhắn đã bị gỡ':m.kind==='image'?(m.meta&&m.meta.sticker?'🧸 Sticker':'🖼️ Ảnh'):m.kind==='video'?'🎞️ Video':m.kind==='audio'?'🎤 Tin nhắn thoại':m.kind==='file'?'📎 '+(m.media_name||'Tệp'):(m.body||'').slice(0,90);
  const cmp=(a,b)=>(!!a.pending-!!b.pending)||String(a.created_at).localeCompare(String(b.created_at));
  const other=()=>{const r=Object.values(pres).find(p=>p.who&&p.who!==me);if(r)return r.who;const s=[...msgs.values()].reverse().find(m=>m.sender&&m.sender!==me&&m.kind!=='system');return s?s.sender:''};
 
@@ -1748,12 +1754,13 @@ window.LWV=(()=>{
   <div class="ch-body" id="chBody"><div class="ch-old" id="chOld"></div><div id="chList"></div><div class="cm theirs ch-typing" id="chTyping" hidden><div class="cm-av"></div><div class="cm-col"><div class="cm-bub"><i></i><i></i><i></i></div></div></div></div>
   <button type="button" class="ch-down" id="chDown" hidden>⬇️ <span></span></button>
   <div class="ch-ctx" id="chCtx" hidden><div><b></b><small></small></div><button type="button" aria-label="Hủy">×</button></div>
-  <div class="ch-bar" id="chBar"><div class="ch-attach"><button type="button" class="ch-ib" id="chPlus" title="Đính kèm">➕</button><div class="ch-pop" id="chAtt" hidden><button type="button" data-f="image">🖼️ Ảnh</button><button type="button" data-f="video">🎞️ Video</button><button type="button" data-f="file">📎 Tệp</button></div></div><button type="button" class="ch-ib" id="chMic" title="Ghi âm">🎤</button><div class="ch-input"><textarea id="chText" rows="1" maxlength="4000" placeholder="Aa" aria-label="Nhắn tin"></textarea><button type="button" class="ch-ib" id="chEmo" title="Emoji">😊</button></div><button type="button" class="ch-send" id="chSend" title="Gửi">👍</button></div>
+  <div class="ch-bar" id="chBar"><div class="ch-attach"><button type="button" class="ch-ib" id="chPlus" title="Đính kèm">➕</button><div class="ch-pop" id="chAtt" hidden><button type="button" data-f="image">🖼️ Ảnh</button><button type="button" data-f="video">🎞️ Video</button><button type="button" data-f="file">📎 Tệp</button></div></div><button type="button" class="ch-ib" id="chMic" title="Ghi âm">🎤</button><div class="ch-input"><textarea id="chText" rows="1" maxlength="4000" placeholder="Aa" aria-label="Nhắn tin"></textarea><button type="button" class="ch-ib" id="chEmo" title="Emoji">😊</button><button type="button" class="ch-ib" id="chStkB" title="Sticker">🧸</button></div><button type="button" class="ch-send" id="chSend" title="Gửi">👍</button></div>
   <div class="ch-rec" id="chRec" hidden><button type="button" class="ch-ib" id="chRecX" title="Hủy">🗑️</button><span class="rdot"></span><b id="chRecT">0:00</b><div class="rbars" id="chRecB"></div><button type="button" class="ch-send on" id="chRecS" title="Gửi">➤</button></div>
   <div class="ch-emoji" id="chEmoji" hidden><div class="ce-tabs">${emojiBtns.map(([k],i)=>`<button type="button" data-t="${k}" class="${i?'':'on'}">${k}</button>`).join('')}</div><div class="ce-grid" id="chEmoG"></div></div>
+   <div class="ch-emoji ch-stk" id="chStk" hidden><div class="ce-tabs" id="stkTabs"></div><div class="stk-head" id="stkHead" hidden></div><div class="stk-grid" id="stkGrid"></div></div>
   <div class="ch-panel" id="chPanel" hidden><div class="pn-head"><button type="button" id="pnBack">←</button><div class="pn-tabs"><button data-p="pins">📌 Đã ghim</button><button data-p="media">🖼️ Ảnh & video</button><button data-p="files">📎 Tệp</button><button data-p="search">🔎 Tìm</button></div></div><div class="pn-search" id="pnSearch" hidden><input id="pnQ" placeholder="Tìm tin nhắn…" autocomplete="off"></div><div class="pn-body" id="pnBody"></div></div>
   <div class="ch-lb" id="chLb" hidden><div class="lb-top"><span id="lbCap"></span><a id="lbDl" download title="Tải về">⬇️</a><button type="button" id="lbX">×</button></div><button type="button" class="lb-nav l" id="lbPrev">‹</button><div class="lb-stage" id="lbStage"></div><button type="button" class="lb-nav r" id="lbNext">›</button></div>
-  <input type="file" id="chFi" accept="image/*" multiple hidden><input type="file" id="chFv" accept="video/*" multiple hidden><input type="file" id="chFf" multiple hidden>
+  <input type="file" id="chFi" accept="image/*" multiple hidden><input type="file" id="chFv" accept="video/*" multiple hidden><input type="file" id="chFf" multiple hidden><input type="file" id="chFs" accept="image/*" multiple hidden>
  </div>`;
  const chat=$('chat'),body=$('chBody'),list=$('chList'),txt=$('chText');
  const q=s=>chat.querySelector(s);
@@ -1817,6 +1824,7 @@ window.LWV=(()=>{
   if(m.deleted)return`<div class="cm-bub gone">Tin nhắn đã bị gỡ</div>`;
   const u=m.kind!=='text'?escapeHTML(mediaUrl(m)):'',dm=m.meta||{};
    if(m.enc&&!u&&(m.kind==='image'||m.kind==='video')){if(m.kind==='video')return`<div class="cm-bub media"><button type="button" class="cm-decb" data-dec="${m.id}">🎞️ Giải mã & xem video</button></div>`;if(!mfail.has(m.id))wantMedia(m);return`<div class="cm-bub media"><div class="cm-lockph" ${dm.w?`style="aspect-ratio:${dm.w}/${dm.h}"`:''}>${mfail.has(m.id)?'🔒 Không giải mã được':'🔒 Đang giải mã…'}</div></div>`}
+  if(m.kind==='image'&&dm.sticker)return`<div class="cm-bub sticker"><img class="cm-stk" src="${u}" alt="Sticker" loading="lazy" ${dm.w?`style="aspect-ratio:${dm.w}/${dm.h}"`:''}></div>`;
   if(m.kind==='image')return`<div class="cm-bub media"><img class="cm-img" src="${u}" alt="Ảnh" loading="lazy" ${dm.w?`width="${dm.w}" height="${dm.h}" style="aspect-ratio:${dm.w}/${dm.h}"`:''}>${m.pending?`<div class="up"><b>${Math.round((m.prog||0)*100)}%</b></div>`:''}</div>`;
   if(m.kind==='video')return`<div class="cm-bub media"><video class="cm-vid" src="${u}#t=0.1" preload="metadata" playsinline controls ${dm.w?`style="aspect-ratio:${dm.w}/${dm.h}"`:''}></video>${m.pending?`<div class="up"><b>${Math.round((m.prog||0)*100)}%</b></div>`:''}</div>`;
   if(m.kind==='audio')return`<div class="cm-bub voice">${voiceHTML(m)}${m.pending?`<div class="up bar"><b>${Math.round((m.prog||0)*100)}%</b></div>`:''}</div>`;
@@ -1926,9 +1934,99 @@ window.LWV=(()=>{
  const fillEmo=k=>{$('chEmoG').innerHTML=EMO[k].map(e=>`<button type="button">${e}</button>`).join('')};fillEmo('😀');
  $('chEmo').onclick=e=>{e.stopPropagation();$('chEmoji').hidden=!$('chEmoji').hidden;$('chAtt').hidden=true};
  $('chEmoji').onclick=e=>{e.stopPropagation();const t=e.target.closest('.ce-tabs button');if(t){fillEmo(t.dataset.t);$('chEmoji').querySelectorAll('.ce-tabs button').forEach(b=>b.classList.toggle('on',b===t));return}const b=e.target.closest('.ce-grid button');if(!b)return;const s=txt.selectionStart??txt.value.length;txt.value=txt.value.slice(0,s)+b.textContent+txt.value.slice(txt.selectionEnd??s);txt.focus();txt.selectionStart=txt.selectionEnd=s+b.textContent.length;autosize();sendBtn();sendTyping()};
- document.addEventListener('click',e=>{if(!chat.contains(e.target)||!e.target.closest('.ch-attach,.ch-emoji,#chEmo')){$('chAtt').hidden=true;$('chEmoji').hidden=true}if(menuEl&&!e.target.closest('.ch-menu'))closeMenu()});
+ document.addEventListener('click',e=>{if(!chat.contains(e.target)||!e.target.closest('.ch-attach,.ch-emoji,#chEmo,#chStkB')){$('chAtt').hidden=true;$('chEmoji').hidden=true;$('chStk').hidden=true}if(menuEl&&!e.target.closest('.ch-menu'))closeMenu()});
 
- /* ---------- voice recording ---------- */
+ /* ---------- stickers: bộ sưu tập tự thêm, dùng chung cho cả hai người ---------- */
+const SKEY='chat_stickers',SLK='lw-stickers',SRK='lw-stk-recent';
+let lib={packs:[],del:[]},curPack='recent',stkEdit=false;
+try{const x=JSON.parse(localStorage.getItem(SLK)||'null');if(x)lib=x}catch{}
+lib.packs=lib.packs||[];lib.del=lib.del||[];
+const stkUrl=s=>`${SB_URL}/storage/v1/object/public/${BUCKET}/${s.path}`;
+const stkLocal=()=>{try{localStorage.setItem(SLK,JSON.stringify(lib))}catch{}};
+const stkRecent=()=>{try{return JSON.parse(localStorage.getItem(SRK)||'[]')}catch{return[]}};
+const stkPush=s=>{try{const r=stkRecent().filter(x=>x.id!==s.id);r.unshift(s);localStorage.setItem(SRK,JSON.stringify(r.slice(0,24)))}catch{}};
+const stkAll=()=>lib.packs.flatMap(p=>p.items);
+function mergeLib(a,b){
+ const del=[...new Set([...(a.del||[]),...(b.del||[])])],ds=new Set(del),map=new Map();
+ [...(a.packs||[]),...(b.packs||[])].forEach(p=>{if(ds.has(p.id))return;const o=map.get(p.id);
+  if(!o){map.set(p.id,{...p,items:[...(p.items||[])]});return}
+  const seen=new Set(o.items.map(i=>i.id));(p.items||[]).forEach(i=>{if(!seen.has(i.id)){o.items.push(i);seen.add(i.id)}});
+  if((p.t||0)>(o.t||0)){o.name=p.name;o.icon=p.icon;o.t=p.t}});
+ map.forEach(p=>{p.items=p.items.filter(i=>!ds.has(i.id))});
+ return{packs:[...map.values()],del};
+}
+async function stkRemote(){const rows=await LW.table('lw_settings').list(),r=rows.find(x=>x.key===SKEY);if(!r)return null;try{return typeof r.value==='string'?JSON.parse(r.value):r.value}catch{return null}}
+async function stkPull(){
+ if(!sbOn)return;
+ try{const rm=await stkRemote();if(!rm)return;const before=JSON.stringify(lib);lib=mergeLib(lib,rm);if(JSON.stringify(lib)!==before){stkLocal();if(!$('chStk').hidden)stkPaint()}}catch(e){console.warn('stickers',e)}
+}
+async function stkSave(){
+ stkLocal();stkPaint();
+ if(!sbOn)return;
+ try{const rm=await stkRemote();lib=mergeLib(lib,rm||{packs:[],del:[]});stkLocal();await LW.kv.set(SKEY,JSON.stringify(lib));stkPaint()}
+ catch(e){toast('Chưa đồng bộ sticker được: '+e.message)}
+}
+const stkItem=(s,x)=>`<button type="button" data-s="${s.id}"><img src="${stkUrl(s)}" alt="" loading="lazy">${x?`<i class="x" data-x="${s.id}">×</i>`:''}</button>`;
+function stkPaint(){
+ const tabs=$('stkTabs'),g=$('stkGrid'),hd=$('stkHead');
+ if(curPack!=='recent'&&!lib.packs.some(p=>p.id===curPack))curPack=lib.packs.length?lib.packs[0].id:'recent';
+ tabs.innerHTML=`<button type="button" data-p="recent" class="${curPack==='recent'?'on':''}" title="Gần đây">🕘</button>`+lib.packs.map(p=>`<button type="button" data-p="${p.id}" class="${p.id===curPack?'on':''}" title="${escapeHTML(p.name)}">${p.items[0]?`<img src="${stkUrl(p.items[0])}" alt="">`:escapeHTML(p.icon||'🎀')}</button>`).join('')+`<button type="button" data-p="new" title="Tạo bộ sưu tập mới">➕</button>`;
+ if(curPack==='recent'){hd.hidden=true;const r=stkRecent();g.innerHTML=r.length?r.map(s=>stkItem(s)).join(''):'<div class="stk-empty">Chưa dùng sticker nào. Bấm ➕ để tạo bộ sưu tập riêng, rồi thêm ảnh của hai bạn vào nha 🧸</div>';return}
+ const p=lib.packs.find(x=>x.id===curPack);
+ hd.hidden=false;hd.innerHTML=`<b>${escapeHTML(p.name)} <small>(${p.items.length})</small></b><button type="button" data-h="edit">${stkEdit?'Xong':'✏️ Sửa'}</button><button type="button" data-h="name">Đổi tên</button><button type="button" data-h="del">🗑️ Xóa bộ</button>`;
+ g.innerHTML=p.items.map(s=>stkItem(s,stkEdit)).join('')+`<button type="button" class="add" data-add="1" title="Thêm sticker">＋</button>`;
+}
+async function stkMake(f){
+ if(!/^image\//.test(f.type))throw new Error('không phải ảnh');
+ const bmp=await createImageBitmap(f),k=Math.min(1,320/Math.max(bmp.width,bmp.height)),w=Math.max(1,Math.round(bmp.width*k)),h=Math.max(1,Math.round(bmp.height*k));
+ if(f.type==='image/gif'&&f.size<=2*1048576)return{blob:f,w,h,ext:'gif'};
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);
+ let b=await new Promise(r=>c.toBlob(r,'image/webp',.9)),ext='webp';
+ if(!b||b.type!=='image/webp'){b=await new Promise(r=>c.toBlob(r,'image/png'));ext='png'}
+ if(!b)throw new Error('không xử lý được ảnh');
+ return{blob:b,w,h,ext};
+}
+function stkNewPack(){
+ const n=(prompt('Tên bộ sưu tập sticker mới','Bộ của chúng mình')||'').trim().slice(0,24);if(!n)return;
+ const p={id:'p'+uuid().replace(/-/g,'').slice(0,8),name:n,icon:'🎀',t:Date.now(),items:[]};lib.packs.push(p);curPack=p.id;stkEdit=false;stkSave();
+}
+function sendSticker(s){
+ const m=newMsg({kind:'image',media_path:s.path,media_type:s.type||'image/webp',media_name:'sticker',media_size:0,meta:{w:s.w,h:s.h,sticker:1}});
+ stkPush(s);$('chStk').hidden=true;stick=true;deliver(m);
+}
+$('chStkB').onclick=e=>{
+ e.stopPropagation();const opening=$('chStk').hidden;$('chStk').hidden=!opening;$('chEmoji').hidden=true;$('chAtt').hidden=true;
+ if(opening){if(curPack==='recent'&&!stkRecent().length&&lib.packs.length)curPack=lib.packs[0].id;stkEdit=false;stkPaint();stkPull()}
+};
+$('chEmo').addEventListener('click',()=>{$('chStk').hidden=true});
+$('chPlus').addEventListener('click',()=>{$('chStk').hidden=true});
+$('chStk').onclick=e=>{
+ e.stopPropagation();
+ const t=e.target.closest('#stkTabs button');
+ if(t){const k=t.dataset.p;if(k==='new'){stkNewPack();return}curPack=k;stkEdit=false;stkPaint();return}
+ const hb=e.target.closest('#stkHead button');
+ if(hb){const p=lib.packs.find(x=>x.id===curPack);if(!p)return;const a=hb.dataset.h;
+  if(a==='edit'){stkEdit=!stkEdit;stkPaint()}
+  else if(a==='name'){const n=(prompt('Tên bộ sticker',p.name)||'').trim().slice(0,24);if(n){p.name=n;p.t=Date.now();stkSave()}}
+  else if(a==='del'&&confirm(`Xóa bộ "${p.name}" cùng ${p.items.length} sticker?`)){lib.del.push(p.id,...p.items.map(i=>i.id));lib.packs=lib.packs.filter(x=>x!==p);curPack='recent';stkEdit=false;stkSave()}
+  return}
+ if(e.target.closest('[data-add]')){$('chFs').click();return}
+ const x=e.target.closest('[data-x]');
+ if(x){const p=lib.packs.find(q=>q.id===curPack);if(p){p.items=p.items.filter(i=>i.id!==x.dataset.x);lib.del.push(x.dataset.x);stkSave()}return}
+ const b=e.target.closest('[data-s]');if(!b)return;
+ const s=stkAll().find(i=>i.id===b.dataset.s)||stkRecent().find(i=>i.id===b.dataset.s);if(s)sendSticker(s);
+};
+$('chFs').onchange=async e=>{
+ const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+ if(!sbOn){toast('Cần kết nối Supabase để lưu sticker nha');return}
+ let p=lib.packs.find(x=>x.id===curPack);
+ if(!p){p={id:'p'+uuid().replace(/-/g,'').slice(0,8),name:'Sticker của chúng mình',icon:'🎀',t:Date.now(),items:[]};lib.packs.push(p);curPack=p.id}
+ toast(`Đang thêm ${fs.length} sticker…`);let ok=0;
+ for(const f of fs){try{const r=await stkMake(f),path=`stk-${Date.now()}-${uuid().replace(/-/g,'').slice(0,10)}.${r.ext}`;await putFile(path,r.blob);p.items.push({id:'s'+uuid().replace(/-/g,'').slice(0,10),path,type:r.blob.type,w:r.w,h:r.h});ok++}catch(err){toast('Chưa thêm được: '+err.message)}}
+ if(ok){toast(`Đã thêm ${ok} sticker ♡`);stkSave()}else stkPaint();
+};
+
+/* ---------- voice recording ---------- */
  async function recStart(){
   if(!navigator.mediaDevices||!window.MediaRecorder){toast('Trình duyệt này chưa hỗ trợ ghi âm 🎤');return}
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{toast('Cần cho phép micro để ghi âm nha 🎤');return}
@@ -1995,7 +2093,7 @@ window.LWV=(()=>{
    render();toast(on?'Đã ghim tin nhắn 📌':'Đã bỏ ghim')}catch(e){toast('Chưa ghim được: '+e.message)}
  }
  async function unsend(m){
-  const p=m.media_path;try{const row=await upd(m.id,{deleted:true,body:'',media_path:null,media_name:null,meta:null,pinned:false,reacts:{}});if(row)put(row);else Object.assign(m,{deleted:true,body:''});render();toast('Đã gỡ tin nhắn');
+  const p=m.meta&&m.meta.sticker?null:m.media_path;try{const row=await upd(m.id,{deleted:true,body:'',media_path:null,media_name:null,meta:null,pinned:false,reacts:{}});if(row)put(row);else Object.assign(m,{deleted:true,body:''});render();toast('Đã gỡ tin nhắn');
    if(p)fetch(`${SB_URL}/storage/v1/object/${BUCKET}/${p}`,{method:'DELETE',headers:sbHead()}).catch(()=>{})}catch(e){toast('Chưa gỡ được: '+e.message)}
  }
  const hideForMe=m=>{hid.add(m.id);try{localStorage.setItem('lw-chat-hidden',JSON.stringify([...hid]))}catch{}render();toast('Đã xóa ở phía bạn')};
@@ -2047,7 +2145,7 @@ window.LWV=(()=>{
 
  /* ---------- lightbox ---------- */
  function openLb(id,list2){
-  lbList=list2||[...msgs.values()].filter(m=>(m.kind==='image'||m.kind==='video')&&!m.deleted&&!hid.has(m.id)).sort(cmp);lbI=Math.max(0,lbList.findIndex(m=>m.id===id));
+  lbList=list2||[...msgs.values()].filter(m=>(m.kind==='image'||m.kind==='video')&&!(m.meta&&m.meta.sticker)&&!m.deleted&&!hid.has(m.id)).sort(cmp);lbI=Math.max(0,lbList.findIndex(m=>m.id===id));
   $('chLb').hidden=false;paintLb();
  }
  function paintLb(){const m=lbList[lbI];if(!m){closeLb();return}if(m.enc&&!mcache.has(m.id)){$('lbStage').innerHTML='<p style="color:#fff">🔒 Đang giải mã…</p>';ensureMedia(m).then(()=>{if(lbList[lbI]===m)paintLb()}).catch(()=>{$('lbStage').textContent='Không giải mã được 🥺'});return}const u=mediaUrl(m);$('lbStage').innerHTML=m.kind==='video'?`<video src="${escapeHTML(u)}" controls autoplay playsinline></video>`:`<img src="${escapeHTML(u)}" alt="">`;$('lbCap').textContent=`${m.sender===me?'Bạn':m.sender} · ${new Date(m.created_at).toLocaleDateString('vi-VN')} ${fmtT(m.created_at)}  (${lbI+1}/${lbList.length})`;$('lbDl').href=u;$('lbDl').setAttribute('download',m.media_name||'');$('lbPrev').hidden=lbI<=0;$('lbNext').hidden=lbI>=lbList.length-1}
@@ -2064,7 +2162,7 @@ window.LWV=(()=>{
  $('chPanel').querySelectorAll('.pn-tabs button').forEach(b=>b.onclick=()=>openPanel(b.dataset.p));$('pnBack').onclick=closePanel;
  const rowHTML=m=>`<div class="pn-item" data-id="${m.id}"><div class="cm-av" style="background:${colorFor(m.sender)}">${escapeHTML((m.sender||'?').charAt(0).toUpperCase())}</div><div class="pn-t"><b>${escapeHTML(m.sender===me?'Bạn':m.sender)}</b><small>${new Date(m.created_at).toLocaleDateString('vi-VN')} ${fmtT(m.created_at)}</small><p>${escapeHTML(snippet(m))}</p></div></div>`;
  async function loadPins(){try{const rows=await jget('?select=*&pinned=eq.true&deleted=eq.false&order=pinned_at.desc&limit=100');rows.forEach(put);$('pnBody').innerHTML=rows.length?`<div class="pn-list">${rows.map(m=>rowHTML(m).replace('</div></div>',`</div><button type="button" class="pn-x" data-unpin="${m.id}" title="Bỏ ghim">📍</button></div>`)).join('')}</div>`:'<p class="pn-empty">Chưa có tin nhắn nào được ghim.<br>Giữ vào một tin nhắn rồi chọn “Ghim” nha 📌</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
- async function loadMedia(){try{const rows=await jget('?select=*&kind=in.(image,video)&deleted=eq.false&order=created_at.desc&limit=120');rows.forEach(put);await Promise.all(rows.filter(m=>m.kind==='image').map(m=>ensureMedia(m).catch(()=>{})));window._lwMedia=rows;$('pnBody').innerHTML=rows.length?`<div class="pn-grid">${rows.map((m,i)=>`<button type="button" class="pg" data-i="${i}">${m.kind==='image'?`<img src="${escapeHTML(mediaUrl(m))}" alt="" loading="lazy">`:`<video src="${escapeHTML(mediaUrl(m))}#t=0.1" preload="metadata" muted></video><span>▶</span>`}</button>`).join('')}</div>`:'<p class="pn-empty">Chưa có ảnh hay video nào 🖼️</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
+ async function loadMedia(){try{const rows=(await jget('?select=*&kind=in.(image,video)&deleted=eq.false&order=created_at.desc&limit=120')).filter(m=>!(m.meta&&m.meta.sticker));rows.forEach(put);await Promise.all(rows.filter(m=>m.kind==='image').map(m=>ensureMedia(m).catch(()=>{})));window._lwMedia=rows;$('pnBody').innerHTML=rows.length?`<div class="pn-grid">${rows.map((m,i)=>`<button type="button" class="pg" data-i="${i}">${m.kind==='image'?`<img src="${escapeHTML(mediaUrl(m))}" alt="" loading="lazy">`:`<video src="${escapeHTML(mediaUrl(m))}#t=0.1" preload="metadata" muted></video><span>▶</span>`}</button>`).join('')}</div>`:'<p class="pn-empty">Chưa có ảnh hay video nào 🖼️</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
  async function loadFiles(){try{const rows=await jget('?select=*&kind=eq.file&deleted=eq.false&order=created_at.desc&limit=100');rows.forEach(r=>fileRows.set(r.id,r));$('pnBody').innerHTML=rows.length?`<div class="pn-list">${rows.map(m=>`<a class="pn-item" href="${m.enc?'#':escapeHTML(mediaUrl(m))}" ${m.enc?`data-dl="${m.id}"`:''} target="_blank" rel="noopener" download="${escapeHTML(m.media_name||'')}"><span style="font-size:26px">📎</span><div class="pn-t"><b>${escapeHTML(m.media_name||'Tệp')}</b><small>${fmtSize(m.media_size||0)} · ${new Date(m.created_at).toLocaleDateString('vi-VN')}</small></div></a>`).join('')}</div>`:'<p class="pn-empty">Chưa có tệp nào 📎</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
  let st=null;$('pnQ').addEventListener('input',()=>{clearTimeout(st);const v=$('pnQ').value.trim();if(!v){$('pnBody').innerHTML='<p class="pn-empty">Gõ để tìm trong toàn bộ lịch sử trò chuyện 🔎</p>';return}st=setTimeout(async()=>{try{const nd=v.toLowerCase(),rows=(await getAllText()).filter(m=>(m.body||'').toLowerCase().includes(nd)).slice(0,60);const re=new RegExp('('+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');$('pnBody').innerHTML=rows.length?`<div class="pn-list">${rows.map(m=>rowHTML(m).replace(/<p>(.*?)<\/p>/s,(x,t)=>`<p>${t.replace(re,'<mark>$1</mark>')}</p>`)).join('')}</div>`:'<p class="pn-empty">Không thấy tin nhắn nào khớp 🥺</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tìm được 🥺</p>'}},320)});
  $('pnBody').addEventListener('click',async e=>{
