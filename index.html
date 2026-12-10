@@ -1693,141 +1693,17 @@ const LW_QUESTIONS=(CONFIG.dailyQuestions&&CONFIG.dailyQuestions.length)?CONFIG.
  const sp=window.lwSpecials&&window.lwSpecials();if(sp&&window.lwCatLines)sp.forEach(x=>window.lwCatLines.unshift(x.t));
 })();
 
-/* ===== VAULT: mật khẩu + mã hóa đầu-cuối cho phòng chat bí mật ===== */
+/* ===== CHAT: đã gỡ khóa phòng chat (không còn mật khẩu / mã hóa). Giữ API cũ để phần chat chạy như thường. ===== */
 window.LWV=(()=>{
- const TE=new TextEncoder(),ITER=600000,PFX='lwe1:',IDLE_MS=5*60e3,HIDDEN_MS=60e3,AWAY_MS=20e3;
- const S=window.crypto&&crypto.subtle;
- const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
- const toB64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
- const fromB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
- const hex=u=>[...u].map(b=>b.toString(16).padStart(2,'0')).join('');
- const sha=async s=>hex(new Uint8Array(await S.digest('SHA-256',TE.encode(s))));
- const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{}return null};
- const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- /* ---- vault storage ---- */
- const shareOf=v=>'LWV1.'+btoa(JSON.stringify(v));
- const parseShare=s=>{s=String(s||'').trim();if(!s.startsWith('LWV1.'))throw new Error('Mã khóa không đúng định dạng');const v=JSON.parse(atob(s.slice(5)));if(v.v!==1||!v.s||!v.n||!v.c||!(v.i>=100000))throw new Error('Mã khóa không hợp lệ');return v};
- const loadVault=()=>{try{const raw=(typeof CONFIG!=='undefined'&&CONFIG.secretVault)||ls('lw-vault');return raw?parseShare(raw):null}catch{return null}};
- const saveVault=v=>ls('lw-vault',shareOf(v));
- const kek=async(pw,salt,it)=>S.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},await S.importKey('raw',TE.encode(String(pw).normalize('NFKC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
- const seal=async(payload,pw)=>{const salt=rnd(16),iv=rnd(12),ct=await S.encrypt({name:'AES-GCM',iv},await kek(pw,salt,ITER),TE.encode(JSON.stringify(payload)));return{v:1,i:ITER,s:toB64(salt),n:toB64(iv),c:toB64(new Uint8Array(ct))}};
- const openV=async(v,pw)=>{try{const pt=await S.decrypt({name:'AES-GCM',iv:fromB64(v.n)},await kek(pw,fromB64(v.s),v.i),fromB64(v.c));return JSON.parse(new TextDecoder().decode(pt))}catch{throw new Error('bad')}};
- /* ---- state ---- */
- let key=null,pend=null,f2=0,lastAct=0,awayAt=0,hiddenAt=0,gate=null,gateOn=false,reason='';
- const onU=[],onL=[];
- const unlocked=()=>!!key;
- /* ---- throttle ---- */
- const FK='lw-vault-fail';
- const fs=()=>{try{return JSON.parse(ls(FK)||'{}')}catch{return{}}};
- const waitMs=()=>Math.max(0,(fs().until||0)-Date.now());
- const bump=()=>{const f=fs();f.n=(f.n||0)+1;if(f.n>=3)f.until=Date.now()+Math.min(3600e3,15e3*2**(f.n-3));ls(FK,JSON.stringify(f))};
- /* ---- text / blob crypto ---- */
- const need=()=>{if(!key)throw new Error('Phòng chat đang khóa')};
- const enc=async t=>{need();const iv=rnd(12),ct=new Uint8Array(await S.encrypt({name:'AES-GCM',iv},key,TE.encode(t)));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return PFX+toB64(o)};
- const dec=async s=>{need();const u=fromB64(String(s).slice(PFX.length));return new TextDecoder().decode(await S.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12)))};
- const encBlob=async b=>{need();const iv=rnd(12),ct=await S.encrypt({name:'AES-GCM',iv},key,await b.arrayBuffer());return new Blob([iv,ct],{type:'application/octet-stream'})};
- const decBlob=async(buf,type)=>{need();const u=new Uint8Array(buf);return new Blob([await S.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))],{type:type||'application/octet-stream'})};
- const encRow=async r=>{const o={...r};delete o.enc;delete o.undec;if(typeof o.body==='string'&&o.body)o.body=await enc(o.body);if(o.media_path&&o.kind&&o.kind!=='text'&&o.kind!=='system'){o.meta={e:await enc(JSON.stringify({t:o.media_type,n:o.media_name,m:o.meta||null}))};o.media_name=null;o.media_type='application/octet-stream'}return o};
- const encPatch=async v=>{const o={...v};if(typeof o.body==='string'&&o.body)o.body=await enc(o.body);return o};
- const decRow=async r=>{if(!r)return r;const o={...r};try{if(typeof o.body==='string'&&o.body.startsWith(PFX))o.body=await dec(o.body);if(o.meta&&typeof o.meta==='object'&&typeof o.meta.e==='string'){const i=JSON.parse(await dec(o.meta.e));o.meta=i.m||{};o.media_type=i.t||'';o.media_name=i.n||'';o.enc=true}}catch{if(String(o.body||'').startsWith(PFX))o.body='🔒 Không giải mã được tin nhắn này';o.undec=true}return o};
- const decRows=rows=>Promise.all((rows||[]).map(decRow));
- /* ---- create / unlock ---- */
- async function create(pw){
-  const payload={dk:toB64(rnd(32))},v=await seal(payload,pw);
-  saveVault(v);pend=payload;return{share:shareOf(v)}
- }
- async function finish(){
-  if(!pend)throw new Error('expired');
-  key=await S.importKey('raw',fromB64(pend.dk),'AES-GCM',false,['encrypt','decrypt']);
-  pend=null;ls(FK,null);lastAct=Date.now();reason='';
-  if(gate)gate.hidden=true;
-  onU.forEach(f=>{try{f()}catch(e){console.warn(e)}});
- }
- async function step1(pw){
-  if(waitMs())throw new Error('wait');
-  const v=loadVault();if(!v)throw new Error('novault');
-  try{pend=await openV(v,pw)}catch(e){bump();throw e}
-  await finish();
- }
- function lock(why){
-  const was=!!key;key=null;pend=null;reason=why||'';awayAt=0;
-  if(was)onL.forEach(f=>{try{f(why)}catch(e){console.warn(e)}});
-  try{closeModal()}catch{}
-  if(gateOn)render();
- }
- /* ---- auto lock ---- */
- ['pointerdown','keydown','touchstart','wheel','mousemove'].forEach(ev=>addEventListener(ev,()=>{if(key)lastAct=Date.now()},{passive:true,capture:true}));
- setInterval(()=>{if(!key)return;const n=Date.now();
-  if(n-lastAct>IDLE_MS)return lock('idle');
-  if(!document.querySelector('#secret.active')){if(!awayAt)awayAt=n;else if(n-awayAt>AWAY_MS)return lock('away')}else awayAt=0;
-  if(document.hidden&&hiddenAt&&n-hiddenAt>HIDDEN_MS)lock('hidden')},2000);
- document.addEventListener('visibilitychange',()=>{const r=document.documentElement;
-  if(document.hidden){hiddenAt=Date.now();if(key)r.classList.add('lw-priv')}
-  else{r.classList.remove('lw-priv');if(key&&hiddenAt&&Date.now()-hiddenAt>HIDDEN_MS)lock('hidden');hiddenAt=0}});
- addEventListener('pagehide',()=>{if(key)lock('hidden')});
- /* ---- gate UI ---- */
- const WHY={idle:'Đã tự khóa vì lâu không dùng 🔒',away:'Đã tự khóa khi rời phòng bí mật 🔒',hidden:'Đã tự khóa khi bạn rời khỏi trang 🔒',manual:'Đã khóa phòng chat 🔒'};
+ const PFX='lwe1:',onU=[],onL=[];
  const strength=p=>{let s=0;if(p.length>=10)s++;if(p.length>=14)s++;if(p.length>=18)s++;const k=[/[a-z]/,/[A-Z]/,/\d/,/[^A-Za-z0-9]/].filter(r=>r.test(p)).length;if(k>=2)s++;if(k>=3)s++;if(/^\d+$/.test(p)||/(.)\1{3}/.test(p)||/^(1234|password|matkhau|iloveyou)/i.test(p))s=Math.min(s,1);return Math.min(4,s)};
  const pwProblem=p=>{if(p.length<10)return'Mật khẩu cần ít nhất 10 ký tự nha';try{const d=String(CONFIG.secretPassword||'');if(d&&p.toLowerCase().includes(d.toLowerCase()))return'Đừng dùng ngày đặc biệt làm mật khẩu, dễ đoán lắm'}catch{}if(strength(p)<3)return'Mật khẩu còn yếu, thêm vài ký tự hoặc dùng cụm từ dài nha';return''};
- const copy=async(t,msg)=>{try{await navigator.clipboard.writeText(t);toast(msg||'Đã sao chép ♡')}catch{toast('Chưa sao chép được, hãy chọn và copy thủ công nha')}};
- function mount(){if(gate)return;const w=document.getElementById('chatWrap');gate=document.createElement('div');gate.id='vaultGate';gate.hidden=true;w.parentNode.insertBefore(gate,w)}
- const q=s=>gate.querySelector(s);
- function busy(b,on,t){b.disabled=on;if(t)b.textContent=t}
- function render(view){
-  mount();if(key){gate.hidden=true;return}
-  gate.hidden=false;
-  if(!S){gate.innerHTML='<div class="card secret vault-card"><div style="font-size:50px">🔌</div><h3>Cần kết nối an toàn</h3><p>Trình duyệt này chưa hỗ trợ mã hóa (cần mở trang bằng https). Phòng chat bị khóa để bảo vệ tin nhắn của hai bạn.</p></div>';return}
-  const v=loadVault();
-  view=view||(!v?'setup':'login');
-  ({setup:vSetup,import:vImport,login:vLogin})[view]();
- }
- const banner=()=>reason&&WHY[reason]?`<p class="vg-note">${WHY[reason]}</p>`:'';
- function vSetup(){
-  gate.innerHTML=`<div class="card secret vault-card"><div style="font-size:54px">🛡️</div><h3>Khóa phòng chat bí mật</h3><p>Tin nhắn được mã hóa ngay trên máy bạn. Không có mật khẩu thì không ai đọc được, kể cả người giữ cơ sở dữ liệu.</p><input id="vgP1" type="password" placeholder="Mật khẩu mới (từ 10 ký tự)" autocomplete="new-password"><br><input id="vgP2" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password"><div class="vg-meter"><i id="vgBar"></i></div><small id="vgHint" class="vg-hint">Gợi ý: một cụm từ dài dễ nhớ, đừng dùng ngày đặc biệt nha.</small><br><button class="btn" id="vgGo">Tạo khóa</button><p class="vg-warn">⚠️ Quên mật khẩu thì tin nhắn sẽ mất vĩnh viễn, không ai khôi phục được.</p><button class="small-btn" id="vgImp">Tôi đã có mã khóa từ người ấy</button></div>`;
-  const p1=q('#vgP1'),bar=q('#vgBar');
-  p1.oninput=()=>{const s=strength(p1.value);bar.style.width=s*25+'%';bar.dataset.s=s};
-  q('#vgImp').onclick=()=>render('import');
-  const go=async()=>{const a=p1.value,b=q('#vgP2').value,pr=pwProblem(a);if(pr)return toast(pr);if(a!==b)return toast('Hai mật khẩu chưa giống nhau');const bt=q('#vgGo');busy(bt,true,'Đang tạo khóa…');try{vDone(await create(a))}catch(e){toast('Chưa tạo được: '+e.message);busy(bt,false,'Tạo khóa')}};
-  q('#vgGo').onclick=go;q('#vgP2').onkeydown=e=>{if(e.key==='Enter')go()};
- }
- function vDone(r){
-  gate.innerHTML=`<div class="card secret vault-card"><div style="font-size:54px">✅</div><h3>Đã tạo khóa</h3><p>Gửi <b>mã khóa thiết bị</b> này cho người ấy (an toàn, vì phải có mật khẩu mới mở được). Người ấy dán vào máy của họ rồi nhập cùng mật khẩu.</p><textarea class="vg-share" readonly rows="3">${esc(r.share)}</textarea><br><button class="small-btn" id="vgCpS">Sao chép mã khóa thiết bị</button> <button class="btn" id="vgOk">Vào phòng chat ♡</button></div>`;
-  q('#vgCpS').onclick=()=>copy(r.share);
-  q('#vgOk').onclick=async()=>{try{await finish()}catch{render()}};
- }
- function vImport(){
-  gate.innerHTML=`<div class="card secret vault-card"><div style="font-size:54px">📲</div><h3>Thêm thiết bị này</h3><p>Dán mã khóa thiết bị mà người ấy gửi (bắt đầu bằng LWV1.). Sau đó nhập mật khẩu như bình thường.</p><textarea class="vg-share" id="vgS" rows="4" placeholder="LWV1...."></textarea><br><button class="btn" id="vgSv">Lưu & tiếp tục</button> <button class="small-btn" id="vgBk">← Quay lại</button></div>`;
-  q('#vgBk').onclick=()=>render(loadVault()?'login':'setup');
-  q('#vgSv').onclick=()=>{try{const v=parseShare(q('#vgS').value);saveVault(v);render('login')}catch(e){toast(e.message)}};
- }
- function vLogin(){
-  gate.innerHTML=`<div class="card secret vault-card"><div style="font-size:54px">🔐</div><h3>Phòng chat đang khóa</h3>${banner()}<p>Nhập mật khẩu để mở khóa.</p><input id="vgPw" type="password" placeholder="Mật khẩu" autocomplete="current-password"><br><button class="btn" id="vgNext">Mở khóa ♡</button><p id="vgWait" class="vg-warn" hidden></p><button class="small-btn" id="vgImp2">Thêm thiết bị / nhập mã khóa khác</button></div>`;
-  q('#vgImp2').onclick=()=>render('import');
-  const go=async()=>{const bt=q('#vgNext');busy(bt,true,'Đang kiểm tra…');try{await step1(q('#vgPw').value)}catch(e){busy(bt,false,'Mở khóa ♡');q('#vgPw').value='';if(e.message==='wait')showWait();else{toast('Sai mật khẩu rồi nè');showWait()}}};
-  q('#vgNext').onclick=go;q('#vgPw').onkeydown=e=>{if(e.key==='Enter')go()};
-  showWait();setTimeout(()=>{const i=q('#vgPw');i&&i.focus()},50);
- }
- function showWait(){const el=gate&&gate.querySelector('#vgWait');if(!el)return;const w=waitMs();if(!w){el.hidden=true;return}el.hidden=false;el.textContent=`Thử sai nhiều lần, vui lòng đợi ${Math.ceil(w/1000)} giây rồi thử lại.`;setTimeout(showWait,1000)}
- /* ---- security panel (when unlocked) ---- */
- const mc=()=>document.getElementById('modalContent');
- function askPw(title,run,extra=''){
-  openModal(title,`<div class="memory-edit"><input id="vpPw" type="password" placeholder="Nhập mật khẩu hiện tại" autocomplete="current-password">${extra}<button class="btn" id="vpGo">Xác nhận</button></div>`);
-  const go=async()=>{const bt=mc().querySelector('#vpGo');bt.disabled=true;try{const pl=await openV(loadVault(),mc().querySelector('#vpPw').value);await run(pl)}catch(e){bt.disabled=false;toast(e.message==='bad'?'Sai mật khẩu rồi nè':e.message)}};
-  mc().querySelector('#vpGo').onclick=go;
- }
- function panel(){
-  if(!key)return;
-  openModal('🛡️ Bảo mật phòng chat',`<div class="memory-edit vg-panel"><button class="small-btn" data-a="lock">🔒 Khóa phòng chat ngay</button><button class="small-btn" data-a="share">📋 Sao chép mã khóa để thêm thiết bị</button><button class="small-btn" data-a="pw">🔑 Đổi mật khẩu</button><button class="small-btn" data-a="old">🧹 Mã hóa tin nhắn cũ</button><button class="small-btn" data-a="forget">🗑️ Xóa khóa khỏi thiết bị này</button><small>Tự khóa sau 5 phút không dùng, khi rời tab bí mật hoặc khi thu nhỏ trình duyệt hơn 1 phút.</small></div>`);
-  mc().querySelector('.vg-panel').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
-   if(a==='lock'){lock('manual')}
-   else if(a==='share'){copy(shareOf(loadVault()));}
-   else if(a==='old'){closeModal();window.lwChatEncryptOld&&window.lwChatEncryptOld()}
-   else if(a==='forget'){if(confirm('Xóa khóa khỏi thiết bị này? Bạn sẽ cần mã khóa thiết bị và mật khẩu để vào lại.')){['lw-vault',FK].forEach(k=>ls(k,null));lock('manual');closeModal();render('setup')}}
-   else if(a==='pw'){askPw('🔑 Đổi mật khẩu',async pl=>{const n1=mc().querySelector('#vpN1').value,n2=mc().querySelector('#vpN2').value,pr=pwProblem(n1);if(pr)throw new Error(pr);if(n1!==n2)throw new Error('Hai mật khẩu mới chưa giống nhau');const v=await seal(pl,n1);saveVault(v);mc().querySelector('.modal-copy').innerHTML=`<p>Đã đổi mật khẩu ♡ Gửi mã khóa mới này cho người ấy để họ dùng mật khẩu mới:</p><textarea class="vg-share" readonly rows="3">${esc(shareOf(v))}</textarea>`},'<input id="vpN1" type="password" placeholder="Mật khẩu mới (từ 10 ký tự)" autocomplete="new-password"><input id="vpN2" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">')}
-  };
- }
- return{unlocked,enter(){gateOn=true;mount();if(key)onU.forEach(f=>f(false));else render()},showGate(){gateOn=true;render()},lock,panel,onUnlock:f=>onU.push(f),onLock:f=>onL.push(f),
-  enc,dec,encBlob,decBlob,encRow,encPatch,decRow,decRows,pwProblem,strength};
+ const same=async x=>x;
+ const enter=()=>{onU.forEach(f=>{try{f(false)}catch(e){console.warn(e)}})};
+ const decRow=async r=>{if(!r)return r;const o={...r};if(typeof o.body==='string'&&o.body.startsWith(PFX)){o.body='🔒 Không giải mã được tin nhắn này';o.undec=true}if(o.meta&&typeof o.meta==='object'&&typeof o.meta.e==='string')o.undec=true;return o};
+ return{unlocked:()=>true,enter,showGate:enter,lock(){},panel(){},onUnlock:f=>onU.push(f),onLock:f=>onL.push(f),
+  enc:same,dec:same,encBlob:same,decBlob:async(buf,type)=>new Blob([buf],{type:type||'application/octet-stream'}),
+  encRow:async r=>{const o={...r};delete o.enc;delete o.undec;return o},encPatch:async v=>({...v}),decRow,decRows:rows=>Promise.all((rows||[]).map(decRow)),pwProblem,strength};
 })();
 
 /* ===== SECRET CHAT (Messenger-style): text, photos, video, voice, files, reply, react, pin, edit, unsend, search, history ===== */
@@ -1867,7 +1743,7 @@ window.LWV=(()=>{
  const emojiBtns=Object.entries(EMO);
  wrap.innerHTML=`<div class="chat" id="chat">
   <div class="chat-head"><div class="ch-av" id="chAv">💗</div><div class="ch-info"><b id="chName">Phòng chat bí mật</b><small id="chStatus"></small></div>
-   <div class="ch-btns"><button type="button" data-p="search" title="Tìm kiếm">🔎</button><button type="button" data-p="pins" title="Tin nhắn đã ghim">📌<i id="chPinN" hidden></i></button><button type="button" data-p="media" title="Ảnh, video & tệp">🖼️</button><button type="button" id="chLock" title="Khóa phòng chat">🔒</button><button type="button" id="chMore" title="Tùy chọn">⋯</button><button type="button" id="chFull" title="Toàn màn hình">⛶</button></div></div>
+   <div class="ch-btns"><button type="button" data-p="search" title="Tìm kiếm">🔎</button><button type="button" data-p="pins" title="Tin nhắn đã ghim">📌<i id="chPinN" hidden></i></button><button type="button" data-p="media" title="Ảnh, video & tệp">🖼️</button><button type="button" id="chMore" title="Tùy chọn">⋯</button><button type="button" id="chFull" title="Toàn màn hình">⛶</button></div></div>
   <div class="ch-pinbar" id="chPinBar" hidden><span>📌</span><div><b></b><small></small></div></div>
   <div class="ch-body" id="chBody"><div class="ch-old" id="chOld"></div><div id="chList"></div><div class="cm theirs ch-typing" id="chTyping" hidden><div class="cm-av"></div><div class="cm-col"><div class="cm-bub"><i></i><i></i><i></i></div></div></div></div>
   <button type="button" class="ch-down" id="chDown" hidden>⬇️ <span></span></button>
@@ -2013,7 +1889,7 @@ window.LWV=(()=>{
  const videoMeta=f=>new Promise(res=>{const v=document.createElement('video'),u=URL.createObjectURL(f);v.preload='metadata';v.onloadedmetadata=()=>{res({w:v.videoWidth,h:v.videoHeight,d:v.duration});URL.revokeObjectURL(u)};v.onerror=()=>{res({});URL.revokeObjectURL(u)};v.src=u});
  async function uploadMsg(m,blob){
   m.pending=true;m.failed=false;render({bottom:true});
-  try{if(!/\.lwe$/.test(m.media_path))m.media_path=m.media_path.replace(/\.[^./]+$/,'')+'.lwe';await putFile(m.media_path,await V.encBlob(blob),p=>setProg(m.id,p));setProg(m.id,1);const row=await ins(strip(m));if(m.localUrl)mcache.set(m.id,m.localUrl);msgs.set(m.id,{...m,...row,pending:false,failed:false});lastSync=String(row.updated_at||lastSync);render({bottom:true});markSeen()}
+  try{await putFile(m.media_path,blob,p=>setProg(m.id,p));setProg(m.id,1);const row=await ins(strip(m));if(m.localUrl)mcache.set(m.id,m.localUrl);msgs.set(m.id,{...m,...row,pending:false,failed:false});lastSync=String(row.updated_at||lastSync);render({bottom:true});markSeen()}
   catch(err){m.pending=false;m.failed=true;m._blob=blob;msgs.set(m.id,m);render({bottom:true});toast('Gửi chưa được: '+err.message+(/bucket|not found|404/i.test(err.message)?' (chạy supabase_setup_chat.sql chưa nè?)':''))}
  }
  async function sendFile(f){
@@ -2199,9 +2075,9 @@ window.LWV=(()=>{
 
  /* ---------- header menu ---------- */
  $('chMore').onclick=e=>{e.stopPropagation();closeMenu();const r=$('chMore').getBoundingClientRect(),cr=chat.getBoundingClientRect();menuEl=document.createElement('div');menuEl.className='ch-menu';
-  menuEl.innerHTML=`<div class="mn-items"><button data-k="theme"><span>🎨</span>Đổi màu cuộc trò chuyện</button><button data-k="snd"><span>${sndOn?'🔔':'🔕'}</span>Âm báo tin nhắn: ${sndOn?'bật':'tắt'}</button><button data-k="full"><span>⛶</span>${full?'Thu nhỏ':'Toàn màn hình'}</button><button data-k="sec"><span>🛡️</span>Bảo mật & mật khẩu</button><button data-k="lock"><span>🔒</span>Khóa phòng chat ngay</button></div>`;
+  menuEl.innerHTML=`<div class="mn-items"><button data-k="theme"><span>🎨</span>Đổi màu cuộc trò chuyện</button><button data-k="snd"><span>${sndOn?'🔔':'🔕'}</span>Âm báo tin nhắn: ${sndOn?'bật':'tắt'}</button><button data-k="full"><span>⛶</span>${full?'Thu nhỏ':'Toàn màn hình'}</button></div>`;
   chat.append(menuEl);menuEl.style.top=(r.bottom-cr.top+6)+'px';menuEl.style.left=Math.max(8,r.right-cr.left-menuEl.offsetWidth)+'px';
-  menuEl.onclick=ev=>{ev.stopPropagation();const b=ev.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='snd'){sndOn=!sndOn;try{localStorage.setItem('lw-chat-snd',sndOn?'1':'0')}catch{}closeMenu();toast(sndOn?'Đã bật âm báo 🔔':'Đã tắt âm báo 🔕')}else if(k==='full'){closeMenu();toggleFull()}else if(k==='sec'){closeMenu();V.panel()}else if(k==='lock'){closeMenu();V.lock('manual')}else if(k==='theme'){menuEl.innerHTML=`<div class="mn-themes">${Object.entries(THEMES).map(([n,c])=>`<button type="button" data-t="${n}" class="${n===theme?'on':''}" style="background:linear-gradient(135deg,${c[0]},${c[1]})" title="${n}"></button>`).join('')}</div>`;menuEl.onclick=e2=>{e2.stopPropagation();const t=e2.target.closest('[data-t]');if(!t)return;theme=t.dataset.t;try{localStorage.setItem('lw-chat-theme',theme)}catch{}applyTheme();closeMenu()}}};
+  menuEl.onclick=ev=>{ev.stopPropagation();const b=ev.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='snd'){sndOn=!sndOn;try{localStorage.setItem('lw-chat-snd',sndOn?'1':'0')}catch{}closeMenu();toast(sndOn?'Đã bật âm báo 🔔':'Đã tắt âm báo 🔕')}else if(k==='full'){closeMenu();toggleFull()}else if(k==='theme'){menuEl.innerHTML=`<div class="mn-themes">${Object.entries(THEMES).map(([n,c])=>`<button type="button" data-t="${n}" class="${n===theme?'on':''}" style="background:linear-gradient(135deg,${c[0]},${c[1]})" title="${n}"></button>`).join('')}</div>`;menuEl.onclick=e2=>{e2.stopPropagation();const t=e2.target.closest('[data-t]');if(!t)return;theme=t.dataset.t;try{localStorage.setItem('lw-chat-theme',theme)}catch{}applyTheme();closeMenu()}}};
  };
  function toggleFull(v){full=v==null?!full:v;if(full)document.body.append(chat);else wrap.append(chat);chat.classList.toggle('full',full);document.body.classList.toggle('chat-full',full);$('chFull').textContent=full?'⤢':'⛶';setTimeout(()=>{body.scrollTop=body.scrollHeight},60)}
  $('chFull').onclick=()=>toggleFull();
@@ -2219,9 +2095,8 @@ window.LWV=(()=>{
   clearInterval(pollT);pollT=setInterval(()=>{tick++;if(document.hidden&&tick%6)return;if(!visible()&&tick%3)return;if(visible()&&tick%10===0)PT.upsert({who:me,active_at:nowIso()},'who').catch(()=>{});sync()},3000);
   setTimeout(()=>{body.scrollTop=body.scrollHeight},120);
  }
- /* ---------- lock / unlock / encrypt old ---------- */
+ /* ---------- media download ---------- */
  chat.addEventListener('click',async e=>{const d=e.target.closest('[data-dl],[data-dec]');if(!d)return;e.preventDefault();const id=d.dataset.dl||d.dataset.dec,m=msgs.get(id)||fileRows.get(id);if(!m)return;try{toast('Đang giải mã…');await ensureMedia(m);if(d.dataset.dl){const a=document.createElement('a');a.href=mediaUrl(m);a.download=m.media_name||'tep';document.body.append(a);a.click();a.remove()}else{cache.delete(id);render()}}catch(err){toast('Không giải mã được: '+err.message)}});
- $('chLock').onclick=()=>V.lock('manual');
  V.onUnlock(()=>start());
  V.onLock(()=>{
   try{toggleFull(false)}catch{}try{closePanel();closeLb();closeMenu()}catch{}
@@ -2234,31 +2109,7 @@ window.LWV=(()=>{
   mcache.forEach(u=>{try{URL.revokeObjectURL(u)}catch{}});mcache.clear();minfl.clear();mfail.clear();
   wrap.hidden=true;
  });
- async function encryptOld(){
-  if(!V.unlocked())return;
-  if(!confirm('Mã hóa toàn bộ tin nhắn, ảnh, video, tệp cũ chưa được mã hóa? Cả hai nên cập nhật bản web mới trước, và đừng đóng trang cho tới khi xong.'))return;
-  let n=0,bad=0,before='';
-  try{for(;;){
-   const rows=await(await sbOK(await fetch(rest(TB,`?select=*&order=created_at.desc&limit=100${before?'&created_at=lt.'+enc(before):''}`),{headers:sbHead()}))).json();
-   if(!rows.length)break;
-   for(const r of rows){
-    const pb=typeof r.body==='string'&&r.body&&!r.body.startsWith('lwe1:'),pm=!!r.media_path&&!r.deleted&&!(r.meta&&r.meta.e);
-    if(!pb&&!pm)continue;
-    try{const patch={};let oldPath=null;
-     if(pb)patch.body=await V.enc(r.body);
-     if(pm){const res=await fetch(`${SB_URL}/storage/v1/object/public/${BUCKET}/${r.media_path}`);if(!res.ok)throw new Error('HTTP '+res.status);
-      const np=r.media_path.replace(/\.[^./]+$/,'')+'.lwe';await putFile(np,await V.encBlob(await res.blob()));
-      patch.media_path=np;patch.meta={e:await V.enc(JSON.stringify({t:r.media_type,n:r.media_name,m:r.meta||null}))};patch.media_name=null;patch.media_type='application/octet-stream';oldPath=r.media_path}
-     await sbOK(await fetch(rest(TB,`?id=eq.${r.id}`),{method:'PATCH',headers:sbHead({...J,Prefer:'return=minimal'}),body:JSON.stringify(patch)}));
-     if(oldPath)fetch(`${SB_URL}/storage/v1/object/${BUCKET}/${oldPath}`,{method:'DELETE',headers:sbHead()}).catch(()=>{});
-     n++}catch(err){bad++;console.warn('encrypt old',r.id,err)}
-   }
-   toast(`Đang mã hóa… ${n} tin`);before=rows[rows.length-1].created_at;if(rows.length<100)break}
-  }catch(err){toast('Dừng giữa chừng: '+err.message);return}
-  toast(`Xong ♡ Đã mã hóa ${n} tin${bad?`, ${bad} tin lỗi`:''}`);
- }
- window.lwChatEncryptOld=encryptOld;
- window.lwChatStart=start;
+  window.lwChatStart=start;
  document.addEventListener('visibilitychange',()=>{if(started&&visible()){markSeen();sync()}});
  const _sp2=showPage;showPage=function(id){_sp2(id);if(id==='secret'&&started){unread=0;badge();setTimeout(()=>{markSeen();body.scrollTop=body.scrollHeight},120)}};
  // reveal after the secret password is correct (also remembered for this browser tab)
