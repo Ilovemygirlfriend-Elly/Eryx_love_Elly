@@ -516,7 +516,8 @@ body.chat-full .cog,body.chat-full .theme-player{display:none}
 .stk-grid .add{border:2px dashed var(--line);color:var(--c1);font-size:26px}.stk-grid .x{position:absolute;top:0;right:0;width:20px;height:20px;border-radius:50%;background:#e86a8a;color:#fff;font:700 13px/20px sans-serif;text-align:center;font-style:normal}
 .stk-empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;padding:14px 6px;line-height:1.6}
 .stk-prev{grid-column:1/-1;display:grid;gap:8px;justify-items:center;font-size:13px;color:var(--ink)}.stk-pv{background:conic-gradient(#d9d9d9 25%,#fff 0 50%,#d9d9d9 0 75%,#fff 0) 0 0/16px 16px;border-radius:12px;padding:6px}.stk-pv canvas{max-width:180px;max-height:120px;display:block}.stk-prev label{display:flex;gap:6px;align-items:center}.stk-prev small{color:var(--muted);text-align:center}.stk-prev button{border:0;border-radius:10px;padding:7px 14px;background:var(--pink2);color:var(--rose);width:auto;aspect-ratio:auto}.stk-prev button.ok{background:var(--c1);color:#fff}.stk-grid.pv{max-height:none;overflow:visible}
-.cm-bub.sticker{background:none!important;padding:0!important;box-shadow:none!important;line-height:0}.cm-stk{width:132px;max-width:40vw;height:auto;display:block}
+.stk-prev .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.stk-prev .tools button{padding:6px 10px;font-size:12px}.stk-prev .tools button.on{background:var(--c1);color:#fff}.stk-prev input[type=range]{width:120px}.stk-pv canvas{touch-action:none;cursor:crosshair}.stk-pv.out canvas{filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff) drop-shadow(0 1px 2px #0003)}.stk-grid.pv{max-height:62vh!important;overflow:auto!important}
+.cm-bub.sticker{background:none!important;padding:0!important;box-shadow:none!important;line-height:0}.cm-stk{width:150px;max-width:40vw;height:auto;display:block}
 .ch-down{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;z-index:4;border:0;border-radius:99px;background:var(--panel);color:var(--rose);box-shadow:0 6px 18px #0003;padding:7px 14px;font:700 12px 'DM Sans'}
 /* menus */
 .ch-menu{position:absolute;z-index:12;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 44px #0004;padding:6px;min-width:200px;max-width:92%}
@@ -1939,7 +1940,7 @@ window.LWV=(()=>{
 
  /* ---------- stickers: bộ sưu tập tự thêm, dùng chung cho cả hai người ---------- */
 const SKEY='chat_stickers',SLK='lw-stickers',SRK='lw-stk-recent';
-let lib={packs:[],del:[]},curPack='recent',stkEdit=false,stkPend=null,stkOpt={cut:true,tol:45},stkBase=null;
+let lib={packs:[],del:[]},curPack='recent',stkEdit=false,stkPend=null,stkOpt={cut:true,tol:45,out:true},stkBase=null,stkWork=null,stkMode=null,stkAIfail=false,stkAIp=null,stkRun=0;
 try{const x=JSON.parse(localStorage.getItem(SLK)||'null');if(x)lib=x}catch{}
 lib.packs=lib.packs||[];lib.del=lib.del||[];
 const stkUrl=s=>`${SB_URL}/storage/v1/object/public/${BUCKET}/${s.path}`;
@@ -1962,7 +1963,7 @@ function mergeLib(a,b){
 async function stkRemote(){const rows=await LW.table('lw_settings').list(),r=rows.find(x=>x.key===SKEY);if(!r)return null;try{return typeof r.value==='string'?JSON.parse(r.value):r.value}catch{return null}}
 async function stkPull(){
  if(!sbOn||stkBusy)return;
- try{const rm=await stkRemote();if(!rm)return;const before=JSON.stringify(lib);lib=mergeLib(lib,rm);if(JSON.stringify(lib)!==before){stkLocal();if(!$('chStk').hidden)stkPaint()}}catch(e){console.warn('stickers',e)}
+ try{const rm=await stkRemote();if(!rm)return;const before=JSON.stringify(lib);lib=mergeLib(lib,rm);if(JSON.stringify(lib)!==before){stkLocal();if(!$('chStk').hidden&&!stkPend)stkPaint()}}catch(e){console.warn('stickers',e)}
 }
 async function stkSave(){
  stkLocal();stkPaint();
@@ -1982,14 +1983,14 @@ function stkPaint(){
  g.innerHTML=p.items.map(s=>stkItem(s,stkEdit)).join('')+`<button type="button" class="add" data-add="1" title="Thêm sticker">＋</button>`;
 }
 async function stkDraw(f){
- let bmp;
- try{bmp=await createImageBitmap(f)}catch{bmp=await new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('không đọc được ảnh này'))};im.src=u})}
- const bw=bmp.width||bmp.naturalWidth,bh=bmp.height||bmp.naturalHeight;if(!bw||!bh)throw new Error('ảnh rỗng');
- const k=Math.min(1,320/Math.max(bw,bh)),w=Math.max(1,Math.round(bw*k)),h=Math.max(1,Math.round(bh*k));
- const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);return c;
+  let bmp;
+  try{bmp=await createImageBitmap(f)}catch{bmp=await new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('không đọc được ảnh này'))};im.src=u})}
+  const bw=bmp.width||bmp.naturalWidth,bh=bmp.height||bmp.naturalHeight;if(!bw||!bh)throw new Error('ảnh rỗng');
+  const k=Math.min(1,512/Math.max(bw,bh)),w=Math.max(1,Math.round(bw*k)),h=Math.max(1,Math.round(bh*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);return c;
 }
 /* xóa nền: lấy màu nền từ viền ảnh, loang từ viền vào trong, làm mềm mép rồi cắt sát hình */
-function stkCut(src,tol){
+function stkCut(src,tol,keep){
  const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;
  const cx0=c.getContext('2d',{willReadFrequently:true});cx0.drawImage(src,0,0);
  const im=cx0.getImageData(0,0,w,h),d=im.data,N=w*h,bor=[];
@@ -2004,35 +2005,72 @@ function stkCut(src,tol){
  if(n<N*.01||n>N*.97)return null;
  for(let i=0;i<N;i++){if(seen[i])continue;const cx=i%w,cy=(i/w)|0;
   if((cx>0&&seen[i-1])||(cx<w-1&&seen[i+1])||(cy>0&&seen[i-w])||(cy<h-1&&seen[i+w])){const dd=dist(i*4);if(dd<tol*1.6)d[i*4+3]=Math.round(d[i*4+3]*Math.max(0,Math.min(1,(dd-tol)/(tol*.6))))}}
- cx0.putImageData(im,0,0);
+ cx0.putImageData(im,0,0);if(keep)return c;
  let x0=w,y0=h,x1=-1,y1=-1;for(let i=0;i<N;i++)if(d[i*4+3]>8){const cx=i%w,cy=(i/w)|0;if(cx<x0)x0=cx;if(cx>x1)x1=cx;if(cy<y0)y0=cy;if(cy>y1)y1=cy}
  if(x1<0)return null;
  x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(w-1,x1+2);y1=Math.min(h-1,y1+2);
  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o;
 }
-async function stkMake(f,o){
- if(!/^image\//.test(f.type))throw new Error('không phải ảnh');
- if(f.type==='image/gif'&&f.size<=2*1048576){const g=await stkDraw(f);return{blob:f,w:g.width,h:g.height,ext:'gif'}}
- let c=await stkDraw(f);
- if(o&&o.cut){const r=stkCut(c,o.tol);if(r)c=r}
- let b=await new Promise(r=>c.toBlob(r,'image/webp',.9)),ext='webp';
- if(!b||b.type!=='image/webp'){b=await new Promise(r=>c.toBlob(r,'image/png'));ext='png'}
- if(!b)throw new Error('không xử lý được ảnh');
- return{blob:b,w:c.width,h:c.height,ext};
+const stkBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+const stkCv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const stkProg=(k,a,t)=>{const n=$('stkPvN');if(n)n.textContent=/fetch/.test(k)&&t?'Đang tải mô hình AI (chỉ lần đầu) '+Math.round(a/t*100)+'%…':'Đang tách nền…'};
+/* AI tách nền (ISNet chạy ngay trên máy, ảnh không gửi đi đâu); lỗi thì dùng cách loang màu đơn giản */
+async function stkRemove(c,tol){
+ try{
+  stkAIp=stkAIp||import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.8/+esm');
+  const m=await stkAIp,b=await m.removeBackground(await stkBlob(c,'image/png'),{publicPath:'https://staticimgly.com/@imgly/background-removal-data/1.5.8/dist/',model:'isnet_quint8',output:{format:'image/png'},progress:stkProg});
+  const bm=await createImageBitmap(b),o=stkCv(c.width,c.height);o.getContext('2d').drawImage(bm,0,0,c.width,c.height);return o;
+ }catch(e){
+  console.warn('AI cut',e);stkAIp=null;if(!stkAIfail){stkAIfail=true;toast('AI xóa nền chưa tải được, tạm dùng cách đơn giản (hợp nền trơn) 🥺')}
+  return stkCut(c,tol,true)||c;
+ }
+}
+/* cắt sát hình + viền trắng kiểu sticker */
+function stkFinal(c,outline){
+ const w=c.width,h=c.height,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return c;
+ const r=outline?Math.max(3,Math.round(Math.max(w,h)/80)):0,cw=x1-x0+1,ch=y1-y0+1,o=stkCv(cw+2*r,ch+2*r),g=o.getContext('2d');
+ if(r){const s=stkCv(o.width,o.height),sg=s.getContext('2d');sg.drawImage(c,x0,y0,cw,ch,r,r,cw,ch);sg.globalCompositeOperation='source-in';sg.fillStyle='#fff';sg.fillRect(0,0,s.width,s.height);for(let a=0;a<24;a++)g.drawImage(s,Math.cos(a*Math.PI/12)*r,Math.sin(a*Math.PI/12)*r)}
+ g.drawImage(c,x0,y0,cw,ch,r,r,cw,ch);return o;
+}
+async function stkMake(f,o,pre){
+  if(!/^image\//.test(f.type))throw new Error('không phải ảnh');
+  if(f.type==='image/gif'&&f.size<=2*1048576){const g=await stkDraw(f);return{blob:f,w:g.width,h:g.height,ext:'gif'}}
+  let c=pre;if(!c){c=await stkDraw(f);if(o.cut)c=await stkRemove(c,o.tol)}
+  c=stkFinal(c,o.out);
+  let b=await stkBlob(c,'image/webp',.9),ext='webp';
+  if(!b||b.type!=='image/webp'){b=await stkBlob(c,'image/png');ext='png'}
+  if(!b)throw new Error('không xử lý được ảnh');
+  return{blob:b,w:c.width,h:c.height,ext};
 }
 async function stkPrevPaint(){
- const g=$('stkGrid'),n=stkPend.length;
- g.innerHTML=`<div class="stk-prev"><div class="stk-pv"><canvas id="stkPv" width="1" height="1"></canvas></div><label><input type="checkbox" id="stkCutOn" ${stkOpt.cut?'checked':''}> ✂️ Tự động xóa nền</label><label>Độ nhạy <input type="range" id="stkTol" min="10" max="120" value="${stkOpt.tol}" ${stkOpt.cut?'':'disabled'}></label><small id="stkPvN"></small><div><button type="button" data-pv="cancel">Hủy</button> <button type="button" class="ok" data-pv="ok">Thêm ${n} ảnh</button></div></div>`;
- const pend=stkPend;try{stkBase=await stkDraw(pend[0])}catch{stkBase=null}
- if(stkPend!==pend)return;
- if(!stkBase){const n=$('stkPvN');if(n)n.textContent='Không đọc được ảnh này, thử ảnh khác nha.';return}
- stkPvDraw();
+  const g=$('stkGrid'),n=stkPend.length;stkMode=null;stkWork=null;
+  g.innerHTML=`<div class="stk-prev"><div class="stk-pv ${stkOpt.out?'out':''}" id="stkPvW"><canvas id="stkPv" width="1" height="1"></canvas></div><div class="tools"><button type="button" data-br="erase">🧽 Xóa thêm</button><button type="button" data-br="restore">🖌️ Khôi phục</button><button type="button" data-pv="redo">↺ Làm lại</button></div><label>Cỡ cọ <input type="range" id="stkBr" min="6" max="60" value="24"></label><label><input type="checkbox" id="stkCutOn" ${stkOpt.cut?'checked':''}> ✂️ Tự động xóa nền (AI)</label><label><input type="checkbox" id="stkOutOn" ${stkOpt.out?'checked':''}> ⬜ Viền trắng sticker</label><label id="stkTolL" ${stkAIfail&&stkOpt.cut?'':'hidden'}>Độ nhạy <input type="range" id="stkTol" min="10" max="120" value="${stkOpt.tol}"></label><small id="stkPvN"></small><div><button type="button" data-pv="cancel">Hủy</button> <button type="button" class="ok" data-pv="ok">Thêm ${n} ảnh</button></div></div>`;
+  const pend=stkPend;try{stkBase=await stkDraw(pend[0])}catch{stkBase=null}
+  if(stkPend!==pend)return;
+  if(!stkBase){const m=$('stkPvN');if(m)m.textContent='Không đọc được ảnh này, thử ảnh khác nha.';return}
+  stkBrushBind();stkRebuild();
+}
+async function stkRebuild(){
+  const id=++stkRun,pend=stkPend;if(!stkBase||!pend)return;
+  const cv=$('stkPv');if(cv){cv.width=stkBase.width;cv.height=stkBase.height;cv.getContext('2d').drawImage(stkBase,0,0)}
+  let w;if(stkOpt.cut){const m=$('stkPvN');if(m)m.textContent='Đang tách nền…';w=await stkRemove(stkBase,stkOpt.tol)}else{w=stkCv(stkBase.width,stkBase.height);w.getContext('2d').drawImage(stkBase,0,0)}
+  if(id!==stkRun||stkPend!==pend)return;
+  stkWork=w;stkPvDraw();const l=$('stkTolL');if(l)l.hidden=!(stkAIfail&&stkOpt.cut);
+  const m=$('stkPvN');if(m)m.textContent=pend.length>1?'Xem thử ảnh đầu, các ảnh còn lại dùng cùng cài đặt (GIF giữ nguyên). Có thể tô cọ để chỉnh tay.':'Thấy chỗ nào thừa/thiếu thì tô cọ để chỉnh nha.';
 }
 function stkPvDraw(){
- const cv=$('stkPv');if(!cv||!stkBase||!stkPend)return;let c=stkBase,msg='';
- if(stkOpt.cut){const r=stkCut(stkBase,stkOpt.tol);if(r)c=r;else msg='Chưa tách được nền ảnh này, thử chỉnh độ nhạy nha.'}
- cv.width=c.width;cv.height=c.height;cv.getContext('2d').drawImage(c,0,0);
- $('stkPvN').textContent=msg||(stkPend.length>1?'Xem thử ảnh đầu, các ảnh còn lại dùng cùng cài đặt (GIF giữ nguyên).':'');
+  const cv=$('stkPv');if(!cv||!stkWork)return;cv.width=stkWork.width;cv.height=stkWork.height;cv.getContext('2d').drawImage(stkWork,0,0);
+}
+function stkBrushBind(){
+  const cv=$('stkPv');if(!cv)return;let last=null;
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  const dab=(x,y,r)=>{const g=stkWork.getContext('2d');g.save();g.beginPath();g.arc(x,y,r,0,7);if(stkMode==='erase'){g.globalCompositeOperation='destination-out';g.fill()}else{g.clip();g.drawImage(stkBase,0,0)}g.restore()};
+  const stroke=(a,b)=>{const r=+($('stkBr')||{value:24}).value*cv.width/512,dx=b[0]-a[0],dy=b[1]-a[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(r/2)));for(let i=1;i<=n;i++)dab(a[0]+dx*i/n,a[1]+dy*i/n,r)};
+  cv.onpointerdown=e=>{if(!stkMode||!stkWork)return;e.preventDefault();cv.setPointerCapture(e.pointerId);last=pt(e);stroke(last,last);stkPvDraw()};
+  cv.onpointermove=e=>{if(!last)return;const p=pt(e);stroke(last,p);last=p;stkPvDraw()};
+  cv.onpointerup=cv.onpointercancel=()=>{last=null};
 }
 function stkNewPack(){
  const n=(prompt('Tên bộ sưu tập sticker mới','Bộ của chúng mình')||'').trim().slice(0,24);if(!n)return;
@@ -2051,7 +2089,9 @@ $('chPlus').addEventListener('click',()=>{$('chStk').hidden=true});
 $('chStk').onclick=e=>{
  e.stopPropagation();
  const pv=e.target.closest('[data-pv]');
- if(pv){if(pv.dataset.pv==='cancel'){stkPend=null;stkPaint()}else stkAddPend();return}
+ const br=e.target.closest('[data-br]');
+  if(br){stkMode=stkMode===br.dataset.br?null:br.dataset.br;$('chStk').querySelectorAll('[data-br]').forEach(b=>b.classList.toggle('on',b.dataset.br===stkMode));return}
+  if(pv){const a=pv.dataset.pv;if(a==='cancel'){stkPend=null;stkRun++;stkPaint()}else if(a==='redo')stkRebuild();else stkAddPend();return}
  const t=e.target.closest('#stkTabs button');
  if(t){const k=t.dataset.p;if(k==='new'){stkNewPack();return}curPack=k;stkEdit=false;stkPaint();return}
  const hb=e.target.closest('#stkHead button');
@@ -2071,13 +2111,15 @@ $('chFs').onchange=e=>{
  if(!sbOn){toast('Cần kết nối Supabase để lưu sticker nha');return}
  stkPend=fs;stkPaint();
 };
+let stkTolT=0;
 $('chStk').addEventListener('input',e=>{
  if(!stkPend)return;
- if(e.target.id==='stkCutOn'){stkOpt.cut=e.target.checked;const t=$('stkTol');if(t)t.disabled=!stkOpt.cut;stkPvDraw()}
- else if(e.target.id==='stkTol'){stkOpt.tol=+e.target.value;stkPvDraw()}
+ if(e.target.id==='stkCutOn'){stkOpt.cut=e.target.checked;stkRebuild()}
+ else if(e.target.id==='stkOutOn'){stkOpt.out=e.target.checked;$('stkPvW').classList.toggle('out',stkOpt.out)}
+ else if(e.target.id==='stkTol'){stkOpt.tol=+e.target.value;clearTimeout(stkTolT);stkTolT=setTimeout(()=>{stkAIp=null;stkRebuild()},250)}
 });
 async function stkAddPend(){
- const fs=stkPend;stkPend=null;if(!fs)return;
+ const fs=stkPend,first=stkWork;stkPend=null;stkRun++;if(!fs)return;
  let ok=0;stkBusy++;
  try{
   let pid=curPack!=='recent'&&lib.packs.some(x=>x.id===curPack)?curPack:(lib.packs[0]&&lib.packs[0].id);
@@ -2085,7 +2127,7 @@ async function stkAddPend(){
   curPack=pid;stkEdit=false;stkPaint();toast(`Đang thêm ${fs.length} sticker…`);
   for(const f of fs){
    try{
-    const r=await stkMake(f,stkOpt),path=`stk-${Date.now()}-${uuid().replace(/-/g,'').slice(0,10)}.${r.ext}`;
+    const r=await stkMake(f,stkOpt,f===fs[0]&&first?first:null),path=`stk-${Date.now()}-${uuid().replace(/-/g,'').slice(0,10)}.${r.ext}`;
     await putFile(path,r.blob);
     const it={id:'s'+uuid().replace(/-/g,'').slice(0,10),path,type:r.blob.type,w:r.w,h:r.h};
     try{stkLoc.set(it.id,URL.createObjectURL(r.blob))}catch{}
