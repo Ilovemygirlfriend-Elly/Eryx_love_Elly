@@ -433,6 +433,18 @@ html[data-theme=dark] .vault-card textarea{background:#1c1626;border-color:#4a35
 html.lw-priv .chat{filter:blur(22px);pointer-events:none}
 .cm-lockph{min-width:160px;min-height:110px;display:grid;place-items:center;padding:14px;border-radius:16px;background:var(--pink2);color:var(--rose);font-size:13px}
 .cm-decb{border:0;border-radius:14px;padding:18px 20px;background:var(--pink2);color:var(--rose);font-weight:700}
+/* ===== ADMIN / GUEST ===== */
+.lw-hide{display:none!important}
+.lw-user{border:0;background:var(--pink2);border-radius:50%;width:34px;height:34px;font-size:15px;flex:none;cursor:pointer}
+.adm-card{padding:20px 22px;margin-bottom:16px}.adm-card h3{margin:0 0 8px;font:700 19px 'Baloo 2';color:var(--rose)}
+.adm-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 2px;border-bottom:1px dashed var(--line);cursor:pointer}.adm-row:last-of-type{border-bottom:0}
+.adm-sw{position:relative;flex:none;width:44px;height:26px}.adm-sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.adm-sw i{position:absolute;inset:0;border-radius:99px;background:#d9c9d3;transition:.2s;pointer-events:none}.adm-sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.adm-sw input:checked+i{background:#e86a8a}.adm-sw input:checked+i::after{left:21px}.adm-sw input:disabled+i{opacity:.5}
+.adm-group{margin-top:8px;border:1px solid var(--line);border-radius:14px;padding:6px 14px}.adm-group summary{cursor:pointer;font-weight:700;padding:6px 0}.adm-empty,.adm-hint{color:var(--muted);font-size:12px}
+.adm-warn{background:#fff3e0;color:#8a5a14;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.6}.adm-ok{background:#e6f7ee;color:#1f6b45;border-radius:14px;padding:12px 14px;font-size:13px}
+html[data-theme=dark] .adm-warn{background:#3a2c18;color:#f0cf9a}html[data-theme=dark] .adm-ok{background:#16322a;color:#9be0bd}
+.adm-warn code{background:rgba(0,0,0,.08);border-radius:6px;padding:1px 5px}.adm-warn textarea{display:block;width:100%;margin:8px 0;border:1px solid #e6c9a0;border-radius:10px;padding:8px;font:11px/1.4 monospace;background:#fffdf8;color:#333;word-break:break-all;resize:none}
+.adm-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.adm-tag{background:#ffe08a;color:#6b4e00;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700}.adm-rem{font-size:13px;color:var(--muted)}
+#lwPreview{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#2b2233;color:#fff;border-radius:99px;padding:10px 16px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;gap:12px;align-items:center}#lwPreview[hidden]{display:none}#lwPreview button{border:0;border-radius:99px;padding:6px 12px;background:#f58fb6;color:#fff;font-weight:700}
 /* ===== SECRET CHAT (Messenger-style) ===== */
 .chat-wrap{margin-top:22px}.chat-wrap[hidden]{display:none}
 .chat{--c1:#f58fb6;--c2:#c9b4f5;--bt:#f3e8ef;--btc:var(--ink);position:relative;display:flex;flex-direction:column;height:min(78vh,780px);min-height:440px;background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 60px #c7849f33;overflow:hidden}
@@ -605,6 +617,8 @@ const CONFIG={
  // SHARED PHOTOS: paste your Supabase Project URL + anon public key (run supabase_setup.sql first).
  supabase:{url:"https://kkutpowamorefystggqj.supabase.co",anonKey:"sb_publishable_du923XLpLT-wZ-i305N38g_Pz8XYgOk",bucket:"memories",table:"memories"},
  herName:"Your favorite person", secretPassword:"5112026",
+ adminAccount:"", // mã tài khoản quản trị: tạo ở nút 🔑 trên đầu trang rồi dán vào đây để bật khóa cho khách
+
 
  // Add songs here. Upload MP3 files to a PUBLIC Supabase Storage bucket,
  // then paste each file's public URL into audioUrl.
@@ -1679,9 +1693,8 @@ const LW_QUESTIONS=(CONFIG.dailyQuestions&&CONFIG.dailyQuestions.length)?CONFIG.
  const sp=window.lwSpecials&&window.lwSpecials();if(sp&&window.lwCatLines)sp.forEach(x=>window.lwCatLines.unshift(x.t));
 })();
 
-/* ===== VAULT: mật khẩu + 2FA (TOTP) + mã hóa đầu-cuối cho phòng chat bí mật ===== */
+/* ===== VAULT: mật khẩu + mã hóa đầu-cuối cho phòng chat bí mật ===== */
 window.LWV=(()=>{
- const QR=(()=>{var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});;return qrcode})();
  const TE=new TextEncoder(),ITER=600000,PFX='lwe1:',IDLE_MS=5*60e3,HIDDEN_MS=60e3,AWAY_MS=20e3;
  const S=window.crypto&&crypto.subtle;
  const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -1691,13 +1704,6 @@ window.LWV=(()=>{
  const sha=async s=>hex(new Uint8Array(await S.digest('SHA-256',TE.encode(s))));
  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{}return null};
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- /* ---- base32 + TOTP (RFC 6238) ---- */
- const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
- const b32enc=u=>{let bits=0,v=0,o='';for(const x of u){v=(v<<8)|x;bits+=8;while(bits>=5){o+=B32[(v>>>(bits-5))&31];bits-=5}v&=(1<<bits)-1}if(bits)o+=B32[(v<<(5-bits))&31];return o};
- const b32dec=s=>{let bits=0,v=0;const o=[];for(const c of s.replace(/[\s=]/g,'').toUpperCase()){const i=B32.indexOf(c);if(i<0)continue;v=(v<<5)|i;bits+=5;if(bits>=8){o.push((v>>>(bits-8))&255);bits-=8}v&=(1<<bits)-1}return new Uint8Array(o)};
- const hotp=async(secret,ctr,digits=6)=>{const k=await S.importKey('raw',secret,{name:'HMAC',hash:'SHA-1'},false,['sign']),b=new ArrayBuffer(8),dv=new DataView(b);dv.setUint32(0,Math.floor(ctr/4294967296));dv.setUint32(4,ctr>>>0);const h=new Uint8Array(await S.sign('HMAC',k,b)),o=h[19]&15,n=((h[o]&127)<<24)|(h[o+1]<<16)|(h[o+2]<<8)|h[o+3];return String(n%10**digits).padStart(digits,'0')};
- const otpUri=sec=>`otpauth://totp/Our%20World:ph%C3%B2ng-b%C3%AD-m%E1%BA%ADt?secret=${sec}&issuer=Our%20World&algorithm=SHA1&digits=6&period=30`;
- const normCode=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');
  /* ---- vault storage ---- */
  const shareOf=v=>'LWV1.'+btoa(JSON.stringify(v));
  const parseShare=s=>{s=String(s||'').trim();if(!s.startsWith('LWV1.'))throw new Error('Mã khóa không đúng định dạng');const v=JSON.parse(atob(s.slice(5)));if(v.v!==1||!v.s||!v.n||!v.c||!(v.i>=100000))throw new Error('Mã khóa không hợp lệ');return v};
@@ -1727,32 +1733,21 @@ window.LWV=(()=>{
  const decRows=rows=>Promise.all((rows||[]).map(decRow));
  /* ---- create / unlock ---- */
  async function create(pw){
-  const dk=rnd(32),secret=b32enc(rnd(20)),codes=Array.from({length:8},()=>{let c='';for(const b of rnd(10))c+=B32[b%32];return c.slice(0,5)+'-'+c.slice(5)});
-  const payload={dk:toB64(dk),ts:secret,rc:await Promise.all(codes.map(c=>sha(normCode(c))))},v=await seal(payload,pw);
-  saveVault(v);ls('lw-vault-unconf','1');pend=payload;f2=0;
-  return{secret,codes,uri:otpUri(secret),share:shareOf(v)}
+  const payload={dk:toB64(rnd(32))},v=await seal(payload,pw);
+  saveVault(v);pend=payload;return{share:shareOf(v)}
+ }
+ async function finish(){
+  if(!pend)throw new Error('expired');
+  key=await S.importKey('raw',fromB64(pend.dk),'AES-GCM',false,['encrypt','decrypt']);
+  pend=null;ls(FK,null);lastAct=Date.now();reason='';
+  if(gate)gate.hidden=true;
+  onU.forEach(f=>{try{f()}catch(e){console.warn(e)}});
  }
  async function step1(pw){
   if(waitMs())throw new Error('wait');
   const v=loadVault();if(!v)throw new Error('novault');
-  try{pend=await openV(v,pw);f2=0}catch(e){bump();throw e}
- }
- async function step2(code){
-  if(!pend)throw new Error('expired');
-  if(waitMs())throw new Error('wait');
-  code=String(code).trim();let good=false,viaRec=false;
-  if(/^\d{3}\s?\d{3}$/.test(code)){
-   const c=code.replace(/\s/g,''),T=Math.floor(Date.now()/30000),last=+ls('lw-totp-last')||0,sec=b32dec(pend.ts);
-   for(const d of [0,-1,1]){const ctr=T+d;if(ctr<=last)continue;if(await hotp(sec,ctr)===c){good=true;ls('lw-totp-last',String(ctr));break}}
-  }else{
-   const h=await sha(normCode(code)),used=JSON.parse(ls('lw-rc-used')||'[]');
-   if(code&&(pend.rc||[]).includes(h)&&!used.includes(h)){good=true;viaRec=true;used.push(h);ls('lw-rc-used',JSON.stringify(used))}
-  }
-  if(!good){bump();if(++f2>=5)pend=null;throw new Error(pend?'badcode':'expired')}
-  key=await S.importKey('raw',fromB64(pend.dk),'AES-GCM',false,['encrypt','decrypt']);
-  pend=null;f2=0;ls(FK,null);ls('lw-vault-unconf',null);lastAct=Date.now();reason='';
-  if(gate)gate.hidden=true;
-  onU.forEach(f=>{try{f(viaRec)}catch(e){console.warn(e)}});
+  try{pend=await openV(v,pw)}catch(e){bump();throw e}
+  await finish();
  }
  function lock(why){
   const was=!!key;key=null;pend=null;reason=why||'';awayAt=0;
@@ -1774,8 +1769,6 @@ window.LWV=(()=>{
  const WHY={idle:'Đã tự khóa vì lâu không dùng 🔒',away:'Đã tự khóa khi rời phòng bí mật 🔒',hidden:'Đã tự khóa khi bạn rời khỏi trang 🔒',manual:'Đã khóa phòng chat 🔒'};
  const strength=p=>{let s=0;if(p.length>=10)s++;if(p.length>=14)s++;if(p.length>=18)s++;const k=[/[a-z]/,/[A-Z]/,/\d/,/[^A-Za-z0-9]/].filter(r=>r.test(p)).length;if(k>=2)s++;if(k>=3)s++;if(/^\d+$/.test(p)||/(.)\1{3}/.test(p)||/^(1234|password|matkhau|iloveyou)/i.test(p))s=Math.min(s,1);return Math.min(4,s)};
  const pwProblem=p=>{if(p.length<10)return'Mật khẩu cần ít nhất 10 ký tự nha';try{const d=String(CONFIG.secretPassword||'');if(d&&p.toLowerCase().includes(d.toLowerCase()))return'Đừng dùng ngày đặc biệt làm mật khẩu, dễ đoán lắm'}catch{}if(strength(p)<3)return'Mật khẩu còn yếu, thêm vài ký tự hoặc dùng cụm từ dài nha';return''};
- const qrSvg=t=>{const q=QR(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})};
- const groups=s=>s.replace(/(.{4})/g,'$1 ').trim();
  const copy=async(t,msg)=>{try{await navigator.clipboard.writeText(t);toast(msg||'Đã sao chép ♡')}catch{toast('Chưa sao chép được, hãy chọn và copy thủ công nha')}};
  function mount(){if(gate)return;const w=document.getElementById('chatWrap');gate=document.createElement('div');gate.id='vaultGate';gate.hidden=true;w.parentNode.insertBefore(gate,w)}
  const q=s=>gate.querySelector(s);
@@ -1785,45 +1778,36 @@ window.LWV=(()=>{
   gate.hidden=false;
   if(!S){gate.innerHTML='<div class="card secret vault-card"><div style="font-size:50px">🔌</div><h3>Cần kết nối an toàn</h3><p>Trình duyệt này chưa hỗ trợ mã hóa (cần mở trang bằng https). Phòng chat bị khóa để bảo vệ tin nhắn của hai bạn.</p></div>';return}
   const v=loadVault();
-  if(v&&ls('lw-vault-unconf')==='1'&&!pend&&!view){ls('lw-vault',null);ls('lw-vault-unconf',null);return render()}
-  view=view||(pend&&ls('lw-vault-unconf')==='1'?'qr':!v?'setup':pend?'code':'login');
-  ({setup:vSetup,import:vImport,login:vLogin,code:vCode,qr:vQr})[view]();
+  view=view||(!v?'setup':'login');
+  ({setup:vSetup,import:vImport,login:vLogin})[view]();
  }
  const banner=()=>reason&&WHY[reason]?`<p class="vg-note">${WHY[reason]}</p>`:'';
  function vSetup(){
-  gate.innerHTML=`<div class="card secret vault-card"><div style="font-size:54px">🛡️</div><h3>Khóa phòng chat bí mật</h3><p>Tin nhắn được mã hóa ngay trên máy bạn. Không có mật khẩu và mã 2FA thì không ai đọc được, kể cả người giữ cơ sở dữ liệu.</p><input id="vgP1" type="password" placeholder="Mật khẩu mới (từ 10 ký tự)" autocomplete="new-password"><br><input id="vgP2" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password"><div class="vg-meter"><i id="vgBar"></i></div><small id="vgHint" class="vg-hint">Gợi ý: một cụm từ dài dễ nhớ, đừng dùng ngày đặc biệt nha.</small><br><button class="btn" id="vgGo">Tạo khóa & bật 2FA</button><p class="vg-warn">⚠️ Quên mật khẩu hoặc mất cả 2FA lẫn mã khôi phục thì tin nhắn sẽ mất vĩnh viễn, không ai khôi phục được.</p><button class="small-btn" id="vgImp">Tôi đã có mã khóa từ người ấy</button></div>`;
+  gate.innerHTML=`<div class="card secret vault-card"><div style="font-size:54px">🛡️</div><h3>Khóa phòng chat bí mật</h3><p>Tin nhắn được mã hóa ngay trên máy bạn. Không có mật khẩu thì không ai đọc được, kể cả người giữ cơ sở dữ liệu.</p><input id="vgP1" type="password" placeholder="Mật khẩu mới (từ 10 ký tự)" autocomplete="new-password"><br><input id="vgP2" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password"><div class="vg-meter"><i id="vgBar"></i></div><small id="vgHint" class="vg-hint">Gợi ý: một cụm từ dài dễ nhớ, đừng dùng ngày đặc biệt nha.</small><br><button class="btn" id="vgGo">Tạo khóa</button><p class="vg-warn">⚠️ Quên mật khẩu thì tin nhắn sẽ mất vĩnh viễn, không ai khôi phục được.</p><button class="small-btn" id="vgImp">Tôi đã có mã khóa từ người ấy</button></div>`;
   const p1=q('#vgP1'),bar=q('#vgBar');
   p1.oninput=()=>{const s=strength(p1.value);bar.style.width=s*25+'%';bar.dataset.s=s};
   q('#vgImp').onclick=()=>render('import');
-  const go=async()=>{const a=p1.value,b=q('#vgP2').value,pr=pwProblem(a);if(pr)return toast(pr);if(a!==b)return toast('Hai mật khẩu chưa giống nhau');const bt=q('#vgGo');busy(bt,true,'Đang tạo khóa…');try{const r=await create(a);vQr(r)}catch(e){toast('Chưa tạo được: '+e.message);busy(bt,false,'Tạo khóa & bật 2FA')}};
+  const go=async()=>{const a=p1.value,b=q('#vgP2').value,pr=pwProblem(a);if(pr)return toast(pr);if(a!==b)return toast('Hai mật khẩu chưa giống nhau');const bt=q('#vgGo');busy(bt,true,'Đang tạo khóa…');try{vDone(await create(a))}catch(e){toast('Chưa tạo được: '+e.message);busy(bt,false,'Tạo khóa')}};
   q('#vgGo').onclick=go;q('#vgP2').onkeydown=e=>{if(e.key==='Enter')go()};
  }
- function vQr(r){
-  if(!r){const v=loadVault();r=pend?{secret:pend.ts,codes:null,uri:otpUri(pend.ts),share:shareOf(v)}:null;if(!r)return render('login')}
-  gate.innerHTML=`<div class="card secret vault-card"><h3>Bật xác thực 2 bước (2FA)</h3><p>1. Mở app Google Authenticator / Authy / Microsoft Authenticator rồi quét mã QR này (hoặc nhập khóa bí mật).</p><div class="vg-qr">${qrSvg(r.uri)}</div><code class="vg-key">${groups(r.secret)}</code><br><button class="small-btn" id="vgCpK">Sao chép khóa bí mật</button>${r.codes?`<p>2. Lưu 8 mã khôi phục này ở nơi an toàn (mỗi mã dùng 1 lần, thay cho mã 2FA khi mất điện thoại):</p><div class="vg-codes">${r.codes.map(c=>`<code>${c}</code>`).join('')}</div><button class="small-btn" id="vgCpC">Sao chép mã khôi phục</button>`:''}<p>3. Gửi <b>mã khóa thiết bị</b> này cho người ấy (an toàn, vì phải có mật khẩu + 2FA mới mở được). Người ấy dán vào máy của họ và quét cùng mã QR ở trên:</p><textarea class="vg-share" readonly rows="3">${esc(r.share)}</textarea><button class="small-btn" id="vgCpS">Sao chép mã khóa thiết bị</button><p>4. Nhập mã 6 số đang hiện trong app để hoàn tất:</p><input id="vgC" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456"><br><button class="btn" id="vgOk">Xác nhận & vào phòng chat</button></div>`;
-  q('#vgCpK').onclick=()=>copy(r.secret);if(r.codes)q('#vgCpC').onclick=()=>copy(r.codes.join('\n'),'Đã sao chép mã khôi phục ♡');q('#vgCpS').onclick=()=>copy(r.share);
-  const go=async()=>{const bt=q('#vgOk');busy(bt,true);try{await step2(q('#vgC').value)}catch(e){busy(bt,false);toast(e.message==='expired'?'Phiên hết hạn, đăng nhập lại nha':'Mã chưa đúng, thử lại nha');if(e.message==='expired')render()}};
-  q('#vgOk').onclick=go;q('#vgC').onkeydown=e=>{if(e.key==='Enter')go()};
+ function vDone(r){
+  gate.innerHTML=`<div class="card secret vault-card"><div style="font-size:54px">✅</div><h3>Đã tạo khóa</h3><p>Gửi <b>mã khóa thiết bị</b> này cho người ấy (an toàn, vì phải có mật khẩu mới mở được). Người ấy dán vào máy của họ rồi nhập cùng mật khẩu.</p><textarea class="vg-share" readonly rows="3">${esc(r.share)}</textarea><br><button class="small-btn" id="vgCpS">Sao chép mã khóa thiết bị</button> <button class="btn" id="vgOk">Vào phòng chat ♡</button></div>`;
+  q('#vgCpS').onclick=()=>copy(r.share);
+  q('#vgOk').onclick=async()=>{try{await finish()}catch{render()}};
  }
  function vImport(){
-  gate.innerHTML=`<div class="card secret vault-card"><div style="font-size:54px">📲</div><h3>Thêm thiết bị này</h3><p>Dán mã khóa thiết bị mà người ấy gửi (bắt đầu bằng LWV1.). Sau đó nhập mật khẩu và mã 2FA như bình thường. Nếu chưa có 2FA trong app, nhờ người ấy mở Bảo mật → Hiện lại mã QR 2FA.</p><textarea class="vg-share" id="vgS" rows="4" placeholder="LWV1...."></textarea><br><button class="btn" id="vgSv">Lưu & tiếp tục</button> <button class="small-btn" id="vgBk">← Quay lại</button></div>`;
+  gate.innerHTML=`<div class="card secret vault-card"><div style="font-size:54px">📲</div><h3>Thêm thiết bị này</h3><p>Dán mã khóa thiết bị mà người ấy gửi (bắt đầu bằng LWV1.). Sau đó nhập mật khẩu như bình thường.</p><textarea class="vg-share" id="vgS" rows="4" placeholder="LWV1...."></textarea><br><button class="btn" id="vgSv">Lưu & tiếp tục</button> <button class="small-btn" id="vgBk">← Quay lại</button></div>`;
   q('#vgBk').onclick=()=>render(loadVault()?'login':'setup');
-  q('#vgSv').onclick=()=>{try{const v=parseShare(q('#vgS').value);saveVault(v);ls('lw-vault-unconf',null);render('login')}catch(e){toast(e.message)}};
+  q('#vgSv').onclick=()=>{try{const v=parseShare(q('#vgS').value);saveVault(v);render('login')}catch(e){toast(e.message)}};
  }
  function vLogin(){
-  gate.innerHTML=`<div class="card secret vault-card"><div style="font-size:54px">🔐</div><h3>Phòng chat đang khóa</h3>${banner()}<p>Nhập mật khẩu để mở khóa.</p><input id="vgPw" type="password" placeholder="Mật khẩu" autocomplete="current-password"><br><button class="btn" id="vgNext">Tiếp tục</button><p id="vgWait" class="vg-warn" hidden></p><button class="small-btn" id="vgImp2">Thêm thiết bị / nhập mã khóa khác</button></div>`;
+  gate.innerHTML=`<div class="card secret vault-card"><div style="font-size:54px">🔐</div><h3>Phòng chat đang khóa</h3>${banner()}<p>Nhập mật khẩu để mở khóa.</p><input id="vgPw" type="password" placeholder="Mật khẩu" autocomplete="current-password"><br><button class="btn" id="vgNext">Mở khóa ♡</button><p id="vgWait" class="vg-warn" hidden></p><button class="small-btn" id="vgImp2">Thêm thiết bị / nhập mã khóa khác</button></div>`;
   q('#vgImp2').onclick=()=>render('import');
-  const go=async()=>{const bt=q('#vgNext');busy(bt,true,'Đang kiểm tra…');try{await step1(q('#vgPw').value);render('code')}catch(e){busy(bt,false,'Tiếp tục');q('#vgPw').value='';if(e.message==='wait')showWait();else{toast('Sai mật khẩu rồi nè');showWait()}}};
+  const go=async()=>{const bt=q('#vgNext');busy(bt,true,'Đang kiểm tra…');try{await step1(q('#vgPw').value)}catch(e){busy(bt,false,'Mở khóa ♡');q('#vgPw').value='';if(e.message==='wait')showWait();else{toast('Sai mật khẩu rồi nè');showWait()}}};
   q('#vgNext').onclick=go;q('#vgPw').onkeydown=e=>{if(e.key==='Enter')go()};
   showWait();setTimeout(()=>{const i=q('#vgPw');i&&i.focus()},50);
  }
  function showWait(){const el=gate&&gate.querySelector('#vgWait');if(!el)return;const w=waitMs();if(!w){el.hidden=true;return}el.hidden=false;el.textContent=`Thử sai nhiều lần, vui lòng đợi ${Math.ceil(w/1000)} giây rồi thử lại.`;setTimeout(showWait,1000)}
- function vCode(){
-  gate.innerHTML=`<div class="card secret vault-card"><div style="font-size:54px">📱</div><h3>Xác thực 2 bước</h3><p>Nhập mã 6 số trong app xác thực. Mất điện thoại thì nhập một mã khôi phục.</p><input id="vgC" inputmode="text" autocomplete="one-time-code" maxlength="12" placeholder="123456"><br><button class="btn" id="vgOk">Mở khóa ♡</button><p id="vgWait" class="vg-warn" hidden></p><button class="small-btn" id="vgBk">← Nhập lại mật khẩu</button></div>`;
-  q('#vgBk').onclick=()=>{pend=null;render('login')};
-  const go=async()=>{const bt=q('#vgOk');busy(bt,true);try{await step2(q('#vgC').value)}catch(e){busy(bt,false);q('#vgC').value='';if(e.message==='expired'){toast('Phiên hết hạn, nhập lại mật khẩu nha');render('login')}else if(e.message==='wait')showWait();else{toast('Mã chưa đúng, thử lại nha');showWait()}}};
-  q('#vgOk').onclick=go;q('#vgC').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>q('#vgC')&&q('#vgC').focus(),50);
- }
  /* ---- security panel (when unlocked) ---- */
  const mc=()=>document.getElementById('modalContent');
  function askPw(title,run,extra=''){
@@ -1833,18 +1817,17 @@ window.LWV=(()=>{
  }
  function panel(){
   if(!key)return;
-  openModal('🛡️ Bảo mật phòng chat',`<div class="memory-edit vg-panel"><button class="small-btn" data-a="lock">🔒 Khóa phòng chat ngay</button><button class="small-btn" data-a="qr">📱 Hiện lại mã QR 2FA</button><button class="small-btn" data-a="share">📋 Sao chép mã khóa để thêm thiết bị</button><button class="small-btn" data-a="pw">🔑 Đổi mật khẩu</button><button class="small-btn" data-a="old">🧹 Mã hóa tin nhắn cũ</button><button class="small-btn" data-a="forget">🗑️ Xóa khóa khỏi thiết bị này</button><small>Tự khóa sau 5 phút không dùng, khi rời tab bí mật hoặc khi thu nhỏ trình duyệt hơn 1 phút.</small></div>`);
+  openModal('🛡️ Bảo mật phòng chat',`<div class="memory-edit vg-panel"><button class="small-btn" data-a="lock">🔒 Khóa phòng chat ngay</button><button class="small-btn" data-a="share">📋 Sao chép mã khóa để thêm thiết bị</button><button class="small-btn" data-a="pw">🔑 Đổi mật khẩu</button><button class="small-btn" data-a="old">🧹 Mã hóa tin nhắn cũ</button><button class="small-btn" data-a="forget">🗑️ Xóa khóa khỏi thiết bị này</button><small>Tự khóa sau 5 phút không dùng, khi rời tab bí mật hoặc khi thu nhỏ trình duyệt hơn 1 phút.</small></div>`);
   mc().querySelector('.vg-panel').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
    if(a==='lock'){lock('manual')}
    else if(a==='share'){copy(shareOf(loadVault()));}
    else if(a==='old'){closeModal();window.lwChatEncryptOld&&window.lwChatEncryptOld()}
-   else if(a==='forget'){if(confirm('Xóa khóa khỏi thiết bị này? Bạn sẽ cần mã khóa thiết bị + mật khẩu + 2FA để vào lại.')){['lw-vault','lw-totp-last','lw-rc-used',FK,'lw-vault-unconf'].forEach(k=>ls(k,null));lock('manual');closeModal();render('setup')}}
-   else if(a==='qr'){askPw('📱 Mã QR 2FA',async pl=>{mc().querySelector('.modal-copy').innerHTML=`<div class="vg-qr">${qrSvg(otpUri(pl.ts))}</div><code class="vg-key">${groups(pl.ts)}</code><br><small>Quét bằng app xác thực trên điện thoại của người ấy. Đừng chụp màn hình hay gửi cho ai khác nha.</small>`})}
-   else if(a==='pw'){askPw('🔑 Đổi mật khẩu',async pl=>{const n1=mc().querySelector('#vpN1').value,n2=mc().querySelector('#vpN2').value,pr=pwProblem(n1);if(pr)throw new Error(pr);if(n1!==n2)throw new Error('Hai mật khẩu mới chưa giống nhau');const v=await seal(pl,n1);saveVault(v);ls('lw-vault-unconf',null);mc().querySelector('.modal-copy').innerHTML=`<p>Đã đổi mật khẩu ♡ Gửi mã khóa mới này cho người ấy để họ dùng mật khẩu mới:</p><textarea class="vg-share" readonly rows="3">${esc(shareOf(v))}</textarea>`},'<input id="vpN1" type="password" placeholder="Mật khẩu mới (từ 10 ký tự)" autocomplete="new-password"><input id="vpN2" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">')}
+   else if(a==='forget'){if(confirm('Xóa khóa khỏi thiết bị này? Bạn sẽ cần mã khóa thiết bị và mật khẩu để vào lại.')){['lw-vault',FK].forEach(k=>ls(k,null));lock('manual');closeModal();render('setup')}}
+   else if(a==='pw'){askPw('🔑 Đổi mật khẩu',async pl=>{const n1=mc().querySelector('#vpN1').value,n2=mc().querySelector('#vpN2').value,pr=pwProblem(n1);if(pr)throw new Error(pr);if(n1!==n2)throw new Error('Hai mật khẩu mới chưa giống nhau');const v=await seal(pl,n1);saveVault(v);mc().querySelector('.modal-copy').innerHTML=`<p>Đã đổi mật khẩu ♡ Gửi mã khóa mới này cho người ấy để họ dùng mật khẩu mới:</p><textarea class="vg-share" readonly rows="3">${esc(shareOf(v))}</textarea>`},'<input id="vpN1" type="password" placeholder="Mật khẩu mới (từ 10 ký tự)" autocomplete="new-password"><input id="vpN2" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">')}
   };
  }
  return{unlocked,enter(){gateOn=true;mount();if(key)onU.forEach(f=>f(false));else render()},showGate(){gateOn=true;render()},lock,panel,onUnlock:f=>onU.push(f),onLock:f=>onL.push(f),
-  enc,dec,encBlob,decBlob,encRow,encPatch,decRow,decRows,_t:{b32enc,b32dec,hotp,strength}};
+  enc,dec,encBlob,decBlob,encRow,encPatch,decRow,decRows,pwProblem,strength};
 })();
 
 /* ===== SECRET CHAT (Messenger-style): text, photos, video, voice, files, reply, react, pin, edit, unsend, search, history ===== */
@@ -2216,7 +2199,7 @@ window.LWV=(()=>{
 
  /* ---------- header menu ---------- */
  $('chMore').onclick=e=>{e.stopPropagation();closeMenu();const r=$('chMore').getBoundingClientRect(),cr=chat.getBoundingClientRect();menuEl=document.createElement('div');menuEl.className='ch-menu';
-  menuEl.innerHTML=`<div class="mn-items"><button data-k="theme"><span>🎨</span>Đổi màu cuộc trò chuyện</button><button data-k="snd"><span>${sndOn?'🔔':'🔕'}</span>Âm báo tin nhắn: ${sndOn?'bật':'tắt'}</button><button data-k="full"><span>⛶</span>${full?'Thu nhỏ':'Toàn màn hình'}</button><button data-k="sec"><span>🛡️</span>Bảo mật & 2FA</button><button data-k="lock"><span>🔒</span>Khóa phòng chat ngay</button></div>`;
+  menuEl.innerHTML=`<div class="mn-items"><button data-k="theme"><span>🎨</span>Đổi màu cuộc trò chuyện</button><button data-k="snd"><span>${sndOn?'🔔':'🔕'}</span>Âm báo tin nhắn: ${sndOn?'bật':'tắt'}</button><button data-k="full"><span>⛶</span>${full?'Thu nhỏ':'Toàn màn hình'}</button><button data-k="sec"><span>🛡️</span>Bảo mật & mật khẩu</button><button data-k="lock"><span>🔒</span>Khóa phòng chat ngay</button></div>`;
   chat.append(menuEl);menuEl.style.top=(r.bottom-cr.top+6)+'px';menuEl.style.left=Math.max(8,r.right-cr.left-menuEl.offsetWidth)+'px';
   menuEl.onclick=ev=>{ev.stopPropagation();const b=ev.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='snd'){sndOn=!sndOn;try{localStorage.setItem('lw-chat-snd',sndOn?'1':'0')}catch{}closeMenu();toast(sndOn?'Đã bật âm báo 🔔':'Đã tắt âm báo 🔕')}else if(k==='full'){closeMenu();toggleFull()}else if(k==='sec'){closeMenu();V.panel()}else if(k==='lock'){closeMenu();V.lock('manual')}else if(k==='theme'){menuEl.innerHTML=`<div class="mn-themes">${Object.entries(THEMES).map(([n,c])=>`<button type="button" data-t="${n}" class="${n===theme?'on':''}" style="background:linear-gradient(135deg,${c[0]},${c[1]})" title="${n}"></button>`).join('')}</div>`;menuEl.onclick=e2=>{e2.stopPropagation();const t=e2.target.closest('[data-t]');if(!t)return;theme=t.dataset.t;try{localStorage.setItem('lw-chat-theme',theme)}catch{}applyTheme();closeMenu()}}};
  };
@@ -2239,7 +2222,7 @@ window.LWV=(()=>{
  /* ---------- lock / unlock / encrypt old ---------- */
  chat.addEventListener('click',async e=>{const d=e.target.closest('[data-dl],[data-dec]');if(!d)return;e.preventDefault();const id=d.dataset.dl||d.dataset.dec,m=msgs.get(id)||fileRows.get(id);if(!m)return;try{toast('Đang giải mã…');await ensureMedia(m);if(d.dataset.dl){const a=document.createElement('a');a.href=mediaUrl(m);a.download=m.media_name||'tep';document.body.append(a);a.click();a.remove()}else{cache.delete(id);render()}}catch(err){toast('Không giải mã được: '+err.message)}});
  $('chLock').onclick=()=>V.lock('manual');
- V.onUnlock(viaRec=>{start();if(viaRec)setTimeout(()=>toast('Đã dùng 1 mã khôi phục. Nhớ kiểm tra lại 2FA nha'),800)});
+ V.onUnlock(()=>start());
  V.onLock(()=>{
   try{toggleFull(false)}catch{}try{closePanel();closeLb();closeMenu()}catch{}
   clearInterval(pollT);pollT=null;started=false;failedSetup=false;
@@ -2357,5 +2340,173 @@ window.LWV=(()=>{
  addEventListener('appinstalled',()=>{q('stInstallRow').hidden=true;toast('Đã cài rồi nè 📲')});
  applyTheme(false);applyFx();applySize();applySeason();paintMaster();paintSleep();
 })();
+/* ===== TÀI KHOẢN QUẢN TRỊ + CHẾ ĐỘ KHÁCH + BẢNG ĐIỀU KHIỂN ===== */
+window.LWA=(()=>{
+ const TE=new TextEncoder(),TD=new TextDecoder(),S=window.crypto&&crypto.subtle,ITER=600000,KP='LWA1.',KEY='lw_access';
+ const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+ const toB64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+ const fromB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{}return null};
+ const PIN=(typeof CONFIG!=='undefined'&&CONFIG.adminAccount)||'';
+ const EC={name:'ECDSA',namedCurve:'P-256'},SG={name:'ECDSA',hash:'SHA-256'};
+ /* ---- account record (private key wrapped by password; safe to publish) ---- */
+ const acctStr=a=>KP+toB64(TE.encode(JSON.stringify(a)));
+ const parseAcct=s=>{s=String(s||'').trim();if(!s.startsWith(KP))throw new Error('Mã tài khoản không đúng định dạng');const a=JSON.parse(TD.decode(fromB64(s.slice(KP.length))));if(a.v!==1||!a.u||!a.pub||!a.s||!a.n||!a.c)throw new Error('Mã tài khoản không hợp lệ');return a};
+ const localAcct=()=>{try{return parseAcct(ls('lw-admin-acct'))}catch{return null}};
+ const pinAcct=()=>{try{return PIN?parseAcct(PIN):null}catch{return null}};
+ const acct=()=>localAcct()||pinAcct();
+ const samePub=(a,b)=>!!a&&!!b&&a.pub.x===b.pub.x&&a.pub.y===b.pub.y;
+ const kek=async(pw,salt,it)=>S.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},await S.importKey('raw',TE.encode(String(pw).normalize('NFKC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ const wrap=async(u,pub,privJwk,pw)=>{const s=rnd(16),n=rnd(12),c=await S.encrypt({name:'AES-GCM',iv:n},await kek(pw,s,ITER),TE.encode(JSON.stringify(privJwk)));return{v:1,u,pub,i:ITER,s:toB64(s),n:toB64(n),c:toB64(new Uint8Array(c))}};
+ const unwrapJwk=async(a,pw)=>{try{return JSON.parse(TD.decode(await S.decrypt({name:'AES-GCM',iv:fromB64(a.n)},await kek(pw,fromB64(a.s),a.i),fromB64(a.c))))}catch{throw new Error('bad')}};
+ async function createAcct(u,pw){
+  const kp=await S.generateKey(EC,true,['sign','verify']),pj=await S.exportKey('jwk',kp.publicKey),sj=await S.exportKey('jwk',kp.privateKey);
+  const a=await wrap(u,{kty:'EC',crv:'P-256',x:pj.x,y:pj.y},sj,pw);ls('lw-admin-acct',acctStr(a));return a;
+ }
+ const pubKey=p=>S.importKey('jwk',{...p,ext:true,key_ops:['verify']},EC,false,['verify']);
+ async function signEnv(a,pw,policy){
+  const jwk=await unwrapJwk(a,pw),k=await S.importKey('jwk',jwk,EC,false,['sign']),p=JSON.stringify(policy);
+  return{p,sig:toB64(new Uint8Array(await S.sign(SG,k,TE.encode(p))))};
+ }
+ async function verifyEnv(e,pub){try{return !!pub&&await S.verify(SG,await pubKey(pub),fromB64(e.sig),TE.encode(e.p))}catch{return false}}
+ /* ---- login throttle + session (UI level) ---- */
+ const AF='lw-admin-fail';
+ const fs=()=>{try{return JSON.parse(ls(AF)||'{}')}catch{return{}}};
+ const waitMs=()=>Math.max(0,(fs().until||0)-Date.now());
+ const bump=()=>{const f=fs();f.n=(f.n||0)+1;if(f.n>=3)f.until=Date.now()+Math.min(3600e3,15e3*2**(f.n-3));ls(AF,JSON.stringify(f))};
+ const isAdmin=()=>{try{if(sessionStorage.getItem('lw-admin')==='1')return true}catch{}return(+ls('lw-admin-until')||0)>Date.now()};
+ const setAdmin=(on,remember)=>{try{on?sessionStorage.setItem('lw-admin','1'):sessionStorage.removeItem('lw-admin')}catch{}ls('lw-admin-until',on&&remember?String(Date.now()+7*864e5):null)};
+ /* ---- policy ---- */
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const TABS=[...document.querySelectorAll('#nav button[data-page]')].map(b=>({id:b.dataset.page,label:b.childNodes[0].textContent.trim(),btn:b}));
+ const GROUPS={letters:{ico:'💌',name:'Lá thư',sel:'#letterGrid>*'},memories:{ico:'📸',name:'Kỉ niệm',sel:'#memoryGrid>*'},wishes:{ico:'🌙',name:'Ước nguyện',sel:'#wishWall>*'},tracks:{ico:'🎧',name:'Bài hát',sel:'#trackList .track-row'}};
+ const emptyItems=()=>({letters:[],memories:[],wishes:[],tracks:[]});
+ const DEFAULT={v:1,seq:0,tabs:{secret:false},items:emptyItems()};
+ const LOADING={v:1,seq:0,tabs:Object.fromEntries(TABS.filter(t=>t.id!=='home').map(t=>[t.id,false])),items:emptyItems()};
+ const clone=o=>JSON.parse(JSON.stringify(o));
+ let pol=null,draft=clone(DEFAULT),dirty=false,preview=false;
+ const effective=()=>preview?draft:(!PIN||isAdmin())?null:(pol||LOADING);
+ const keyOf=(g,el,i)=>g==='wishes'?'w'+i:g==='tracks'?((el.querySelector('strong')||{}).textContent||'').trim():((el.querySelector('h3')||{}).textContent||'').trim();
+ const listItems=g=>[...document.querySelectorAll(GROUPS[g].sel)].map((el,i)=>({key:keyOf(g,el,i),label:g==='wishes'?'Ước nguyện #'+(i+1):keyOf(g,el,i)||'(không tên)'}));
+ let raf=0;
+ function applyItems(){
+  const e=effective(),items=(e&&e.items)||{};
+  for(const g in GROUPS){const hide=new Set(items[g]||[]);document.querySelectorAll(GROUPS[g].sel).forEach((el,i)=>el.classList.toggle('lw-hide',hide.has(keyOf(g,el,i))))}
+ }
+ const hiddenTab=id=>{const e=effective();return !!e&&id!=='home'&&e.tabs[id]===false};
+ function apply(){
+  const e=effective(),adm=isAdmin();
+  TABS.forEach(t=>{const h=hiddenTab(t.id);t.btn.classList.toggle('lw-hide',h);const s=$(t.id);if(s)s.classList.toggle('lw-hide',h)});
+  const as=$('admin');if(as)as.classList.toggle('lw-hide',!adm&&!preview);
+  applyItems();
+  const u=$('lwUser');if(u){u.textContent=adm?'⚙️':'🔑';u.title=adm?'Bảng điều khiển quản trị':'Đăng nhập quản trị'}
+  const pb=$('lwPreview');if(pb)pb.hidden=!preview;
+  const act=document.querySelector('.section.active');if(act&&act.classList.contains('lw-hide')&&typeof showPage==='function')showPage('home');
+ }
+ const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(applyItems)};
+ Object.values(GROUPS).forEach(g=>{const c=document.querySelector(g.sel.split(/[ >]/)[0]);if(c)new MutationObserver(later).observe(c,{childList:true})});
+ /* ---- load policy for everyone ---- */
+ async function fetchRaw(){
+  const rows=await Promise.race([LW.table('lw_settings').list(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),7000))]);
+  const row=rows.find(r=>r.key===KEY);return row?row.value:null;
+ }
+ async function tryEnv(raw,pub){
+  if(!raw)return null;
+  try{const e=typeof raw==='string'?JSON.parse(raw):raw;if(!(await verifyEnv(e,pub)))return null;const p=JSON.parse(e.p);return p.v===1&&p.tabs&&p.items?{p,e}:null}catch{return null}
+ }
+ async function resolve(){
+  const pub=(pinAcct()||{}).pub;let raw=null;
+  try{raw=await fetchRaw()}catch{}
+  let r=await tryEnv(raw,pub);
+  if(r&&r.p.seq<(+ls('lw-access-seq')||0))r=null;
+  if(r){ls('lw-access-seq',String(r.p.seq));ls('lw-access-cache',JSON.stringify(r.e));return r.p}
+  const c=await tryEnv(ls('lw-access-cache'),pub);
+  return c?c.p:clone(DEFAULT);
+ }
+ /* ---- UI helpers ---- */
+ const mc=()=>$('modalContent');
+ const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m||'Đã sao chép ♡')}catch{toast('Chưa sao chép được, hãy chọn và copy thủ công nha')}};
+ const checkPw=p=>(window.LWV&&LWV.pwProblem)?LWV.pwProblem(p):(p.length<10?'Mật khẩu cần ít nhất 10 ký tự nha':'');
+ function waitTxt(){const w=waitMs();return w?`Thử sai nhiều lần, vui lòng đợi ${Math.ceil(w/1000)} giây rồi thử lại.`:''}
+ function loginModal(){
+  const a=acct();
+  if(!S){openModal('🔑 Quản trị','Trình duyệt này chưa hỗ trợ mã hóa (cần mở trang bằng https).');return}
+  if(!a){
+   openModal('🔑 Tạo tài khoản quản trị',`<div class="memory-edit"><p>Chưa có tài khoản quản trị. Người tạo tài khoản sẽ là quản trị viên, được chọn khách xem tab và nội dung nào.</p><input id="adU" placeholder="Tên đăng nhập" autocomplete="username"><input id="adP1" type="password" placeholder="Mật khẩu (từ 10 ký tự)" autocomplete="new-password"><input id="adP2" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password"><button class="btn" id="adGo">Tạo tài khoản</button><small>Quên mật khẩu thì không thể khôi phục, bạn sẽ phải tạo tài khoản mới.</small></div>`);
+   const go=async()=>{const u=mc().querySelector('#adU').value.trim(),p=mc().querySelector('#adP1').value;if(!u)return toast('Nhập tên đăng nhập nha');const pr=checkPw(p);if(pr)return toast(pr);if(p!==mc().querySelector('#adP2').value)return toast('Hai mật khẩu chưa giống nhau');const b=mc().querySelector('#adGo');b.disabled=true;b.textContent='Đang tạo…';try{await createAcct(u,p);setAdmin(true,false);closeModal();apply();showPage('admin');toast('Đã tạo tài khoản quản trị ♡')}catch(e){b.disabled=false;b.textContent='Tạo tài khoản';toast('Chưa tạo được: '+e.message)}};
+   mc().querySelector('#adGo').onclick=go;return}
+  openModal('🔑 Đăng nhập quản trị',`<div class="memory-edit"><input id="adU" placeholder="Tên đăng nhập" autocomplete="username"><input id="adP" type="password" placeholder="Mật khẩu" autocomplete="current-password"><label class="adm-rem"><input type="checkbox" id="adR"> Ghi nhớ 7 ngày trên thiết bị này</label><button class="btn" id="adGo">Đăng nhập</button><small id="adW" class="vg-warn"></small></div>`);
+  const go=async()=>{const w=waitTxt();if(w){mc().querySelector('#adW').textContent=w;return}const u=mc().querySelector('#adU').value.trim(),p=mc().querySelector('#adP').value,b=mc().querySelector('#adGo');b.disabled=true;b.textContent='Đang kiểm tra…';
+   try{if(u.toLowerCase()!==a.u.toLowerCase())throw new Error('bad');await unwrapJwk(a,p);ls(AF,null);setAdmin(true,mc().querySelector('#adR').checked);closeModal();apply();showPage('admin');toast('Xin chào '+a.u+' ♡')}
+   catch(e){bump();b.disabled=false;b.textContent='Đăng nhập';mc().querySelector('#adP').value='';toast('Sai tên đăng nhập hoặc mật khẩu');mc().querySelector('#adW').textContent=waitTxt()}};
+  mc().querySelector('#adGo').onclick=go;mc().querySelector('#adP').onkeydown=e=>{if(e.key==='Enter')go()};
+ }
+ function askPw(title,extra,run){
+  openModal(title,`<div class="memory-edit"><input id="apPw" type="password" placeholder="Nhập mật khẩu quản trị" autocomplete="current-password">${extra||''}<button class="btn" id="apGo">Xác nhận</button></div>`);
+  const go=async()=>{const b=mc().querySelector('#apGo');b.disabled=true;try{await run(mc().querySelector('#apPw').value)}catch(e){b.disabled=false;toast(e.message==='bad'?'Sai mật khẩu rồi nè':e.message)}};
+  mc().querySelector('#apGo').onclick=go;mc().querySelector('#apPw').onkeydown=e=>{if(e.key==='Enter')go()};
+ }
+ async function publish(pw){
+  const a=acct();if(!a)throw new Error('Chưa có tài khoản');
+  draft.seq=Math.max(Date.now(),(+ls('lw-access-seq')||0)+1);draft.by=a.u;
+  const env=await signEnv(a,pw,draft);
+  await LW.kv.set(KEY,JSON.stringify(env));
+  ls('lw-access-seq',String(draft.seq));ls('lw-access-cache',JSON.stringify(env));
+  pol=clone(draft);dirty=false;closeModal();renderAdmin();apply();
+  toast(PIN?'Đã xuất bản cho khách ♡':'Đã lưu. Khóa cho khách sẽ bật sau khi bạn gắn mã tài khoản vào index.html');
+ }
+ /* ---- control panel ---- */
+ function ensurePanel(){
+  if($('admin'))return;const s=document.createElement('section');s.className='section';s.id='admin';$('secret').insertAdjacentElement('afterend',s);
+ }
+ function renderAdmin(){
+  ensurePanel();const el=$('admin'),a=acct(),pa=pinAcct();
+  const pinned=!!pa,match=pinned&&a&&samePub(a,pa);
+  const status=!pinned?`<div class="adm-warn"><b>Khóa cho khách CHƯA bật.</b> Hiện ai cũng xem được tất cả. Để bật, mở <code>index.html</code>, tìm dòng <code>adminAccount:""</code> trong CONFIG, dán mã dưới đây vào giữa hai dấu ngoặc kép, rồi tải lại file lên host.<textarea class="vg-share" id="admPin" readonly rows="3">${esc(a?acctStr(a):'')}</textarea><button class="small-btn" id="admCpPin">Sao chép mã tài khoản</button></div>`
+   :match?`<div class="adm-ok">✅ Khóa cho khách đang <b>BẬT</b>. Tài khoản này khớp với khóa gắn trong index.html.</div>`
+   :`<div class="adm-warn"><b>Cảnh báo:</b> tài khoản đang đăng nhập không khớp với khóa gắn trong index.html, nên khách sẽ không xác thực được thay đổi của bạn. Dán lại mã tài khoản này vào <code>adminAccount</code>.<textarea class="vg-share" readonly rows="3">${esc(a?acctStr(a):'')}</textarea><button class="small-btn" id="admCpPin">Sao chép mã tài khoản</button></div>`;
+  const tabsHtml=TABS.map(t=>{const home=t.id==='home',on=home||draft.tabs[t.id]!==false;return`<label class="adm-row"><span>${esc(t.label)}${home?' <small>(luôn hiện)</small>':''}</span><span class="adm-sw"><input type="checkbox" data-t="${t.id}" ${on?'checked':''} ${home?'disabled':''}><i></i></span></label>`}).join('');
+  const grpHtml=Object.entries(GROUPS).map(([g,m])=>{const its=listItems(g),hid=new Set(draft.items[g]||[]);return`<details class="adm-group"><summary>${m.ico} ${m.name} <small>(${its.length})</small></summary>${its.length?its.map(i=>`<label class="adm-row"><span>${esc(i.label)}</span><span class="adm-sw"><input type="checkbox" data-g="${g}" data-k="${esc(i.key)}" ${hid.has(i.key)?'':'checked'}><i></i></span></label>`).join(''):'<p class="adm-empty">Chưa có mục nào.</p>'}</details>`}).join('');
+  el.innerHTML=`<div class="section-head"><div><div class="eyebrow">Khu vực dành cho quản trị viên</div><h2>Bảng điều khiển ⚙️</h2><p>Xin chào <b>${esc(a?a.u:'')}</b>. Bật công tắc = khách được xem. Tắt = khách không thấy.</p></div></div>
+  <div class="card adm-card">${status}</div>
+  <div class="card adm-card"><h3>Tab khách được xem</h3>${tabsHtml}<small class="adm-hint">Nên để tắt tab "Bí mật". Phòng chat còn được khóa bằng mật khẩu riêng.</small></div>
+  <div class="card adm-card"><h3>Nội dung cụ thể</h3><small class="adm-hint">Ẩn từng mục dù tab của nó vẫn mở cho khách.</small>${grpHtml}</div>
+  <div class="card adm-card adm-actions"><span id="admDirty" class="adm-tag" ${dirty?'':'hidden'}>Chưa xuất bản</span><button class="btn" id="admPub">Lưu & xuất bản cho khách</button><button class="small-btn" id="admPrev">👀 Xem thử như khách</button></div>
+  <div class="card adm-card adm-actions"><button class="small-btn" id="admPw">🔑 Đổi mật khẩu</button><button class="small-btn" id="admOut">Đăng xuất</button></div>`;
+  el.onchange=e=>{const c=e.target;if(c.dataset.t){if(c.checked)delete draft.tabs[c.dataset.t];else draft.tabs[c.dataset.t]=false}else if(c.dataset.g){const arr=draft.items[c.dataset.g]||(draft.items[c.dataset.g]=[]),k=c.dataset.k,i=arr.indexOf(k);if(c.checked&&i>=0)arr.splice(i,1);if(!c.checked&&i<0)arr.push(k)}else return;dirty=true;$('admDirty').hidden=false};
+  const cp=$('admCpPin');if(cp)cp.onclick=()=>copy('adminAccount:"'+acctStr(a)+'",','Đã sao chép dòng cấu hình ♡');
+  const pin=$('admPin');if(pin)pin.value=a?acctStr(a):'';
+  $('admPub').onclick=()=>askPw('Xuất bản cho khách','',publish);
+  $('admPrev').onclick=()=>{preview=true;apply();showPage('home');toast('Đang xem thử như khách')};
+  $('admOut').onclick=logout;
+  $('admPw').onclick=()=>askPw('🔑 Đổi mật khẩu quản trị','<input id="apN1" type="password" placeholder="Mật khẩu mới (từ 10 ký tự)" autocomplete="new-password"><input id="apN2" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">',async pw=>{
+   const n1=mc().querySelector('#apN1').value,n2=mc().querySelector('#apN2').value,pr=checkPw(n1);const old=acct();const jwk=await unwrapJwk(old,pw);if(pr)throw new Error(pr);if(n1!==n2)throw new Error('Hai mật khẩu mới chưa giống nhau');
+   const na=await wrap(old.u,old.pub,jwk,n1);ls('lw-admin-acct',acctStr(na));
+   mc().querySelector('.modal-copy').innerHTML=`<p>Đã đổi mật khẩu ♡ Khóa công khai không đổi nên khách vẫn xác thực được. Muốn đăng nhập bằng mật khẩu mới trên máy khác, hãy dán mã mới này vào <code>adminAccount</code> trong index.html:</p><textarea class="vg-share" readonly rows="3">${esc(acctStr(na))}</textarea>`;renderAdmin()});
+ }
+ function logout(){
+  setAdmin(false);preview=false;dirty=false;apply();
+  if(window.LWV)LWV.lock('manual');
+  showPage('home');toast('Đã đăng xuất');
+ }
+ /* ---- wiring ---- */
+ const hdr=$('nav')&&$('nav').parentNode;
+ if(hdr&&!$('lwUser')){const b=document.createElement('button');b.type='button';b.id='lwUser';b.className='lw-user';b.textContent='🔑';hdr.append(b);b.onclick=()=>isAdmin()?showPage('admin'):loginModal()}
+ const bar=document.createElement('div');bar.id='lwPreview';bar.hidden=true;bar.innerHTML='👀 Đang xem thử như khách <button type="button" id="lwPrevX">Quay lại bảng điều khiển</button>';document.body.append(bar);
+ $('lwPrevX').onclick=()=>{preview=false;apply();showPage('admin')};
+ const _sp=showPage;
+ showPage=function(id){
+  if(id==='admin'&&!(isAdmin()&&!preview))id=preview?'home':'home';
+  if(hiddenTab(id))id='home';
+  if(id==='admin'){ensurePanel();$('admin').classList.remove('lw-hide')}
+  _sp(id);
+  if(id==='admin')renderAdmin();
+ };
+ apply();
+ resolve().then(p=>{pol=p;if(!dirty)draft=clone(p);apply();if($('admin')&&$('admin').classList.contains('active'))renderAdmin()});
+ return{isAdmin,apply};
+})();
+
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
