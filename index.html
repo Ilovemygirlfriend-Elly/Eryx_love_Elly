@@ -541,6 +541,9 @@ body.chat-full .cog,body.chat-full .theme-player{display:none}
 .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:50%;background:#ffffff26;color:#fff;font-size:26px;z-index:2}.lb-nav.l{left:8px}.lb-nav.r{right:8px}
 .nav-badge{display:inline-block;min-width:16px;height:16px;border-radius:8px;background:#ef4a63;color:#fff;font:800 10px/16px 'DM Sans';font-style:normal;text-align:center;margin-left:5px;vertical-align:middle}.nav-badge[hidden]{display:none}
 @media(max-width:600px){.chat{height:calc(100dvh - 180px);min-height:420px;border-radius:20px}.cm-col{max-width:84%}.ce-grid{grid-template-columns:repeat(7,1fr)}}
+#chEmoji .ce-tabs{overflow-x:auto}#chEmoji .ce-tabs button{flex:0 0 66px;display:grid;justify-items:center;padding:5px 2px}#chEmoji .ce-tabs small{font-size:10px;color:var(--muted);white-space:nowrap}
+.ce-mode{display:flex;gap:6px;padding:6px 8px 2px}.ce-mode button{flex:1;border:0;border-radius:10px;padding:6px;font-size:12px;background:transparent;color:var(--muted)}.ce-mode button.on{background:var(--pink2);color:var(--rose)}
+#chEmoji .ce-grid{max-height:190px}#chEmoji .ce-grid.kao{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}#chEmoji .ce-grid.kao button{font-size:14px;padding:8px 4px;color:var(--ink);overflow-wrap:anywhere}
 /* dark */
 html[data-theme=dark] .chat{--bt:#2f2438;box-shadow:0 24px 60px #0007}
 html[data-theme=dark] .ch-pop,html[data-theme=dark] .ch-menu,html[data-theme=dark] .ch-emoji{background:#241c30;border-color:#4a3558}
@@ -1725,7 +1728,21 @@ window.LWV=(()=>{
  const TB='chat_messages',PT=LW.table('chat_presence'),BUCKET=SB.chatBucket||'chat',MAXB=50*1024*1024;
  const V=window.LWV,mcache=new Map(),minfl=new Map(),mfail=new Set(),fileRows=new Map();let allText=null;
  const REACTS=['❤️','😆','😮','😢','😠','👍'];
- const EMO={'😀':'😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😋 😛 😜 🤪 🤗 🤭 🤔 😏 😌 😴 🥱 😢 😭 🥺 😤 😡 🤒 🥳 😎 🤓 😱 🙈'.split(' '),'❤️':'❤️ 🧡 💛 💚 💙 💜 🤍 🖤 💖 💗 💓 💞 💕 💘 💝 💌 💋 🌹 🌷 🌸 ✨ ⭐ 🌙 ☀️ 🌈 🎀 🎁 🎉 💐 🫶 😻'.split(' '),'👍':'👍 👎 👏 🙌 🙏 🤝 💪 👌 ✌️ 🤞 🤟 🤙 👋 🫰 🤌 ☝️ 👉 👈 🫂 🤲'.split(' '),'🐱':'🐱 🐈 😺 😸 😻 😽 🙀 🐶 🐰 🐻 🐼 🐨 🦊 🐸 🐥 🦋 🐝 🐢 🦄 🐾'.split(' '),'🍓':'🍓 🍒 🍑 🍉 🍎 🍌 🍦 🍰 🧁 🍩 🍪 🍫 🍭 ☕ 🧋 🍵 🍕 🍔 🍜 🍣'.split(' ')};
+ const EMO=[
+  {i:'😄',n:'Vui',e:'😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 😋 😛 😜 🤪 😝 🤗 🤭 😸 😹 🥳 🎉 🎊 ✨ 🌈 ☀️ 💃 🕺'.split(' '),k:String.raw`(≧▽≦)‖ヽ(>∀<☆)ノ‖(＾▽＾)‖(๑>ᴗ<๑)‖(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧‖٩(◕‿◕)۶‖(✯◡✯)‖\(★ω★)/‖(￣▽￣)‖o(≧o≦)o`.split('‖')},
+  {i:'🥰',n:'Yêu',e:'🥰 😍 🤩 😘 😗 😚 😙 ☺️ 🫶 💑 💏 ❤️ 🧡 💛 💚 💙 💜 🤍 🖤 🤎 💖 💗 💓 💞 💕 💘 💝 💟 ❣️ 💌 💋 🌹 💐 😻'.split(' '),k:String.raw`(♡˙︶˙♡)‖(づ￣ ³￣)づ‖(｡♥‿♥｡)‖(っ˘з(˘⌣˘ )‖(´∀｀)♡‖♡(ӦｖӦ｡)‖(灬♥ω♥灬)‖( ˘ ³˘)♥‖♥(ˆ⌣ˆԅ)`.split('‖')},
+  {i:'😢',n:'Buồn',e:'🙁 ☹️ 😞 😔 😟 😕 😣 😖 😫 😩 🥺 😢 😭 😿 😥 😓 🥲 😶‍🌫️ 💔 🥀 🌧️ ⛈️ 🫠 😮‍💨'.split(' '),k:String.raw`(╥﹏╥)‖(ಥ﹏ಥ)‖(｡•́︿•̀｡)‖(T_T)‖(っ˘̩╭╮˘̩)っ‖(ノ_<。)‖｡ﾟ(ﾟ´Д｀ﾟ)ﾟ｡‖(︶︹︺)‖( ´_ゝ｀)`.split('‖')},
+  {i:'😠',n:'Giận dỗi',e:'😠 😡 🤬 😤 👿 💢 🗯️ 🔥 💥 👊 😒 🙄 😾 🌋 🧨 😑'.split(' '),k:String.raw`(╬ Ò﹏Ó)‖(｀ε´)‖ヽ(｀Д´)ﾉ‖(¬_¬)‖(╯°□°）╯︵ ┻━┻‖┬─┬ ノ( ゜-゜ノ)‖ಠ_ಠ‖(￣^￣)‖(＞﹏＜)`.split('‖')},
+  {i:'😱',n:'Bất ngờ',e:'😮 😯 😲 😳 😱 😨 😰 🤯 🙀 🫢 🫣 🫨 👀 ❗ ❓ ⁉️ ‼️ ⚡'.split(' '),k:String.raw`Σ(°△°|||)‖(⊙_⊙)‖(°ロ°) !‖w(ﾟДﾟ)w‖(O.O)‖(・□・;)‖∑(O_O;)‖(；・∀・)`.split('‖')},
+  {i:'😳',n:'Ngại',e:'😳 🥹 😅 🙈 🙉 🙊 🫣 🤭 😬 🫥 👉 👈 🌸 🎀'.split(' '),k:String.raw`(〃▽〃)‖(⁄ ⁄•⁄ω⁄•⁄ ⁄)‖(*ﾉωﾉ)‖(,,>﹏<,,)‖(๑•﹏•)‖(//ω//)‖(*/ω＼)`.split('‖')},
+  {i:'😏',n:'Thái độ',e:'😏 😎 🤨 🧐 🤓 😌 🙄 😒 😼 💅 🤷 🤷‍♀️ 🤷‍♂️ 🤦 🤦‍♀️ 🤦‍♂️ 🙅 🙆 💁 🙋 🤫 🤥 🫡 🤐 😶 😐 🆗 🚫 💯'.split(' '),k:String.raw`¯\_(ツ)_/¯‖(－‸ლ)‖( ͡° ͜ʖ ͡°)‖(￣ω￣)‖(⌐■_■)‖(¬‿¬)‖(・_・ヾ‖ᕕ( ᐛ )ᕗ‖(눈_눈)`.split('‖')},
+  {i:'👍',n:'Cử chỉ',e:'👍 👎 👏 🙌 🙏 🤝 💪 👌 ✌️ 🤞 🤟 🤘 🤙 👋 🤚 ✋ 🖖 🫰 🤌 🤏 ☝️ 👆 👇 👉 👈 ✊ 👊 🫵 🫱 🫲 🤲 👐 ✍️ 🫂'.split(' '),k:String.raw`(b ᵔ▽ᵔ)b‖(•̀ᴗ•́)و‖ᕦ(ò_óˇ)ᕤ‖(^_^)/‖( ´ ▽ ｀ )ﾉ‖(づ｡◕‿‿◕｡)づ‖(☞ﾟヮﾟ)☞‖☜(ﾟヮﾟ☜)‖m(_ _)m`.split('‖')},
+  {i:'🏃',n:'Hành động',e:'🚶 🏃 💃 🕺 🧘 🏋️ 🚴 🏊 🧗 🤸 🛀 🛌 🧎 🧍 👩‍🍳 👩‍💻 📚 ✏️ 🎤 🎧 🎮 📸 🛍️ 🧹 🚗 🛵 ✈️ 🏖️ ⛺ 🎬'.split(' '),k:String.raw`ε=ε=┌(;￣◇￣)┘‖♪┏(・o･)┛♪‖┌(・。・)┘♪‖(ﾉ´ヮ｀)ﾉ*: ･ﾟ‖φ(．．)‖( ˘▽˘)っ♨‖＿φ(°-°=)‖ヾ(⌐■_■)ノ♪`.split('‖')},
+  {i:'😴',n:'Mệt, ốm',e:'😴 🥱 😪 💤 🤤 😵 😵‍💫 🥴 🤒 🤕 🤢 🤮 🤧 😷 🥵 🥶 💊 🌡️ 🛌 🌙'.split(' '),k:String.raw`(－_－) zzZ‖(x_x)‖(=_=)‖(＠_＠)‖_(:3」∠)_‖(๑ᵕ⌓ᵕ̤)‖(´-ω-｀)`.split('‖')},
+  {i:'🐱',n:'Thú cưng',e:'🐱 🐈 😺 😸 😻 😽 🙀 🐶 🐕 🐰 🐹 🐻 🐼 🐨 🐯 🦁 🦊 🐸 🐵 🐧 🐥 🦆 🦉 🦋 🐝 🐢 🐙 🐳 🦄 🐾'.split(' '),k:String.raw`(=^･ω･^=)‖ฅ^•ﻌ•^ฅ‖ʕ•ᴥ•ʔ‖(ᵔᴥᵔ)‖U・ᴥ・U‖<・ )))><<‖(・⊝・)‖／(˃ᆺ˂)＼`.split('‖')},
+  {i:'🍓',n:'Ăn uống',e:'🍓 🍒 🍑 🍉 🍎 🍌 🍇 🥭 🍍 🍦 🍰 🎂 🧁 🍩 🍪 🍫 🍭 🍿 ☕ 🧋 🍵 🥤 🍻 🥂 🍕 🍔 🍟 🌭 🍜 🍲 🍣 🍚 🥟 🥖 🍗 🌶️'.split(' '),k:String.raw`( ˘▽˘)っ🍰‖(っ˘ڡ˘ς)‖ψ(｀∇´)ψ‖( ^^)Y☆Y(^^ )‖旦_(・o・)‖(๑´ڡ｀๑)`.split('‖')},
+  {i:'🎉',n:'Lễ, quà',e:'🎉 🎊 🎂 🎁 🎀 🎈 🥳 🏆 🥇 👑 💎 💍 🧧 🏮 🎄 🎅 ⛄ 🎃 👻 🎆 🎇 🌟 ⭐ 🌙 🍀 🌷'.split(' '),k:String.raw`ヾ(＾-＾)ノ‖☆*:.｡.o(≧▽≦)o.｡.:*☆‖(ﾉ^_^)ﾉ*:･ﾟ✧‖✧*｡٩(ˊᗜˋ*)و✧*｡‖＼(^o^)／`.split('‖')}
+ ];
  const THEMES={pink:['#f58fb6','#c9b4f5'],lav:['#b9a3ef','#8fb4f5'],mint:['#6fd3b4','#8fd0f0'],sun:['#ffb36b','#ff7aa8'],ocean:['#5aa9ff','#7d7aff']};
  const wrap=$('chatWrap');if(!wrap)return;
  let me='',msgs=new Map(),oldest='',noMore=false,loadingOld=false,lastSync='',unread=0,replyTo=null,editing=null,pres={},started=false,failedSetup=false,
@@ -1754,7 +1771,6 @@ window.LWV=(()=>{
  const other=()=>{const r=Object.values(pres).find(p=>p.who&&p.who!==me);if(r)return r.who;const s=[...msgs.values()].reverse().find(m=>m.sender&&m.sender!==me&&m.kind!=='system');return s?s.sender:''};
 
  /* ---------- shell ---------- */
- const emojiBtns=Object.entries(EMO);
  wrap.innerHTML=`<div class="chat" id="chat">
   <div class="chat-head"><div class="ch-av" id="chAv">💗</div><div class="ch-info"><b id="chName">Phòng chat bí mật</b><small id="chStatus"></small></div>
    <div class="ch-btns"><button type="button" data-p="search" title="Tìm kiếm">🔎</button><button type="button" data-p="pins" title="Tin nhắn đã ghim">📌<i id="chPinN" hidden></i></button><button type="button" data-p="media" title="Ảnh, video & tệp">🖼️</button><button type="button" id="chMore" title="Tùy chọn">⋯</button><button type="button" id="chFull" title="Toàn màn hình">⛶</button></div></div>
@@ -1764,7 +1780,7 @@ window.LWV=(()=>{
   <div class="ch-ctx" id="chCtx" hidden><div><b></b><small></small></div><button type="button" aria-label="Hủy">×</button></div>
   <div class="ch-bar" id="chBar"><div class="ch-attach"><button type="button" class="ch-ib" id="chPlus" title="Đính kèm">➕</button><div class="ch-pop" id="chAtt" hidden><button type="button" data-f="image">🖼️ Ảnh</button><button type="button" data-f="video">🎞️ Video</button><button type="button" data-f="file">📎 Tệp</button></div></div><button type="button" class="ch-ib" id="chMic" title="Ghi âm">🎤</button><div class="ch-input"><textarea id="chText" rows="1" maxlength="4000" placeholder="Aa" aria-label="Nhắn tin"></textarea><button type="button" class="ch-ib" id="chEmo" title="Emoji">😊</button><button type="button" class="ch-ib" id="chStkB" title="Sticker">🧸</button></div><button type="button" class="ch-send" id="chSend" title="Gửi">👍</button></div>
   <div class="ch-rec" id="chRec" hidden><button type="button" class="ch-ib" id="chRecX" title="Hủy">🗑️</button><span class="rdot"></span><b id="chRecT">0:00</b><div class="rbars" id="chRecB"></div><button type="button" class="ch-send on" id="chRecS" title="Gửi">➤</button></div>
-  <div class="ch-emoji" id="chEmoji" hidden><div class="ce-tabs">${emojiBtns.map(([k],i)=>`<button type="button" data-t="${k}" class="${i?'':'on'}">${k}</button>`).join('')}</div><div class="ce-grid" id="chEmoG"></div></div>
+  <div class="ch-emoji" id="chEmoji" hidden><div class="ce-mode"><button type="button" data-m="e" class="on">Emoji</button><button type="button" data-m="k">Mặt chữ (≧▽≦)</button></div><div class="ce-tabs"><button type="button" data-t="r">🕘<small>Gần đây</small></button>${EMO.map((c,i)=>`<button type="button" data-t="${i}" class="${i?'':'on'}">${c.i}<small>${c.n}</small></button>`).join('')}</div><div class="ce-grid" id="chEmoG"></div></div>
    <div class="ch-emoji ch-stk" id="chStk" hidden><div class="ce-tabs" id="stkTabs"></div><div class="stk-head" id="stkHead" hidden></div><div class="stk-grid" id="stkGrid"></div></div>
   <div class="ch-panel" id="chPanel" hidden><div class="pn-head"><button type="button" id="pnBack">←</button><div class="pn-tabs"><button data-p="pins">📌 Đã ghim</button><button data-p="media">🖼️ Ảnh & video</button><button data-p="files">📎 Tệp</button><button data-p="search">🔎 Tìm</button></div></div><div class="pn-search" id="pnSearch" hidden><input id="pnQ" placeholder="Tìm tin nhắn…" autocomplete="off"></div><div class="pn-body" id="pnBody"></div></div>
   <div class="ch-lb" id="chLb" hidden><div class="lb-top"><span id="lbCap"></span><a id="lbDl" download title="Tải về">⬇️</a><button type="button" id="lbX">×</button></div><button type="button" class="lb-nav l" id="lbPrev">‹</button><div class="lb-stage" id="lbStage"></div><button type="button" class="lb-nav r" id="lbNext">›</button></div>
@@ -1939,9 +1955,11 @@ window.LWV=(()=>{
  $('chCtx').querySelector('button').onclick=()=>{if(editing){setEdit(null);txt.value='';autosize();sendBtn()}else setReply(null)};
 
  /* emoji picker */
- const fillEmo=k=>{$('chEmoG').innerHTML=EMO[k].map(e=>`<button type="button">${e}</button>`).join('')};fillEmo('😀');
+ let emoMode='e',emoTab='0',emoRec={e:[],k:[]};
+ try{emoRec={...emoRec,...JSON.parse(localStorage.getItem('lw-emo-recent')||'{}')}}catch{}
+ const fillEmo=()=>{const g=$('chEmoG'),l=emoTab==='r'?emoRec[emoMode]:EMO[emoTab][emoMode];g.classList.toggle('kao',emoMode==='k');g.innerHTML=l.length?l.map(e=>`<button type="button">${escapeHTML(e)}</button>`).join(''):'<div class="stk-empty">Chưa dùng cái nào hết 🥺</div>';g.scrollTop=0};fillEmo();
  $('chEmo').onclick=e=>{e.stopPropagation();$('chEmoji').hidden=!$('chEmoji').hidden;$('chAtt').hidden=true};
- $('chEmoji').onclick=e=>{e.stopPropagation();const t=e.target.closest('.ce-tabs button');if(t){fillEmo(t.dataset.t);$('chEmoji').querySelectorAll('.ce-tabs button').forEach(b=>b.classList.toggle('on',b===t));return}const b=e.target.closest('.ce-grid button');if(!b)return;const s=txt.selectionStart??txt.value.length;txt.value=txt.value.slice(0,s)+b.textContent+txt.value.slice(txt.selectionEnd??s);txt.focus();txt.selectionStart=txt.selectionEnd=s+b.textContent.length;autosize();sendBtn();sendTyping()};
+ $('chEmoji').onclick=e=>{e.stopPropagation();const t=e.target.closest('.ce-tabs button');const md=e.target.closest('.ce-mode button');if(md){emoMode=md.dataset.m;$('chEmoji').querySelectorAll('.ce-mode button').forEach(b=>b.classList.toggle('on',b===md));fillEmo();return}if(t){emoTab=t.dataset.t;fillEmo();$('chEmoji').querySelectorAll('.ce-tabs button').forEach(b=>b.classList.toggle('on',b===t));return}const b=e.target.closest('.ce-grid button');if(!b)return;emoRec[emoMode]=[b.textContent,...emoRec[emoMode].filter(x=>x!==b.textContent)].slice(0,32);try{localStorage.setItem('lw-emo-recent',JSON.stringify(emoRec))}catch{}const s=txt.selectionStart??txt.value.length;txt.value=txt.value.slice(0,s)+b.textContent+txt.value.slice(txt.selectionEnd??s);txt.focus();txt.selectionStart=txt.selectionEnd=s+b.textContent.length;autosize();sendBtn();sendTyping()};
  document.addEventListener('click',e=>{if(!chat.contains(e.target)||!e.target.closest('.ch-attach,.ch-emoji,#chEmo,#chStkB')){$('chAtt').hidden=true;$('chEmoji').hidden=true;$('chStk').hidden=true}if(menuEl&&!e.target.closest('.ch-menu'))closeMenu()});
 
  /* ---------- stickers v2: Supabase riêng (CONFIG.stickerSupabase) · bảng sticker_packs + stickers · bucket public ---------- */
