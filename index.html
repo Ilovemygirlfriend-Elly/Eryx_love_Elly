@@ -1943,6 +1943,9 @@ let lib={packs:[],del:[]},curPack='recent',stkEdit=false,stkPend=null,stkOpt={cu
 try{const x=JSON.parse(localStorage.getItem(SLK)||'null');if(x)lib=x}catch{}
 lib.packs=lib.packs||[];lib.del=lib.del||[];
 const stkUrl=s=>`${SB_URL}/storage/v1/object/public/${BUCKET}/${s.path}`;
+const stkLoc=new Map(),stkSrc=s=>stkLoc.get(s.id)||stkUrl(s);let stkBusy=0,stkWarned=false;
+const stkBad=e=>{const i=e.target;if(!i||i.tagName!=='IMG'||!i.matches('#chStk img,.cm-stk')||i.dataset.bad)return;i.dataset.bad=1;i.style.opacity='.3';if(!stkWarned){stkWarned=true;toast('Ảnh sticker chưa tải được 🥺 Kiểm tra bucket "'+BUCKET+'" trên Supabase đã để Public chưa nha')}};
+chat.addEventListener('error',stkBad,true);
 const stkLocal=()=>{try{localStorage.setItem(SLK,JSON.stringify(lib))}catch{}};
 const stkRecent=()=>{try{return JSON.parse(localStorage.getItem(SRK)||'[]')}catch{return[]}};
 const stkPush=s=>{try{const r=stkRecent().filter(x=>x.id!==s.id);r.unshift(s);localStorage.setItem(SRK,JSON.stringify(r.slice(0,24)))}catch{}};
@@ -1958,7 +1961,7 @@ function mergeLib(a,b){
 }
 async function stkRemote(){const rows=await LW.table('lw_settings').list(),r=rows.find(x=>x.key===SKEY);if(!r)return null;try{return typeof r.value==='string'?JSON.parse(r.value):r.value}catch{return null}}
 async function stkPull(){
- if(!sbOn)return;
+ if(!sbOn||stkBusy)return;
  try{const rm=await stkRemote();if(!rm)return;const before=JSON.stringify(lib);lib=mergeLib(lib,rm);if(JSON.stringify(lib)!==before){stkLocal();if(!$('chStk').hidden)stkPaint()}}catch(e){console.warn('stickers',e)}
 }
 async function stkSave(){
@@ -1967,11 +1970,11 @@ async function stkSave(){
  try{const rm=await stkRemote();lib=mergeLib(lib,rm||{packs:[],del:[]});stkLocal();await LW.kv.set(SKEY,JSON.stringify(lib));stkPaint()}
  catch(e){toast('Chưa đồng bộ sticker được: '+e.message)}
 }
-const stkItem=(s,x)=>`<button type="button" data-s="${s.id}"><img src="${stkUrl(s)}" alt="" loading="lazy">${x?`<i class="x" data-x="${s.id}">×</i>`:''}</button>`;
+const stkItem=(s,x)=>`<button type="button" data-s="${s.id}"><img src="${stkSrc(s)}" alt="" decoding="async">${x?`<i class="x" data-x="${s.id}">×</i>`:''}</button>`;
 function stkPaint(){
  const tabs=$('stkTabs'),g=$('stkGrid'),hd=$('stkHead');g.classList.toggle('pv',!!stkPend);
  if(curPack!=='recent'&&!lib.packs.some(p=>p.id===curPack))curPack=lib.packs.length?lib.packs[0].id:'recent';
- tabs.innerHTML=`<button type="button" data-p="recent" class="${curPack==='recent'?'on':''}" title="Gần đây">🕘</button>`+lib.packs.map(p=>`<button type="button" data-p="${p.id}" class="${p.id===curPack?'on':''}" title="${escapeHTML(p.name)}">${p.items[0]?`<img src="${stkUrl(p.items[0])}" alt="">`:escapeHTML(p.icon||'🎀')}</button>`).join('')+`<button type="button" data-p="new" title="Tạo bộ sưu tập mới">➕</button>`;
+ tabs.innerHTML=`<button type="button" data-p="recent" class="${curPack==='recent'?'on':''}" title="Gần đây">🕘</button>`+lib.packs.map(p=>`<button type="button" data-p="${p.id}" class="${p.id===curPack?'on':''}" title="${escapeHTML(p.name)}">${p.items[0]?`<img src="${stkSrc(p.items[0])}" alt="">`:escapeHTML(p.icon||'🎀')}</button>`).join('')+`<button type="button" data-p="new" title="Tạo bộ sưu tập mới">➕</button>`;
  if(stkPend){hd.hidden=true;stkPrevPaint();return}
  if(curPack==='recent'){hd.hidden=true;const r=stkRecent();g.innerHTML=(r.length?r.map(s=>stkItem(s)).join(''):'<div class="stk-empty">Chưa có sticker nào 🧸<br>Bấm nút ＋ bên dưới để thêm ảnh của hai bạn làm sticker nha.</div>')+'<button type="button" class="add" data-add="1" title="Thêm sticker">＋</button>';return}
  const p=lib.packs.find(x=>x.id===curPack);
@@ -1979,7 +1982,10 @@ function stkPaint(){
  g.innerHTML=p.items.map(s=>stkItem(s,stkEdit)).join('')+`<button type="button" class="add" data-add="1" title="Thêm sticker">＋</button>`;
 }
 async function stkDraw(f){
- const bmp=await createImageBitmap(f),k=Math.min(1,320/Math.max(bmp.width,bmp.height)),w=Math.max(1,Math.round(bmp.width*k)),h=Math.max(1,Math.round(bmp.height*k));
+ let bmp;
+ try{bmp=await createImageBitmap(f)}catch{bmp=await new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('không đọc được ảnh này'))};im.src=u})}
+ const bw=bmp.width||bmp.naturalWidth,bh=bmp.height||bmp.naturalHeight;if(!bw||!bh)throw new Error('ảnh rỗng');
+ const k=Math.min(1,320/Math.max(bw,bh)),w=Math.max(1,Math.round(bw*k)),h=Math.max(1,Math.round(bh*k));
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);return c;
 }
 /* xóa nền: lấy màu nền từ viền ảnh, loang từ viền vào trong, làm mềm mép rồi cắt sát hình */
@@ -2017,7 +2023,9 @@ async function stkMake(f,o){
 async function stkPrevPaint(){
  const g=$('stkGrid'),n=stkPend.length;
  g.innerHTML=`<div class="stk-prev"><div class="stk-pv"><canvas id="stkPv" width="1" height="1"></canvas></div><label><input type="checkbox" id="stkCutOn" ${stkOpt.cut?'checked':''}> ✂️ Tự động xóa nền</label><label>Độ nhạy <input type="range" id="stkTol" min="10" max="120" value="${stkOpt.tol}" ${stkOpt.cut?'':'disabled'}></label><small id="stkPvN"></small><div><button type="button" data-pv="cancel">Hủy</button> <button type="button" class="ok" data-pv="ok">Thêm ${n} ảnh</button></div></div>`;
- try{stkBase=await stkDraw(stkPend[0])}catch{stkBase=null}
+ const pend=stkPend;try{stkBase=await stkDraw(pend[0])}catch{stkBase=null}
+ if(stkPend!==pend)return;
+ if(!stkBase){const n=$('stkPvN');if(n)n.textContent='Không đọc được ảnh này, thử ảnh khác nha.';return}
  stkPvDraw();
 }
 function stkPvDraw(){
@@ -2031,7 +2039,7 @@ function stkNewPack(){
  const p={id:'p'+uuid().replace(/-/g,'').slice(0,8),name:n,icon:'🎀',t:Date.now(),items:[]};lib.packs.push(p);curPack=p.id;stkEdit=false;stkSave();
 }
 function sendSticker(s){
- const m=newMsg({kind:'image',media_path:s.path,media_type:s.type||'image/webp',media_name:'sticker',media_size:0,meta:{w:s.w,h:s.h,sticker:1}});
+ const m=newMsg({kind:'image',media_path:s.path,media_type:s.type||'image/webp',media_name:'sticker',media_size:0,meta:{w:s.w,h:s.h,sticker:1},localUrl:stkSrc(s)});
  stkPush(s);$('chStk').hidden=true;stick=true;deliver(m);
 }
 $('chStkB').onclick=e=>{
@@ -2070,10 +2078,23 @@ $('chStk').addEventListener('input',e=>{
 });
 async function stkAddPend(){
  const fs=stkPend;stkPend=null;if(!fs)return;
- let p=lib.packs.find(x=>x.id===curPack)||lib.packs[0];
- if(!p){p={id:'p'+uuid().replace(/-/g,'').slice(0,8),name:'Sticker của chúng mình',icon:'🎀',t:Date.now(),items:[]};lib.packs.push(p)}
- curPack=p.id;stkPaint();toast(`Đang thêm ${fs.length} sticker…`);let ok=0;
- for(const f of fs){try{const r=await stkMake(f,stkOpt),path=`stk-${Date.now()}-${uuid().replace(/-/g,'').slice(0,10)}.${r.ext}`;await putFile(path,r.blob);p.items.push({id:'s'+uuid().replace(/-/g,'').slice(0,10),path,type:r.blob.type,w:r.w,h:r.h});ok++}catch(err){toast('Chưa thêm được: '+err.message)}}
+ let ok=0;stkBusy++;
+ try{
+  let pid=curPack!=='recent'&&lib.packs.some(x=>x.id===curPack)?curPack:(lib.packs[0]&&lib.packs[0].id);
+  if(!pid){const np={id:'p'+uuid().replace(/-/g,'').slice(0,8),name:'Sticker của chúng mình',icon:'🎀',t:Date.now(),items:[]};lib.packs.push(np);pid=np.id}
+  curPack=pid;stkEdit=false;stkPaint();toast(`Đang thêm ${fs.length} sticker…`);
+  for(const f of fs){
+   try{
+    const r=await stkMake(f,stkOpt),path=`stk-${Date.now()}-${uuid().replace(/-/g,'').slice(0,10)}.${r.ext}`;
+    await putFile(path,r.blob);
+    const it={id:'s'+uuid().replace(/-/g,'').slice(0,10),path,type:r.blob.type,w:r.w,h:r.h};
+    try{stkLoc.set(it.id,URL.createObjectURL(r.blob))}catch{}
+    let p=lib.packs.find(x=>x.id===pid);
+    if(!p){p={id:pid,name:'Sticker của chúng mình',icon:'🎀',t:Date.now(),items:[]};lib.packs.push(p)}
+    p.items.push(it);ok++;stkLocal();stkPaint();
+   }catch(err){toast('Chưa thêm được: '+err.message+(/bucket|not found|404|403|policy|row-level|security/i.test(err.message)?' (kiểm tra bucket "'+BUCKET+'" và quyền upload trên Supabase)':''))}
+  }
+ }finally{stkBusy--}
  if(ok){toast(`Đã thêm ${ok} sticker ♡`);stkSave()}else stkPaint();
 }
 
