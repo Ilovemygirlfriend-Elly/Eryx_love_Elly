@@ -515,7 +515,7 @@ body.chat-full .cog,body.chat-full .theme-player{display:none}
 .stk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;max-height:220px;overflow:auto}.stk-grid button{position:relative;border:0;background:transparent;border-radius:12px;padding:4px;aspect-ratio:1}.stk-grid button:hover{background:var(--pink2)}.stk-grid img{width:100%;height:100%;object-fit:contain;display:block}
 .stk-grid .add{border:2px dashed var(--line);color:var(--c1);font-size:26px}.stk-grid .x{position:absolute;top:0;right:0;width:20px;height:20px;border-radius:50%;background:#e86a8a;color:#fff;font:700 13px/20px sans-serif;text-align:center;font-style:normal}
 .stk-empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;padding:14px 6px;line-height:1.6}
-.stk-prev{grid-column:1/-1;display:grid;gap:8px;justify-items:center;font-size:13px;color:var(--ink)}.stk-pv{background:conic-gradient(#d9d9d9 25%,#fff 0 50%,#d9d9d9 0 75%,#fff 0) 0 0/16px 16px;border-radius:12px;padding:6px}.stk-pv canvas{max-width:180px;max-height:150px;display:block}.stk-prev label{display:flex;gap:6px;align-items:center}.stk-prev small{color:var(--muted);text-align:center}.stk-prev button{border:0;border-radius:10px;padding:7px 14px;background:var(--pink2);color:var(--rose);width:auto;aspect-ratio:auto}.stk-prev button.ok{background:var(--c1);color:#fff}
+.stk-prev{grid-column:1/-1;display:grid;gap:8px;justify-items:center;font-size:13px;color:var(--ink)}.stk-pv{background:conic-gradient(#d9d9d9 25%,#fff 0 50%,#d9d9d9 0 75%,#fff 0) 0 0/16px 16px;border-radius:12px;padding:6px}.stk-pv canvas{max-width:180px;max-height:120px;display:block}.stk-prev label{display:flex;gap:6px;align-items:center}.stk-prev small{color:var(--muted);text-align:center}.stk-prev button{border:0;border-radius:10px;padding:7px 14px;background:var(--pink2);color:var(--rose);width:auto;aspect-ratio:auto}.stk-prev button.ok{background:var(--c1);color:#fff}.stk-grid.pv{max-height:none;overflow:visible}
 .cm-bub.sticker{background:none!important;padding:0!important;box-shadow:none!important;line-height:0}.cm-stk{width:132px;max-width:40vw;height:auto;display:block}
 .ch-down{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;z-index:4;border:0;border-radius:99px;background:var(--panel);color:var(--rose);box-shadow:0 6px 18px #0003;padding:7px 14px;font:700 12px 'DM Sans'}
 /* menus */
@@ -1969,11 +1969,11 @@ async function stkSave(){
 }
 const stkItem=(s,x)=>`<button type="button" data-s="${s.id}"><img src="${stkUrl(s)}" alt="" loading="lazy">${x?`<i class="x" data-x="${s.id}">×</i>`:''}</button>`;
 function stkPaint(){
- const tabs=$('stkTabs'),g=$('stkGrid'),hd=$('stkHead');
+ const tabs=$('stkTabs'),g=$('stkGrid'),hd=$('stkHead');g.classList.toggle('pv',!!stkPend);
  if(curPack!=='recent'&&!lib.packs.some(p=>p.id===curPack))curPack=lib.packs.length?lib.packs[0].id:'recent';
  tabs.innerHTML=`<button type="button" data-p="recent" class="${curPack==='recent'?'on':''}" title="Gần đây">🕘</button>`+lib.packs.map(p=>`<button type="button" data-p="${p.id}" class="${p.id===curPack?'on':''}" title="${escapeHTML(p.name)}">${p.items[0]?`<img src="${stkUrl(p.items[0])}" alt="">`:escapeHTML(p.icon||'🎀')}</button>`).join('')+`<button type="button" data-p="new" title="Tạo bộ sưu tập mới">➕</button>`;
  if(stkPend){hd.hidden=true;stkPrevPaint();return}
- if(curPack==='recent'){hd.hidden=true;const r=stkRecent();g.innerHTML=r.length?r.map(s=>stkItem(s)).join(''):'<div class="stk-empty">Chưa dùng sticker nào. Bấm ➕ để tạo bộ sưu tập riêng, rồi thêm ảnh của hai bạn vào nha 🧸</div>';return}
+ if(curPack==='recent'){hd.hidden=true;const r=stkRecent();g.innerHTML=(r.length?r.map(s=>stkItem(s)).join(''):'<div class="stk-empty">Chưa có sticker nào 🧸<br>Bấm nút ＋ bên dưới để thêm ảnh của hai bạn làm sticker nha.</div>')+'<button type="button" class="add" data-add="1" title="Thêm sticker">＋</button>';return}
  const p=lib.packs.find(x=>x.id===curPack);
  hd.hidden=false;hd.innerHTML=`<b>${escapeHTML(p.name)} <small>(${p.items.length})</small></b><button type="button" data-h="edit">${stkEdit?'Xong':'✏️ Sửa'}</button><button type="button" data-h="name">Đổi tên</button><button type="button" data-h="del">🗑️ Xóa bộ</button>`;
  g.innerHTML=p.items.map(s=>stkItem(s,stkEdit)).join('')+`<button type="button" class="add" data-add="1" title="Thêm sticker">＋</button>`;
@@ -2070,9 +2070,9 @@ $('chStk').addEventListener('input',e=>{
 });
 async function stkAddPend(){
  const fs=stkPend;stkPend=null;if(!fs)return;
- let p=lib.packs.find(x=>x.id===curPack);
- if(!p){p={id:'p'+uuid().replace(/-/g,'').slice(0,8),name:'Sticker của chúng mình',icon:'🎀',t:Date.now(),items:[]};lib.packs.push(p);curPack=p.id}
- stkPaint();toast(`Đang thêm ${fs.length} sticker…`);let ok=0;
+ let p=lib.packs.find(x=>x.id===curPack)||lib.packs[0];
+ if(!p){p={id:'p'+uuid().replace(/-/g,'').slice(0,8),name:'Sticker của chúng mình',icon:'🎀',t:Date.now(),items:[]};lib.packs.push(p)}
+ curPack=p.id;stkPaint();toast(`Đang thêm ${fs.length} sticker…`);let ok=0;
  for(const f of fs){try{const r=await stkMake(f,stkOpt),path=`stk-${Date.now()}-${uuid().replace(/-/g,'').slice(0,10)}.${r.ext}`;await putFile(path,r.blob);p.items.push({id:'s'+uuid().replace(/-/g,'').slice(0,10),path,type:r.blob.type,w:r.w,h:r.h});ok++}catch(err){toast('Chưa thêm được: '+err.message)}}
  if(ok){toast(`Đã thêm ${ok} sticker ♡`);stkSave()}else stkPaint();
 }
