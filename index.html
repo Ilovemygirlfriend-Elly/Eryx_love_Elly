@@ -235,6 +235,7 @@ body:after{animation:drift 28s ease-in-out infinite alternate-reverse,hueSwing 4
 .sw input:before{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0003;transition:transform .3s var(--spring)}
 .sw input:checked{background:linear-gradient(135deg,#f7a1c2,#c9b4f5)}.sw input:checked:before{transform:translateX(18px)}
 .settings .small-btn{margin-top:10px;width:100%}
+.stks-line{display:flex;gap:6px;align-items:center}.stks-line select{flex:1;min-width:0}.settings .stks-line .small-btn{margin:0;width:auto;flex:none;white-space:nowrap}.stks-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px;max-height:150px;overflow:auto;padding:4px 4px 0 0}.stks-grid span{position:relative;aspect-ratio:1;background:var(--pink2);border-radius:10px;padding:3px}.stks-grid img{width:100%;height:100%;object-fit:contain;display:block}.stks-grid i{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:#e86a8a;color:#fff;font:700 12px/18px sans-serif;text-align:center;font-style:normal;cursor:pointer}.stks-log{white-space:pre-line}.settings .small-btn:disabled{opacity:.6}
 html.theming,html.theming *{transition:background-color .45s,color .45s,border-color .45s,box-shadow .45s!important}
 /* effect switches */
 html.no-deco .ambient,html.no-deco .sky,html.no-deco .garland{visibility:hidden!important}
@@ -617,6 +618,7 @@ body.chat-full .season,body.chat-full .cat,body.chat-full .cat-visit,body.chat-f
  <div class="st-row"><label>Tên của mình</label><input id="stName" class="st-in" maxlength="24" placeholder="Dùng cho câu hỏi và tâm trạng"></div>
  <div class="st-row" id="stInstallRow"><label>Cài như app</label><button class="small-btn" id="stInstall" hidden style="margin:0 0 6px">📲 Cài lên màn hình chính</button><small>Android: menu ⋮ → Cài đặt ứng dụng. iPhone: Safari → Chia sẻ → Thêm vào MH chính.</small></div>
  <div class="st-row"><label>Cỡ chữ</label><div class="seg" id="segSize"><button data-v="0.9">A-</button><button data-v="1">A</button><button data-v="1.12">A+</button><button data-v="1.25">A++</button></div></div>
+ <div class="st-row" id="stStkRow"><label>🧸 Sticker</label><div id="stkSetBody"></div></div>
  <button class="small-btn" id="stReset">↺ Đặt lại cài đặt</button>
 </div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div><div class="polaroid-ov" id="polaroidOv"><div class="polaroid" role="dialog" aria-modal="true" aria-label="Photo"><button class="polaroid-x" id="polaroidX" aria-label="Close">×</button><div class="polaroid-img" id="polaroidImg"></div><div class="polaroid-cap" id="polaroidCap"></div></div></div><div class="toast" id="toast"></div>
@@ -1956,7 +1958,7 @@ const stkLoc=new Map(),stkSrc=s=>stkLoc.get(s.id)||stkUrl(s);
 const stkNewId=p=>p+uuid().replace(/-/g,'').slice(0,10);
 const stkBad=e=>{const i=e.target;if(!i||i.tagName!=='IMG'||!i.matches('#chStk img,.cm-stk')||i.dataset.bad)return;i.dataset.bad=1;i.style.opacity='.3';if(!stkWarned){stkWarned=true;toast('Ảnh sticker chưa tải được 🥺 Kiểm tra bucket "'+SS_BUCKET+'" trên Supabase sticker đã để Public chưa nha')}};
 chat.addEventListener('error',stkBad,true);
-const stkLocal=()=>{try{localStorage.setItem(SLK,JSON.stringify(lib))}catch{}};
+const stkLocal=()=>{try{localStorage.setItem(SLK,JSON.stringify(lib))}catch{}try{dispatchEvent(new Event('lw-stk'))}catch{}};
 const stkRecent=()=>{try{return JSON.parse(localStorage.getItem(SRK)||'[]')}catch{return[]}};
 const stkPush=s=>{try{const r=stkRecent().filter(x=>x.id!==s.id);r.unshift({id:s.id,path:s.path,type:s.type,w:s.w,h:s.h});localStorage.setItem(SRK,JSON.stringify(r.slice(0,24)))}catch{}};
 const stkAll=()=>lib.packs.flatMap(p=>p.items);
@@ -2077,11 +2079,15 @@ function stkBrushBind(){
   cv.onpointermove=e=>{if(!last)return;const p=pt(e);stroke(last,p);last=p;stkPvDraw()};
   cv.onpointerup=cv.onpointercancel=()=>{last=null};
 }
+async function stkCreatePack(n){
+ const p={id:stkNewId('p'),name:n,icon:'🎀',items:[]};lib.packs.push(p);stkLocal();
+ try{await ssReq('sticker_packs','',{method:'POST',body:JSON.stringify({id:p.id,name:p.name,icon:p.icon})})}
+ catch(e){lib.packs=lib.packs.filter(x=>x!==p);stkLocal();throw e}
+ return p;
+}
 async function stkNewPack(){
  const n=(prompt('Tên bộ sưu tập sticker mới','Bộ của chúng mình')||'').trim().slice(0,24);if(!n)return;
- const p={id:stkNewId('p'),name:n,icon:'🎀',items:[]};lib.packs.push(p);curPack=p.id;stkEdit=false;stkLocal();stkPaint();
- try{await ssReq('sticker_packs','',{method:'POST',body:JSON.stringify({id:p.id,name:p.name,icon:p.icon})})}
- catch(e){lib.packs=lib.packs.filter(x=>x!==p);curPack='recent';stkLocal();stkPaint();stkFail(e,'Chưa tạo được bộ')}
+ try{const p=await stkCreatePack(n);curPack=p.id;stkEdit=false;stkPaint()}catch(e){stkPaint();stkFail(e,'Chưa tạo được bộ')}
 }
 async function stkRename(p){
  const n=(prompt('Tên bộ sticker',p.name)||'').trim().slice(0,24);if(!n||n===p.name)return;
@@ -2141,30 +2147,60 @@ $('chStk').addEventListener('input',e=>{
  else if(e.target.id==='stkOutOn'){stkOpt.out=e.target.checked;$('stkPvW').classList.toggle('out',stkOpt.out)}
  else if(e.target.id==='stkTol'){stkOpt.tol=+e.target.value;clearTimeout(stkTolT);stkTolT=setTimeout(()=>{stkAIp=null;stkRebuild()},250)}
 });
-/* thêm sticker: xử lý ảnh → up bucket → ghi 1 dòng vào bảng stickers (mỗi sticker một dòng, không còn gộp JSON) */
-async function stkAddPend(){
- const fs=stkPend,first=stkWork;stkPend=null;stkRun++;if(!fs)return;
+/* thêm sticker: xử lý ảnh → up bucket → ghi 1 dòng vào bảng stickers. Dùng chung cho phòng chat và cho Cài đặt ⚙️ */
+async function stkUploadFiles(fs,first,opt,pid,onStep){
  let ok=0;stkBusy++;
  try{
-  let p=lib.packs.find(x=>x.id===curPack)||lib.packs[0];
-  if(!p){p={id:stkNewId('p'),name:'Sticker của chúng mình',icon:'🎀',items:[]};lib.packs.push(p);
-   try{await ssReq('sticker_packs','',{method:'POST',body:JSON.stringify({id:p.id,name:p.name,icon:p.icon})})}catch(err){lib.packs=lib.packs.filter(x=>x!==p);stkLocal();stkPaint();stkFail(err,'Chưa tạo được bộ');return}}
-  curPack=p.id;stkEdit=false;stkPaint();toast(`Đang thêm ${fs.length} sticker…`);
-  for(const f of fs){
-   let path='';
+  let p=lib.packs.find(x=>x.id===pid)||lib.packs[0];
+  if(!p){try{p=await stkCreatePack('Sticker của chúng mình')}catch(err){stkFail(err,'Chưa tạo được bộ');return 0}}
+  curPack=p.id;stkEdit=false;if(!$('chStk').hidden)stkPaint();
+  for(let i=0;i<fs.length;i++){
+   const f=fs[i];let path='';
+   if(onStep)onStep(i+1,fs.length);
    try{
-    const r=await stkMake(f,stkOpt,f===fs[0]&&first?first:null);path=`stk-${Date.now()}-${uuid().replace(/-/g,'').slice(0,10)}.${r.ext}`;
+    const r=await stkMake(f,opt,i===0&&first?first:null);path=`stk-${Date.now()}-${uuid().replace(/-/g,'').slice(0,10)}.${r.ext}`;
     await stkPut(path,r.blob);
     const it={id:stkNewId('s'),path,type:r.blob.type,w:r.w,h:r.h};
     await ssReq('stickers','',{method:'POST',body:JSON.stringify({id:it.id,pack_id:p.id,path:it.path,type:it.type,w:it.w,h:it.h})});
     try{stkLoc.set(it.id,URL.createObjectURL(r.blob))}catch{}
-    p.items.push(it);ok++;stkLocal();stkPaint();
+    p.items.push(it);ok++;stkLocal();if(!$('chStk').hidden&&!stkPend)stkPaint();
    }catch(err){if(path)stkRm([path]);stkFail(err,'Chưa thêm được')}
   }
  }finally{stkBusy--}
+ return ok;
+}
+async function stkAddPend(){
+ const fs=stkPend,first=stkWork;stkPend=null;stkRun++;if(!fs)return;
+ toast(`Đang thêm ${fs.length} sticker…`);
+ const ok=await stkUploadFiles(fs,first,stkOpt,curPack);
  if(ok)toast(`Đã thêm ${ok} sticker ♡`);
  stkPaint();
 }
+/* kiểm tra từng khâu: bảng, quyền upload, bucket public, quyền xóa */
+async function stkTest(){
+ if(!SON)return['❌ Chưa điền CONFIG.stickerSupabase (url + anonKey).'];
+ const out=[];let bad=false;const no=s=>{bad=true;out.push('❌ '+s)};
+ for(const t of['sticker_packs','stickers']){try{await ssReq(t,'?select=id&limit=1');out.push('✅ Bảng '+t)}catch(e){no('Bảng '+t+': '+e.message)}}
+ const c=stkCv(2,2);c.getContext('2d').fillRect(0,0,2,2);const blob=await stkBlob(c,'image/png'),path='_test-'+Date.now()+'.png';
+ try{
+  await stkPut(path,blob);out.push('✅ Upload ảnh lên bucket "'+SS_BUCKET+'"');
+  try{const r=await fetch(`${SS_URL}/storage/v1/object/public/${SS_BUCKET}/${path}`);r.ok?out.push('✅ Ảnh đọc được công khai'):no('Bucket chưa để Public (HTTP '+r.status+')')}catch(e){no('Không đọc được ảnh: '+e.message)}
+  try{await sbOK(await fetch(`${SS_URL}/storage/v1/object/${SS_BUCKET}`,{method:'DELETE',headers:ssHead({'Content-Type':'application/json'}),body:JSON.stringify({prefixes:[path]})}));out.push('✅ Xóa file thử')}catch(e){out.push('⚠️ Chưa xóa được file thử (thiếu quyền xóa): '+e.message)}
+ }catch(e){no('Upload lên bucket "'+SS_BUCKET+'": '+e.message)}
+ out.push(bad?'→ Chạy file supabase_setup_stickers.sql trong SQL Editor của project này rồi thử lại nha.':'→ Mọi thứ ổn, thêm sticker được rồi ♡');
+ return out;
+}
+/* cầu nối để mục Sticker trong Cài đặt ⚙️ dùng được (không cần vào Phòng bí mật) */
+window.lwStk={
+ on:SON,
+ packs:()=>lib.packs,
+ src:stkSrc,
+ pull:()=>stkPull(),
+ test:stkTest,
+ async newPack(n){try{return await stkCreatePack(n)}catch(e){stkFail(e,'Chưa tạo được bộ')}},
+ async del(packId,id){const p=lib.packs.find(x=>x.id===packId);if(p)await stkDelOne(p,id)},
+ add:(files,o,pid,onStep)=>stkUploadFiles([...files],null,{cut:!!o.cut,tol:45,out:!!o.out},pid,onStep)
+};
 
 /* ---------- voice recording ---------- */
  async function recStart(){
@@ -2354,6 +2390,52 @@ async function stkAddPend(){
  const _us=unlockSecret;unlockSecret=function(){_us();const ok=$('secretInput').value.trim().toLowerCase()===CONFIG.secretPassword.toLowerCase();if(ok){try{sessionStorage.setItem('lw-secret-ok','1')}catch{}V.enter()}};
  try{if(sessionStorage.getItem('lw-secret-ok')==='1'){$('secretPrompt').textContent='Đã mở khóa rồi nè ♡';$('secretTitle').textContent='Chào mừng đến với căn phòng bí mật!';V.enter()}}catch{}
  sendBtn();
+})();
+
+/* ===== SETTINGS → STICKER: thêm / xóa sticker ngay trong Cài đặt ⚙️ ===== */
+(()=>{
+ const body=document.getElementById('stkSetBody');if(!body)return;
+ const row=body.parentNode,K='lw-stk-set';let st={pack:'',cut:true,out:true},busy='',log='';
+ try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch{}
+ const sv=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch{}};
+ const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.hidden=true;row.appendChild(fi);
+ function render(){
+  const a=window.lwStk;
+  if(!a){body.innerHTML='<small>Phần sticker chưa sẵn sàng, tải lại trang nha.</small>';return}
+  if(!a.on){body.innerHTML='<small>Chưa nối Supabase cho sticker. Điền <b>CONFIG.stickerSupabase</b> rồi chạy <b>supabase_setup_stickers.sql</b> nha.</small>';return}
+  const ps=a.packs();if(!ps.some(x=>x.id===st.pack))st.pack=ps[0]?ps[0].id:'';
+  const p=ps.find(x=>x.id===st.pack);
+  body.innerHTML=`<div class="stks-line"><select class="st-sel" id="stkSel">${ps.map(x=>`<option value="${escapeHTML(x.id)}" ${x.id===st.pack?'selected':''}>${escapeHTML(x.icon||'🎀')} ${escapeHTML(x.name)} (${x.items.length})</option>`).join('')||'<option value="">Chưa có bộ nào</option>'}</select><button type="button" class="small-btn" id="stkNew">＋ Bộ mới</button></div>
+<label class="sw"><span>✂️ Tự xóa nền (AI)</span><input type="checkbox" id="stkCut" ${st.cut?'checked':''}></label>
+<label class="sw"><span>⬜ Viền trắng sticker</span><input type="checkbox" id="stkOut" ${st.out?'checked':''}></label>
+<button type="button" class="small-btn" id="stkAdd" ${busy?'disabled':''}>${busy||'＋ Thêm sticker'}</button>
+${p&&p.items.length?`<div class="stks-grid">${p.items.map(s=>`<span><img src="${escapeHTML(a.src(s))}" alt="" loading="lazy"><i data-del="${escapeHTML(s.id)}" title="Xóa">×</i></span>`).join('')}</div>`:''}
+<button type="button" class="small-btn" id="stkTest">🔧 Kiểm tra kết nối</button>
+<small class="stks-log">${escapeHTML(log)}</small>`;
+ }
+ /* stopPropagation: render() thay DOM nên nếu không chặn, bảng cài đặt sẽ tự đóng */
+ row.addEventListener('click',async e=>{
+  e.stopPropagation();const a=window.lwStk;if(!a||!a.on)return;const id=e.target.id,d=e.target.closest('[data-del]');
+  if(id==='stkNew'){const n=(prompt('Tên bộ sticker mới','Bộ của chúng mình')||'').trim().slice(0,24);if(!n)return;const p=await a.newPack(n);if(p)st.pack=p.id;sv();render()}
+  else if(id==='stkAdd'){if(!busy)fi.click()}
+  else if(d){if(!confirm('Xóa sticker này?'))return;await a.del(st.pack,d.dataset.del);render()}
+  else if(id==='stkTest'){log='Đang kiểm tra…';render();try{log=(await a.test()).join('\n')}catch(err){log='❌ '+err.message}render()}
+ });
+ row.addEventListener('change',e=>{
+  const id=e.target.id;
+  if(id==='stkSel'){st.pack=e.target.value;sv();render()}
+  else if(id==='stkCut'){st.cut=e.target.checked;sv()}
+  else if(id==='stkOut'){st.out=e.target.checked;sv()}
+ });
+ fi.onchange=async()=>{
+  const fs=[...fi.files].filter(f=>/^image\//.test(f.type));fi.value='';const a=window.lwStk;if(!fs.length||!a||!a.on)return;
+  busy='Đang thêm…';log='';render();
+  const ok=await a.add(fs,{cut:st.cut,out:st.out},st.pack,(i,n)=>{busy=`Đang thêm ${i}/${n}…`;render()});
+  busy='';log=ok?`Đã thêm ${ok}/${fs.length} sticker ♡`:'Chưa thêm được. Bấm "Kiểm tra kết nối" để xem lỗi ở đâu.';render();if(ok)toast(`Đã thêm ${ok} sticker ♡`);
+ };
+ addEventListener('lw-stk',()=>{if(!busy||true)render()});
+ const cog=document.getElementById('cogBtn');if(cog)cog.addEventListener('click',()=>{if(window.lwStk&&lwStk.on)lwStk.pull();render()});
+ render();
 })();
 
 /* ===== SETTINGS (cog wheel): theme, page volume, sleep timer, effects, text size ===== */
