@@ -1,6 +1,6 @@
 // Service worker: makes the site installable and lets it open offline (the page itself is cached).
 // Live data (Supabase) is never cached, so photos, letters and answers are always fresh when online.
-const V = 'our-world-v2';
+const V = 'our-world-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png', './favicon.ico'];
 const OFFLINE = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Offline</title><body style="font-family:system-ui;background:#fffafd;color:#604b59;display:grid;place-items:center;min-height:100vh;text-align:center;margin:0"><div><div style="font-size:56px">🌙</div><h2>Bạn đang offline</h2><p>Bật mạng lại rồi mở lại trang nha ♡</p></div>';
 
@@ -28,4 +28,14 @@ self.addEventListener('fetch', e => {
     }));
   }
   // everything else (Supabase, Spotify, images from the database) goes straight to the network
+});
+
+// incoming call notifications (sent by the 'ring' Edge Function)
+self.addEventListener('push',e=>{
+  let d={};try{d=e.data.json()}catch{}
+  e.waitUntil(self.registration.showNotification(d.title||'Có cuộc gọi đến 📞',{body:d.body||'Chạm để mở và nghe máy',tag:'lw-call',renotify:true,vibrate:[400,200,400,200,400]}));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>l[0]?l[0].focus():clients.openWindow('./')));
 });
