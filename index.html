@@ -2711,17 +2711,23 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 .lwc-info b{display:block;font-size:24px}
 .lwc-btns{position:relative;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;padding:18px 10px calc(28px + env(safe-area-inset-bottom,0px))}
 .lwc button{border:0;border-radius:50%;width:58px;height:58px;font-size:24px;background:#ffffff30;color:#fff;cursor:pointer}.lwc button.off{background:#fff;color:#111}.lwc button.red{background:#ef4a63}.lwc button.green{background:#31c36b}
+.lwc.talk .lwc-av{box-shadow:0 0 0 12px #31c36b66}.lwc-av{transition:box-shadow .2s}
+.lwc-re{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9998;display:flex;gap:10px;align-items:center;white-space:nowrap;background:#17111f;color:#fff;padding:10px 12px 10px 18px;border-radius:30px;box-shadow:0 10px 30px #0006}.lwc-re[hidden]{display:none}.lwc-re button{border:0;border-radius:20px;padding:8px 14px;background:#31c36b;color:#fff;cursor:pointer}.lwc-re button.x{background:#ffffff30}
 .lwc .min{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top,0px));width:40px;height:40px;font-size:18px;z-index:3}
-.lwc.mini{inset:auto 12px 90px auto;width:140px;height:190px;border-radius:18px;box-shadow:0 12px 30px #0008;justify-content:center}.lwc.mini .lwc-btns,.lwc.mini .lv,.lwc.mini .min,.lwc.mini .lwc-av{display:none}.lwc.mini .lwc-info{margin:0}.lwc.mini b{font-size:15px}
+.lwc-rx{position:relative;z-index:3;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:auto}.lwc button[data-r]{width:44px;height:44px}
+.lwc .fly{position:absolute;bottom:110px;font-size:46px;pointer-events:none;z-index:4;animation:lwcf 2.4s ease-out forwards}@keyframes lwcf{to{transform:translateY(-55vh);opacity:0}}
+.lwc.swap.rcam .rv{inset:calc(12px + env(safe-area-inset-top,0px)) 12px auto auto;width:104px;height:150px;border-radius:14px;z-index:2}.lwc.swap.rcam .lv{inset:0;width:100%;height:100%;border-radius:0;z-index:0}
+.lwc.mini .lwc-rx{display:none}.lwc.mini{touch-action:none;inset:auto 12px 90px auto;width:140px;height:190px;border-radius:18px;box-shadow:0 12px 30px #0008;justify-content:center}.lwc.mini .lwc-btns,.lwc.mini .lv,.lwc.mini .min,.lwc.mini .lwc-av{display:none}.lwc.mini .lwc-info{margin:0}.lwc.mini b{font-size:15px}
 </style>
 <script>
 (()=>{
 const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js';
 const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},...(CONFIG.turnServers||[])];
-const dev=Math.random().toString(36).slice(2,10);
+const dev=Math.random().toString(36).slice(2,10),dead=new Set();
+const FX=[['Không lọc',''],['Ấm áp','sepia(.35) saturate(1.4)'],['Đen trắng','grayscale(1)'],['Hồng xinh','saturate(1.3) hue-rotate(-18deg) brightness(1.08)'],['Sáng mịn','brightness(1.15) contrast(.92)'],['Mờ ảo','blur(6px)']];
 let me='',log=()=>{},sb,ch,ready=false,c=null;
 const ui=document.createElement('div');ui.className='lwc';ui.hidden=true;
-ui.innerHTML='<video class="rv" autoplay playsinline></video><video class="lv" autoplay playsinline muted></video><button class="min" title="Thu nhỏ">↙</button><div class="lwc-info"><div class="lwc-av"></div><b></b><span></span></div><div class="lwc-btns"><button data-a="no" class="red" title="Từ chối">✖</button><button data-a="yes" class="green" title="Nghe">📞</button><button data-a="mic" title="Tắt mic">🎙️</button><button data-a="cam" title="Camera">📹</button><button data-a="flip" title="Đổi camera">🔄</button><button data-a="end" class="red" title="Kết thúc">📵</button></div>';
+ui.innerHTML='<video class="rv" autoplay playsinline></video><video class="lv" autoplay playsinline muted></video><button class="min" title="Thu nhỏ">↙</button><div class="lwc-info"><div class="lwc-av"></div><b></b><span></span></div><div class="lwc-rx" hidden><button data-r="❤️">❤️</button><button data-r="😂">😂</button><button data-r="😮">😮</button><button data-r="😢">😢</button><button data-r="👏">👏</button><button data-r="🎉">🎉</button><button data-r="😘">😘</button></div><div class="lwc-btns"><button data-a="no" class="red" title="Từ chối">✖</button><button data-a="yes" class="green" title="Nghe">📞</button><button data-a="mic" title="Tắt mic">🎙️</button><button data-a="cam" title="Camera">📹</button><button data-a="flip" title="Đổi camera">🔄</button><button data-a="share" title="Chia sẻ màn hình">🖥️</button><button data-a="react" title="Thả cảm xúc">💗</button><button data-a="nocam" title="Nghe, không bật camera">🙈</button><button data-a="fx" title="Bộ lọc">✨</button><button data-a="end" class="red" title="Kết thúc">📵</button></div>';
 document.body.append(ui);
 const $q=s=>ui.querySelector(s),rv=$q('.rv'),lv=$q('.lv'),status=t=>$q('.lwc-info span').textContent=t;
 const send=(t,x={})=>ch&&ch.send({type:'broadcast',event:'sig',payload:{t,from:dev,name:me,call:c&&c.id,to:c&&c.peer,...x}});
@@ -2730,9 +2736,10 @@ const label=()=>c.video?'video':'thoại';
 function show(){
  const inc=c.phase==='incoming';ui.hidden=false;ui.classList.toggle('ringing',c.phase!=='live');ui.classList.toggle('rcam',c.phase==='live'&&c.rcam);
  $q('.lwc-info b').textContent=c.who||'Người ấy';$q('.lwc-av').textContent=(c.who||'💗').charAt(0).toUpperCase();
- ui.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a;b.hidden=(a==='no'||a==='yes')?!inc:inc||(a==='flip'&&!c.cam)});
+ ui.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a;b.hidden=(a==='no'||a==='yes')?!inc:a==='nocam'?!(inc&&c.video):inc||((a==='flip'||a==='fx')&&!c.cam)});
  $q('[data-a=mic]').classList.toggle('off',!c.mic);$q('[data-a=cam]').classList.toggle('off',c.cam);
- lv.hidden=!c.cam;lv.classList.toggle('front',c.face==='user');
+ lv.hidden=!c.cam;lv.style.filter=FX[c.fx||0][1];rv.style.filter=(FX[c.rfx||0]||FX[0])[1];lv.classList.toggle('front',c.face==='user'&&!c.screen);if(!c.cam||!c.rcam)ui.classList.remove('swap');
+ const live=c.phase==='live';$q('[data-a=react]').hidden=!live;$q('[data-a=share]').hidden=!live||!navigator.mediaDevices.getDisplayMedia||matchMedia('(pointer:coarse)').matches;$q('[data-a=share]').classList.toggle('off',!!c.screen);if(!live)$q('.lwc-rx').hidden=true;
 }
 let ac,ringT;
 function ring(on){clearInterval(ringT);if(!on){navigator.vibrate&&navigator.vibrate(0);return}
@@ -2741,22 +2748,25 @@ function ring(on){clearInterval(ringT);if(!on){navigator.vibrate&&navigator.vibr
 const fresh=o=>({mic:true,cam:false,rcam:false,face:'user',q:[],sec:0,...o});
 async function media(video){
  if(!navigator.mediaDevices)throw new Error('Trình duyệt này không hỗ trợ gọi (cần mở bằng https)');
- const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:video?{facingMode:'user'}:false});return s}
+ const audio={echoCancellation:true,noiseSuppression:true};
+ try{return await navigator.mediaDevices.getUserMedia({audio,video:video?{facingMode:'user'}:false})}
+ catch(e){if(!video)throw e;const s=await navigator.mediaDevices.getUserMedia({audio});toast('Không mở được camera, gọi bằng tiếng trước nha');return s}}
 function attach(s){c.local=s;c.cam=!!s.getVideoTracks()[0];lv.srcObject=s}
 const mediaErr=e=>toast(e.name==='NotAllowedError'?'Bạn cần cho phép micro/camera để gọi nha':'Không mở được micro/camera: '+e.message);
 async function start(video){
+ try{Notification.permission==='default'&&Notification.requestPermission()}catch{}
  if(c){ui.classList.remove('mini');return}
  if(!ready){toast('Đang nối tổng đài, thử lại sau vài giây nha');return}
  const k=c=fresh({id:dev+Date.now(),caller:true,video,phase:'calling',who:document.getElementById('chName').textContent});
  document.querySelectorAll('audio,video:not(.lwc video)').forEach(e=>e.pause());
  try{const s=await media(video);if(c!==k){s.getTracks().forEach(t=>t.stop());return}attach(s)}catch(e){mediaErr(e);return finish()}
  show();status('Đang đổ chuông…');ring(true);
- const call=()=>send('ring',{video});call();k.again=setInterval(call,2000);k.timeout=setTimeout(()=>hang('Không ai nghe máy'),40000);
+ const call=()=>send('ring',{video});call();k.again=setInterval(call,2000);k.timeout=setTimeout(()=>hang('Không ai nghe máy',true),40000);
 }
-async function accept(){
+async function accept(noCam){
  const k=c;ring(false);k.phase='connecting';clearTimeout(k.timeout);show();status('Đang kết nối…');
  document.querySelectorAll('audio,video:not(.lwc video)').forEach(e=>e.pause());
- try{const s=await media(k.video);if(c!==k){s.getTracks().forEach(t=>t.stop());return}attach(s)}catch(e){mediaErr(e);send('reject');return finish()}
+ try{const s=await media(k.video&&!noCam);if(c!==k){s.getTracks().forEach(t=>t.stop());return}attach(s)}catch(e){mediaErr(e);send('reject');return finish()}
  show();send('accept');k.timeout=setTimeout(()=>hang('Không kết nối được'),30000);
 }
 function peer(){
@@ -2764,16 +2774,30 @@ function peer(){
  pc.onicecandidate=e=>e.candidate&&c===k&&send('ice',{ice:e.candidate.toJSON()});
  pc.ontrack=e=>{remote.addTrack(e.track);rv.play().catch(()=>{})};
  pc.onconnectionstatechange=()=>{if(c!==k)return;const st=pc.connectionState;
-  if(st==='connected'){clearTimeout(k.timeout);clearTimeout(k.lost);k.phase='live';if(!k.tick)k.tick=setInterval(()=>{k.sec++;status(mmss(k.sec))},1000);sendState();show()}
-  if(st==='disconnected'){status('Đang kết nối lại…');k.lost=setTimeout(()=>hang('Mất kết nối'),15000)}
-  if(st==='failed')hang('Không kết nối được (mạng này có thể cần máy chủ TURN)')};
+  if(st==='connected'){clearTimeout(k.timeout);clearTimeout(k.lost);k.phase='live';keepAwake();if(!k.tick)k.tick=setInterval(()=>{k.sec++;timeText()},1000);k.meter=setInterval(()=>stats().catch(()=>{}),400);sendState();show()}
+  if(st==='disconnected'||st==='failed'){
+   if(st==='failed'&&!k.tick)return hang('Không kết nối được (mạng này có thể cần máy chủ TURN)');
+   status('Đang kết nối lại…');clearTimeout(k.lost);k.lost=setTimeout(()=>hang('Mất kết nối'),20000);restart()}};
  return pc}
-const sendState=()=>send('state',{cam:c.cam});
+const sendState=()=>send('state',{cam:c.cam,mic:c.mic,fx:c.fx||0});
+const timeText=()=>status(mmss(c.sec)+(c.rmic===false?' · 🔇 đã tắt mic':'')+(c.weak?' · 📶 mạng yếu':''));
+async function stats(){const k=c;if(!k||!k.pc||k.pc.connectionState!=='connected')return;
+ let level=0,rtt=0,lost=0,got=0;(await k.pc.getStats()).forEach(r=>{
+  if(r.type==='inbound-rtp'){lost+=r.packetsLost||0;got+=r.packetsReceived||0;if(r.kind==='audio')level=r.audioLevel||0}
+  if(r.type==='candidate-pair'&&r.nominated)rtt=r.currentRoundTripTime||0});
+ if(c!==k)return;ui.classList.toggle('talk',level>.03);
+ if(k.sec!==k.at){const dl=lost-(k.pl||0),dg=got-(k.pg||0);k.pl=lost;k.pg=got;k.at=k.sec;k.weak=rtt>.6||dl>0&&dl/(dl+dg)>.08}}
+function fly(e){const x=document.createElement('span');x.className='fly';x.textContent=e;x.style.left=15+Math.random()*65+'%';ui.append(x);setTimeout(()=>x.remove(),2500)}
+let wake;const keepAwake=async()=>{try{wake=await navigator.wakeLock.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&c&&c.phase==='live')keepAwake()});
+let note;function notify(){try{if(document.hidden&&Notification.permission==='granted'){note=new Notification((c.who||'Người ấy')+' đang gọi 📞',{tag:'lwc'});note.onclick=()=>{focus();note.close()}}}catch{}}
+async function restart(){const k=c;if(!k||!k.caller||!k.pc)return;try{await k.pc.setLocalDescription(await k.pc.createOffer({iceRestart:true}));send('sdp',{sdp:k.pc.localDescription.toJSON()})}catch(e){console.warn(e)}}
 async function addIce(){const q=c.q.splice(0);for(const i of q)await c.pc.addIceCandidate(i).catch(()=>{})}
 async function onSig(m){
  if(m.from===dev||m.name===me||(m.to&&m.to!==dev))return;
  if(m.t==='ring'){
-  if(!c){c=fresh({id:m.call,peer:m.from,who:m.name,video:m.video,phase:'incoming'});show();status('Cuộc gọi '+label()+' đến…');ring(true)}
+  if(dead.has(m.call))return;
+  if(!c){c=fresh({id:m.call,peer:m.from,who:m.name,video:m.video,phase:'incoming'});show();status('Cuộc gọi '+label()+' đến…');ring(true);notify()}
   else if(c.id!==m.call){ch.send({type:'broadcast',event:'sig',payload:{t:'busy',from:dev,name:me,call:m.call,to:m.from}});return}
   if(c.phase==='incoming'){clearTimeout(c.timeout);c.timeout=setTimeout(()=>finish(),7000)}return}
  if(!c||m.call!==c.id)return;const k=c;
@@ -2784,40 +2808,54 @@ async function onSig(m){
   await pc.setLocalDescription(await pc.createOffer());send('sdp',{sdp:pc.localDescription.toJSON()});k.timeout=setTimeout(()=>hang('Không kết nối được'),30000);
  }else if(m.t==='taken'&&m.win!==dev)finish();
  else if(m.t==='sdp'){
-  if(m.sdp.type==='offer'){const pc=peer();await pc.setRemoteDescription(m.sdp);
+  if(m.sdp.type==='offer'){const pc=k.pc||peer();await pc.setRemoteDescription(m.sdp);
    for(const t of pc.getTransceivers()){t.direction='sendrecv';const tr=k.local.getTracks().find(x=>x.kind===t.receiver.track.kind);if(tr)await t.sender.replaceTrack(tr)}
    await pc.setLocalDescription(await pc.createAnswer());send('sdp',{sdp:pc.localDescription.toJSON()})}
   else await k.pc.setRemoteDescription(m.sdp);
   await addIce()}
  else if(m.t==='ice'){k.q.push(m.ice);if(k.pc&&k.pc.remoteDescription)await addIce()}
- else if(m.t==='state'){k.rcam=m.cam;show()}
+ else if(m.t==='state'){k.rcam=m.cam;k.rmic=m.mic;k.rfx=m.fx;if(k.tick)timeText();show()}
+ else if(m.t==='react')fly(m.e);
  else if((m.t==='reject'||m.t==='busy')&&k.caller&&!k.peer)finish(m.t==='busy'?'Người ấy đang bận':'Người ấy chưa nghe máy được',true);
  else if(m.t==='end')finish('Cuộc gọi đã kết thúc');
 }
-function hang(why){if(!c)return;send('end');finish(why)}
+function hang(why,missed){if(!c)return;send('end');finish(why,missed)}
 function finish(why,missed){
- const k=c;if(!k)return;c=null;ring(false);clearInterval(k.again);clearInterval(k.tick);clearTimeout(k.timeout);clearTimeout(k.lost);
- k.local&&k.local.getTracks().forEach(t=>t.stop());k.pc&&k.pc.close();rv.srcObject=lv.srcObject=null;ui.hidden=true;ui.classList.remove('mini','rcam');
- if(why)toast(why);
+ const k=c;if(!k)return;c=null;dead.add(k.id);ring(false);wake&&wake.release().catch(()=>{});note&&note.close();$q('.lwc-rx').hidden=true;ui.style.cssText='';clearInterval(k.again);clearInterval(k.tick);clearInterval(k.meter);clearTimeout(k.timeout);clearTimeout(k.lost);
+ k.local&&k.local.getTracks().forEach(t=>t.stop());k.pc&&k.pc.close();rv.srcObject=lv.srcObject=null;ui.hidden=true;ui.classList.remove('mini','rcam','swap','talk');
+ if(why)toast(why);if(k.caller&&k.local&&!k.sec&&missed!==undefined)redial(k.video);
  if(k.caller&&k.local){const kind=k.video?'video':'thoại';log(k.sec?`📞 Cuộc gọi ${kind} · ${mmss(k.sec)}`:`📵 Cuộc gọi ${kind} nhỡ`)}
 }
-async function setCam(on){
+async function setCam(on,screen){
+ if(!c||c.busy)return;const k=c;k.busy=true;try{await swapVideo(on,screen)}finally{k.busy=false}}
+async function swapVideo(on,screen){
  const k=c,t=k.pc&&k.pc.getTransceivers().find(x=>x.receiver.track.kind==='video');
  k.local.getVideoTracks().forEach(v=>{v.stop();k.local.removeTrack(v)});
- let v=null;if(on)try{v=(await navigator.mediaDevices.getUserMedia({video:{facingMode:k.face}})).getVideoTracks()[0]}catch(e){mediaErr(e)}
+ let v=null;if(on)try{const d=navigator.mediaDevices;v=(await(screen?d.getDisplayMedia({video:true}):d.getUserMedia({video:{facingMode:k.face}}))).getVideoTracks()[0]}catch(e){if(!screen)mediaErr(e)}
  if(c!==k){v&&v.stop();return}
  if(v){k.local.addTrack(v);k.video=true}
  if(t)await t.sender.replaceTrack(v);
- k.cam=!!v;lv.srcObject=k.local;sendState();show()}
+ k.cam=!!v;k.screen=!!(v&&screen);if(k.screen)v.onended=()=>c===k&&setCam(false);lv.srcObject=k.local;sendState();show()}
 ui.onclick=e=>{
- if(!c)return;if(ui.classList.contains('mini')){ui.classList.remove('mini');return}
+ if(!c)return;if(ui.classList.contains('mini')){if(moved){moved=false;return}ui.classList.remove('mini');ui.style.cssText='';return}
+ if(e.target.matches('video')&&c.cam&&c.rcam&&(e.target===lv)!==ui.classList.contains('swap')){ui.classList.toggle('swap');return}
  const b=e.target.closest('button');if(!b)return;if(b.classList.contains('min')){ui.classList.add('mini');return}
- const a=b.dataset.a;
- if(a==='yes')accept();else if(a==='no'){send('reject');finish()}else if(a==='end')hang();
- else if(a==='mic'){c.mic=!c.mic;c.local&&c.local.getAudioTracks().forEach(t=>t.enabled=c.mic);show()}
+ const a=b.dataset.a,r=b.dataset.r;
+ if(r){fly(r);send('react',{e:r});return}
+ if(a==='react'){$q('.lwc-rx').hidden=!$q('.lwc-rx').hidden;return}
+ if(a==='share'){setCam(!c.screen,true);return}
+ if(a==='yes')accept();else if(a==='nocam')accept(true);else if(a==='fx'){c.fx=((c.fx||0)+1)%FX.length;toast(FX[c.fx][0]);sendState();show()}else if(a==='no'){send('reject');finish()}else if(a==='end')hang();
+ else if(a==='mic'){c.mic=!c.mic;c.local&&c.local.getAudioTracks().forEach(t=>t.enabled=c.mic);sendState();show()}
  else if(a==='cam'&&c.local)setCam(!c.cam);
  else if(a==='flip'&&c.local){c.face=c.face==='user'?'environment':'user';setCam(true)}
 };
+const re=document.createElement('div');re.className='lwc-re';re.hidden=true;re.innerHTML='<span></span><button>Gọi lại</button><button class="x" aria-label="Đóng">✕</button>';document.body.append(re);
+let reT;function redial(video){re.hidden=false;re.firstChild.textContent='Chưa gọi được';clearTimeout(reT);reT=setTimeout(()=>re.hidden=true,15000);
+ re.onclick=e=>{if(!e.target.closest('button'))return;re.hidden=true;if(!e.target.classList.contains('x'))start(video)}}
+let drag,moved=false;
+ui.onpointerdown=e=>{if(!ui.classList.contains('mini'))return;const r=ui.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,l:r.left,t:r.top};moved=false;ui.setPointerCapture(e.pointerId)};
+ui.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;ui.style.right=ui.style.bottom='auto';ui.style.left=Math.max(0,Math.min(innerWidth-140,drag.l+dx))+'px';ui.style.top=Math.max(0,Math.min(innerHeight-190,drag.t+dy))+'px'};
+ui.onpointerup=ui.onpointercancel=()=>drag=null;
 addEventListener('pagehide',()=>c&&hang());
 const load=()=>window.supabase?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.onload=ok;s.onerror=()=>no(new Error('không tải được thư viện'));document.head.append(s)});
 window.lwCall={start,
