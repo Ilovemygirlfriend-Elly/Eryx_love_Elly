@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#fff0f6"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Our World"><script>try{var _s=JSON.parse(localStorage.getItem('lw-settings')||'{}'),_t=_s.theme||'light';if(_t==='auto')_t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=_t}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet"><title>A Little World for You ♡</title>
 <meta name="description" content="A little world made just for you: memories, letters, games and music.">
 <meta property="og:title" content="A Little World for You ♡"><meta property="og:description" content="A little world made just for you: memories, letters, games and music."><meta property="og:type" content="website">
@@ -554,7 +554,124 @@ body.chat-full .season,body.chat-full .cat,body.chat-full .cat-visit,body.chat-f
 
 .ch-info small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 @media(max-width:600px){.ch-btns{gap:0}.ch-btns button{width:32px;height:34px;font-size:17px}.chat-head{gap:8px;padding:10px}.ch-av{width:38px;height:38px}}
-</style></head>
+</style><style id="mobile-layer">
+/* ===== MOBILE LAYER (điện thoại / máy tính bảng) ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+.chat.full .chat-head{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.chat.full .ch-bar{padding-bottom:calc(9px + env(safe-area-inset-bottom,0px))}
+
+/* --- Thanh menu: 1 hàng cuộn ngang, dính trên đầu khi cuộn --- */
+@media(max-width:900px){
+ .topbar{display:contents}
+ .brand{display:block;text-align:center;font-size:20px;line-height:1.25;white-space:normal;padding:2px 8px 10px}
+ .nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;gap:4px;padding:5px;margin:0 0 14px;border-radius:999px;background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid #fff;box-shadow:0 8px 24px #c98aa72b}
+ .nav::-webkit-scrollbar{display:none}
+ .nav button{flex:none;scroll-snap-align:center;min-height:40px;padding:0 15px;font-size:13px;white-space:nowrap}
+ html[data-theme=dark] .nav{border-color:#ffffff14;box-shadow:0 8px 24px #0006}
+ .garland{position:absolute}
+}
+
+@media(max-width:600px){
+ .app{padding:calc(env(safe-area-inset-top,0px) + 50px) 14px calc(104px + env(safe-area-inset-bottom,0px))}
+ .brand{font-size:19px}
+
+ /* chữ & ô nhập: 16px để iOS không tự zoom */
+ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select,.ch-input textarea{font-size:16px}
+
+ /* trang chủ */
+ .hero{min-height:0;padding:30px 20px 26px;border-radius:26px}
+ .hero h1{font-size:clamp(32px,10vw,42px);line-height:1.1}
+ .hero p{font-size:14px;line-height:1.7}
+ .hero-actions .btn{flex:1 1 100%}
+ .hero-art{margin-top:22px}
+ .big-heart{width:150px;height:150px}.big-heart span{font-size:66px}
+ .hero:after{font-size:200px;bottom:-80px}
+ .eyebrow{font-size:11px;letter-spacing:1.2px;line-height:1.5}
+ .section{padding-top:20px}
+ .section-head{margin:4px 0 18px}
+ .section-head h2{font-size:26px;line-height:1.2}
+ .section-head p{font-size:13px;line-height:1.55}
+ .card{padding:17px;border-radius:20px}
+ .quizbox,.secret{padding:22px 18px}
+ .grid,.tg-grid,.dash,.game-wrap{gap:14px}
+
+ /* nút bấm đủ lớn cho ngón tay */
+ .btn{min-height:46px}
+ .small-btn{min-height:40px;padding:10px 14px}
+ .round{width:42px;height:42px}
+ .chip{min-height:36px}
+ .answer{min-height:50px;font-size:15px;padding:12px}
+ .seg button{min-height:38px}
+
+ /* kỷ niệm / thư / ước nguyện */
+ .memory-photo{height:min(62vw,260px)}
+ .memory-tools{width:100%;margin-top:12px}
+ .memory-tools>*{flex:1 1 auto;text-align:center}
+ .memory-grid.timeline{padding-left:22px}.tl-dot{left:-22px}.tl-head{font-size:18px}
+ .mem-tools2 .seg{min-width:0;width:100%}
+ .letter-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+ .envelope{min-height:140px;padding:14px 10px}.env{font-size:40px}
+ .wish-wall{gap:11px}.wish{min-height:112px}
+ .secret input{width:100%;margin:10px 0}
+ .letter-paper{padding:20px 18px}
+
+ /* trò chơi */
+ .game-panel{min-height:0}
+ .heart-field{gap:10px}
+ .heart-target{width:54px;height:54px}
+
+ /* nhạc */
+ .player{grid-template-columns:1fr;text-align:center}
+ .album{margin:auto}
+ .track-controls{justify-content:center;flex-wrap:wrap}
+ .track-row{padding:12px 6px}
+ #spotifyInput{min-width:0!important;flex:1 1 100%!important}
+
+ /* cùng nhau */
+ .mood-pick{gap:6px}
+ .bk-add .btn{min-width:48px}
+
+ /* cửa sổ popup → bảng trượt từ dưới lên */
+ .modal{place-items:end center;padding:0}
+ .modal-box{width:100%;max-height:88vh;max-height:88dvh;border-radius:26px 26px 0 0;padding:26px 20px calc(24px + env(safe-area-inset-bottom,0px));animation:sheetUp .35s var(--ease)}
+ .modal-box h3{font-size:22px;padding-right:36px}
+ .modal-copy{font-size:15px}
+ .close{width:40px;height:40px;right:12px;top:12px}
+ @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+
+ /* ảnh polaroid */
+ .polaroid-ov{padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+ .polaroid{width:min(340px,86vw)}
+ .polaroid-x{right:-8px;top:-8px;width:40px;height:40px}
+ .polaroid-cap b{font-size:26px}
+
+ /* nút cố định: tránh tai thỏ / thanh vuốt */
+ .cog{left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:50px;height:50px}
+ .settings{left:12px;right:12px;width:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 100px);max-height:calc(100dvh - 96px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+ .st-x{width:38px;height:38px}
+ .sw{min-height:44px}
+ .st-sel,.st-in{min-height:44px}
+ .theme-player{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+ .theme-player.open,.theme-player.main.open{width:min(330px,calc(100vw - 24px))}
+ .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);text-align:center;border-radius:18px;line-height:1.4}
+
+ /* chat */
+ .ch-btns button{width:34px;height:40px}
+ .ch-ib{width:40px;height:40px}
+ .cm-bub{font-size:16px}
+ .ce-grid button{font-size:25px;padding:6px 0}
+}
+
+/* Thiết bị cảm ứng: bỏ hiệu ứng hover bị "kẹt" sau khi chạm */
+@media(hover:none){
+ .envelope:hover{transform:none;box-shadow:none}
+ .envelope:hover:before{transform:none;opacity:.55}
+ .envelope:hover .env,.wish:hover,.memory:hover .memory-photo img,.round:hover,.nav button:hover,.answer:hover,.heart-target:hover:not(:disabled){transform:none}
+ .envelope:active,.wish:active,.answer:active,.memory-photo:active{transform:scale(.97)}
+}
+</style>
+</head>
 <body>
 <div class="ambient" id="ambient"></div>
 <div class="intro" id="intro"><div class="intro-card"><div class="intro-bow">🎀</div><div class="eyebrow">MÓN QUÀ MÀ TUI ĐÃ HỨAAAAA</div><h1 id="introName">Em <em>Nhí Nguyễn</em></h1><p>Đây sẽ là một trang web không gian riêng của chị và em để chúng mình theo dõi lại hành trình và liên tục update cho mối tình này ạ.</p><button class="btn" onclick="enterWorld()">Xin mời vào Ạaaaa ♡</button></div></div>
@@ -2881,5 +2998,14 @@ window.lwCall={start,
  leave(){window.lwCallArgs=null;hang();ch&&sb.removeChannel(ch);ch=null;ready=false}};
 if(window.lwCallArgs)window.lwCall.join(...window.lwCallArgs);
 })();
+</script>
+<script>
+/* Giữ nút trang đang chọn nằm giữa thanh menu cuộn ngang */
+(function(){var n=document.getElementById('nav');if(!n)return;
+function c(){var b=n.querySelector('button.active');if(!b||n.scrollWidth<=n.clientWidth+2)return;
+var l=n.scrollLeft+b.getBoundingClientRect().left-n.getBoundingClientRect().left-(n.clientWidth-b.offsetWidth)/2;
+n.scrollTo({left:l,behavior:'smooth'})}
+new MutationObserver(c).observe(n,{subtree:true,attributes:true,attributeFilter:['class']});
+addEventListener('load',c)})();
 </script>
 </body></html>
