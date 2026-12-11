@@ -1774,7 +1774,7 @@ window.LWV=(()=>{
  /* ---------- shell ---------- */
  wrap.innerHTML=`<div class="chat" id="chat">
   <div class="chat-head"><div class="ch-av" id="chAv">💗</div><div class="ch-info"><b id="chName">Phòng chat bí mật</b><small id="chStatus"></small></div>
-   <div class="ch-btns"><button type="button" data-call="audio" title="Gọi thoại">📞</button><button type="button" data-call="video" title="Gọi video">📹</button><button type="button" data-p="search" title="Tìm kiếm">🔎</button><button type="button" data-p="pins" title="Tin nhắn đã ghim">📌<i id="chPinN" hidden></i></button><button type="button" data-p="media" title="Ảnh, video & tệp">🖼️</button><button type="button" id="chMore" title="Tùy chọn">⋯</button><button type="button" id="chFull" title="Toàn màn hình">⛶</button></div></div>
+   <div class="ch-btns"><button type="button" id="chBell" title="Bật báo cuộc gọi" hidden>🔔</button><button type="button" data-call="audio" title="Gọi thoại">📞</button><button type="button" data-call="video" title="Gọi video">📹</button><button type="button" data-p="search" title="Tìm kiếm">🔎</button><button type="button" data-p="pins" title="Tin nhắn đã ghim">📌<i id="chPinN" hidden></i></button><button type="button" data-p="media" title="Ảnh, video & tệp">🖼️</button><button type="button" id="chMore" title="Tùy chọn">⋯</button><button type="button" id="chFull" title="Toàn màn hình">⛶</button></div></div>
   <div class="ch-pinbar" id="chPinBar" hidden><span>📌</span><div><b></b><small></small></div></div>
   <div class="ch-body" id="chBody"><div class="ch-old" id="chOld"></div><div id="chList"></div><div class="cm theirs ch-typing" id="chTyping" hidden><div class="cm-av"></div><div class="cm-col"><div class="cm-bub"><i></i><i></i><i></i></div></div></div></div>
   <button type="button" class="ch-down" id="chDown" hidden>⬇️ <span></span></button>
@@ -2761,7 +2761,8 @@ async function start(video){
  document.querySelectorAll('audio,video:not(.lwc video)').forEach(e=>e.pause());
  try{const s=await media(video);if(c!==k){s.getTracks().forEach(t=>t.stop());return}attach(s)}catch(e){mediaErr(e);return finish()}
  show();status('Đang đổ chuông…');ring(true);
- const call=()=>send('ring',{video});call();k.again=setInterval(call,2000);k.timeout=setTimeout(()=>hang('Không ai nghe máy',true),40000);
+ sb.functions.invoke('ring',{body:{from:me,video}}).catch(()=>{});
+ const call=()=>send('ring',{video});call();k.again=setInterval(call,2000);k.timeout=setTimeout(()=>hang('Không ai nghe máy',true),60000);
 }
 async function accept(noCam){
  const k=c;ring(false);k.phase='connecting';clearTimeout(k.timeout);show();status('Đang kết nối…');
@@ -2858,9 +2859,25 @@ ui.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag
 ui.onpointerup=ui.onpointercancel=()=>drag=null;
 addEventListener('pagehide',()=>c&&hang());
 const load=()=>window.supabase?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.onload=ok;s.onerror=()=>no(new Error('không tải được thư viện'));document.head.append(s)});
+const VAPID='BOy10BKvb73o55cRmMmqAGdGppNEG5LrZcgTqmZH3i-Psmd0oG8uVnvs7pY7S-FpWW5aHb0Q0uklTDsttNbIB9o';
+const canPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+async function enablePush(ask){
+ const bell=document.getElementById('chBell');if(!bell)return;
+ if(!canPush()){bell.hidden=false;bell.onclick=()=>toast('iPhone: Chia sẻ → Thêm vào MH chính, rồi mở từ đó nha');return}
+ bell.hidden=false;bell.onclick=()=>enablePush(true);
+ try{
+  if(ask&&await Notification.requestPermission()!=='granted'){toast('Bạn chưa cho phép thông báo');return}
+  if(Notification.permission!=='granted')return;
+  await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready;
+  const key=Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  const {error}=await sb.rpc('save_push',{p_name:me,p_sub:sub.toJSON()});if(error)throw error;
+  bell.hidden=true;if(ask)toast('Đã bật báo cuộc gọi 🔔');
+ }catch(e){console.warn('push',e);if(ask)toast('Chưa bật được thông báo: '+e.message)}
+}
 window.lwCall={start,
  async join(name,logger){me=name;log=logger;if(ch)return;try{await load();sb=sb||window.supabase.createClient(CONFIG.supabase.url,CONFIG.supabase.anonKey,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'lw-call'}});
-  ch=sb.channel('lw-call',{config:{broadcast:{self:false}}});ch.on('broadcast',{event:'sig'},p=>onSig(p.payload).catch(e=>{console.warn('call',e);hang('Lỗi cuộc gọi')})).subscribe(s=>ready=s==='SUBSCRIBED')}catch(e){console.warn('call',e);toast('Chưa bật được tính năng gọi: '+e.message)}},
+  ch=sb.channel('lw-call',{config:{broadcast:{self:false}}});ch.on('broadcast',{event:'sig'},p=>onSig(p.payload).catch(e=>{console.warn('call',e);hang('Lỗi cuộc gọi')})).subscribe(s=>ready=s==='SUBSCRIBED');enablePush()}catch(e){console.warn('call',e);toast('Chưa bật được tính năng gọi: '+e.message)}},
  leave(){window.lwCallArgs=null;hang();ch&&sb.removeChannel(ch);ch=null;ready=false}};
 if(window.lwCallArgs)window.lwCall.join(...window.lwCallArgs);
 })();
