@@ -730,6 +730,7 @@ body{-webkit-tap-highlight-color:transparent}
  <div class="st-row"><label>Âm lượng cả trang <span id="mvVal">100%</span></label><div class="st-vol"><button class="round" id="mvMute" aria-label="Tắt tiếng">🔊</button><input type="range" class="vol" id="mvRange" min="0" max="100" value="100"></div><small>Chỉnh nhạc nền và danh sách nhạc. Spotify thì chỉnh trong ô Spotify nha.</small></div>
  <div class="st-row"><label>Hẹn giờ tắt nhạc</label><div class="seg" id="segSleep"><button data-v="0">Tắt</button><button data-v="15">15p</button><button data-v="30">30p</button><button data-v="60">60p</button></div><small id="sleepInfo"></small></div>
  <div class="st-row"><label>Hiệu ứng</label>
+  <label class="sw"><span>👀 Cho chủ trang thấy mình đang online</span><input type="checkbox" id="stLive"></label>
   <label class="sw"><span>☁️ Mây, tim, sao bay bay</span><input type="checkbox" id="stDeco"></label>
   <label class="sw"><span>❄️ Hạt rơi (tuyết, lá, hoa, confetti…)</span><input type="checkbox" id="stFall"></label>
   <label class="sw"><span>🐱 Mèo con</span><input type="checkbox" id="stCats"></label>
@@ -2578,7 +2579,7 @@ ${p&&p.items.length?`<div class="stks-grid">${p.items.map(s=>`<span><img src="${
 
 /* ===== SETTINGS (cog wheel): theme, page volume, sleep timer, effects, text size ===== */
 (()=>{
- const KEY='lw-settings',DEF={theme:'light',master:1,deco:true,fall:true,cats:true,cursor:true,calm:false,size:1,season:'auto'};
+ const KEY='lw-settings',DEF={theme:'light',master:1,deco:true,live:true,fall:true,cats:true,cursor:true,calm:false,size:1,season:'auto'};
  let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
  const q=id=>document.getElementById(id),root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)'),meta=document.querySelector('meta[name=theme-color]');
@@ -2625,7 +2626,7 @@ ${p&&p.items.length?`<div class="stks-grid">${p.items.map(s=>`<span><img src="${
  const markSize=seg('segSize',()=>S.size,v=>{S.size=+v;applySize();save()});
 
  /* effect switches */
- const FX=[['stDeco','deco','no-deco',true],['stFall','fall','no-fall',true],['stCats','cats','no-cats',true],['stCursor','cursor','no-cursor',true],['stCalm','calm','calm',false]];
+ const FX=[['stLive','live','no-live',true],['stDeco','deco','no-deco',true],['stFall','fall','no-fall',true],['stCats','cats','no-cats',true],['stCursor','cursor','no-cursor',true],['stCalm','calm','calm',false]];
  const applyFx=()=>FX.forEach(([id,k,cls,on])=>{const el=q(id);el.checked=!!S[k];root.classList.toggle(cls,on?!S[k]:!!S[k])});
  FX.forEach(([id,k])=>{q(id).onchange=e=>{S[k]=e.target.checked;applyFx();save()}});
 
@@ -3062,6 +3063,104 @@ if(!fine)return;
 let t=0,f=0,px=0,py=0;
 const look=()=>{f=0;document.querySelectorAll('.cat:not(.nap-cat) .eyes').forEach(g=>{const r=g.ownerSVGElement.getBoundingClientRect();if(!r.width)return;const dx=px-(r.left+r.width/2),dy=py-(r.top+r.height*.45),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/200)*2.2;g.style.transform=`translate(${dx/d*k}px,${dy/d*k*.7}px)`})};
 addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;if(!f)f=requestAnimationFrame(look);const n=performance.now();if(n-t<90)return;t=n;const s=document.createElement('i');s.className='lx-trail';s.textContent=['✦','♡','✧'][Math.random()*3|0];s.style.cssText=`left:${px}px;top:${py}px;--dx:${(Math.random()-.5)*30}px`;document.body.append(s);setTimeout(()=>s.remove(),900)},{passive:true});
+})();
+</script>
+<style id="live-watch">
+.lww{position:fixed;inset:0;z-index:300;display:none;place-items:center;padding:14px;background:#2a1a2466;backdrop-filter:blur(8px)}
+.lww.open{display:grid}.lww.open .lww-box{animation:lxPop .35s var(--spring)}
+.lww-box{width:min(560px,100%);max-height:88vh;display:flex;flex-direction:column;background:var(--cream);color:var(--ink);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden}
+.lww-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px dashed var(--line)}.lww-h b{font-size:18px}
+.lww-pill{margin-left:auto;display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;background:var(--pink2);color:var(--rose);font-weight:700;font-size:13px}
+.lww-pill i{width:8px;height:8px;border-radius:50%;background:#9aa;transition:background .3s}.lww-pill.live i{background:#4cd08a;animation:lwwPing 1.6s infinite}
+@keyframes lwwPing{0%{box-shadow:0 0 0 0 #4cd08a99}70%,100%{box-shadow:0 0 0 8px #4cd08a00}}
+.lww-x{width:34px;height:34px;border-radius:50%;border:0;background:var(--pink2);color:var(--rose);font-size:20px;cursor:pointer}
+.lww-body{overflow:auto;padding:14px 16px 18px;display:grid;gap:12px}
+.lww-note{font-size:12.5px;color:var(--muted);margin:0}.lww-sec{margin:4px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lww-v{display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--pink2) 30%,transparent);animation:lxCard .4s var(--ease) backwards}
+.lww-av{width:42px;height:42px;flex:none;display:grid;place-items:center;font-size:22px;border-radius:14px;background:var(--pink2)}
+.lww-m{min-width:0;flex:1}.lww-n{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.lww-n b{font-size:15px}
+.lww-chip{padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700}
+.lww-chip.on{background:#d9f7e6;color:#1e8a52}.lww-chip.idle{background:#fff1c9;color:#a0710a}.lww-chip.away{background:#e9e4f7;color:#6b57b0}
+.lww-tab{margin-top:4px;font-size:13.5px;font-weight:600;color:var(--rose)}.lww-tab small{font-weight:500;color:var(--muted)}
+.lww-log{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:3px;font-size:12.5px;color:var(--muted)}.lww-log time{color:var(--pink);font-weight:600;margin-right:6px}
+.lww-gone{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:14px;border:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.lww-empty{text-align:center;padding:26px 10px;color:var(--muted)}
+</style>
+<script>
+(()=>{
+if(typeof CONFIG==='undefined'||!CONFIG.supabase||!CONFIG.supabase.url||!CONFIG.supabase.anonKey)return;
+const CF=CONFIG.supabase,ROOM='lw-live-v1',SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
+/* watch password (PBKDF2 hash). To change it, run lwWatchHash('mật khẩu mới') in the console and paste the result here. */
+const WATCH={salt:'ucVQnjYW4e3nDBxcgcc6hA==',hash:'4AUAcir0Cgs3vNeK2YPOjL1Ge9qmtWiKTe/G3fymrd0=',it:150000};
+const $=id=>document.getElementById(id),ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TE=new TextEncoder(),b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const derive=async(pw,salt,it)=>b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(salt),iterations:it,hash:'SHA-256'},await crypto.subtle.importKey('raw',TE.encode(pw),'PBKDF2',false,['deriveBits']),256));
+window.lwWatchHash=async pw=>{const s=b64(crypto.getRandomValues(new Uint8Array(16))),o={salt:s,hash:await derive(pw,s,150000),it:150000};console.log('Dán vào const WATCH=... trong index.html:\nconst WATCH='+JSON.stringify(o)+';');return o};
+const isWatch=async pw=>{try{return await derive(pw,WATCH.salt,WATCH.it)===WATCH.hash}catch{return false}};
+
+/* ---- realtime presence channel (shared by visitors and the watcher) ---- */
+let vid=ls('lw-vid');if(!vid){vid=Math.random().toString(36).slice(2,6);ls('lw-vid',vid)}
+const KEY=vid+'.'+Math.random().toString(36).slice(2,5);
+let sbp=null,client=null,ch=null,chp=null,status='',tracking=false,onState=()=>{};
+const sdk=()=>sbp||(sbp=new Promise((ok,no)=>{if(window.supabase&&supabase.createClient)return ok(supabase);const s=document.createElement('script');s.src=SDK;s.onload=()=>window.supabase?ok(supabase):no(new Error('sdk'));s.onerror=()=>no(new Error('sdk'));document.head.append(s)}));
+const open=()=>chp||(chp=sdk().then(S=>{
+ client=S.createClient(CF.url,CF.anonKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:5}}});
+ ch=client.channel(ROOM,{config:{presence:{key:KEY}}});
+ ch.on('presence',{event:'sync'},()=>onState());
+ ch.on('presence',{event:'leave'},({key,leftPresences})=>{setTimeout(()=>{if(key!==KEY&&!ch.presenceState()[key])(leftPresences||[]).slice(-1).forEach(m=>{gone.unshift({n:m.n,tab:m.tab,t:Date.now(),t0:m.t0});gone.length=Math.min(gone.length,8)});onState()},400)});
+ return new Promise(r=>ch.subscribe(s=>{status=s;if(s==='SUBSCRIBED'){if(tracking)send();r(ch)}onState()}));
+}).catch(e=>{chp=null;throw e}));
+const gone=[];
+
+/* ---- visitor side: what tab / what they're doing ---- */
+const TL={};document.querySelectorAll('#nav button[data-page]').forEach(b=>TL[b.dataset.page]=b.childNodes[0].textContent.trim());
+const me={tab:(document.querySelector('.section.active')||{}).id||'home',st:'on',d:innerWidth<700?'m':'d',t0:Date.now(),l:[]};
+const owner=()=>{try{if(sessionStorage.getItem('lw-admin')==='1')return true}catch{}return(+ls('lw-admin-until')||0)>Date.now()||ls('lw-owner')==='1'};
+const enabled=()=>!owner()&&!document.documentElement.classList.contains('no-live');
+const name=()=>{try{const n=typeof LW!=='undefined'&&LW.me&&LW.me();if(n&&String(n).trim())return String(n).trim().slice(0,24)}catch{}return'Khách '+vid};
+let pt;const push=f=>{clearTimeout(pt);pt=setTimeout(send,f?0:700)};
+const send=()=>{if(!tracking||!ch||status!=='SUBSCRIBED'||!enabled())return;ch.track({n:name(),tab:me.tab,st:me.st,d:me.d,t0:me.t0,l:me.l,u:Date.now()}).catch(()=>{})};
+const note=t=>{if(!tracking)return;me.l.unshift([Date.now(),String(t).slice(0,60)]);me.l.length=Math.min(me.l.length,6);push()};
+const start=()=>{if(tracking||!enabled())return;tracking=true;note('vừa mở trang');open().catch(()=>{tracking=false})};
+const stop=()=>{tracking=false;if(ch&&ch.untrack)ch.untrack().catch(()=>{})};
+const setTab=id=>{if(me.tab!==id){me.tab=id;note('sang tab “'+(TL[id]||id)+'”')}};
+try{const o=window.showPage;if(typeof o==='function')window.showPage=function(id){const r=o.apply(this,arguments);try{setTab(id)}catch{}return r}}catch{}
+try{const o=window.enterWorld;if(typeof o==='function')window.enterWorld=function(){const r=o.apply(this,arguments);try{note('vào thế giới nhỏ 🌸')}catch{}return r}}catch{}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('button,a,[role=button],.envelope,.memory,.answer,.heart-target,.wish,.track-row,.card[onclick]');if(!el||el.closest('#nav,#lwWatch,#settingsPanel'))return;const t=(el.getAttribute('aria-label')||el.title||el.innerText||'').replace(/\s+/g,' ').trim().slice(0,32);if(t)note('bấm “'+t+'”')},true);
+document.addEventListener('play',e=>{if(e.target.tagName==='AUDIO')note('🎵 nghe '+String((($('trackName')||{}).textContent)||'nhạc').slice(0,32))},true);
+const setSt=s=>{if(me.st!==s){me.st=s;push()}};let idle;
+const bump=()=>{clearTimeout(idle);if(me.st==='idle')setSt('on');idle=setTimeout(()=>{if(!document.hidden)setSt('idle')},60000)};
+['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,bump,{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{setSt(document.hidden?'away':'on');if(!document.hidden)bump()});
+addEventListener('pagehide',()=>{if(ch&&ch.untrack)ch.untrack().catch(()=>{})});addEventListener('pageshow',e=>{if(e.persisted&&tracking)push(true)});
+new MutationObserver(()=>enabled()?start():stop()).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+addEventListener('load',()=>setTimeout(()=>{if(enabled())start()},800));
+
+/* ---- watcher: second password in the admin login opens the live panel ---- */
+let panel=null,tick=null,passthru=false;
+const ago=ms=>{const s=Math.max(0,Math.round(ms/1e3));return s<5?'vừa xong':s<60?s+' giây':s<3600?Math.floor(s/60)+' phút':Math.floor(s/3600)+' giờ '+Math.floor(s%3600/60)+'p'};
+const ST={on:['on','đang xem'],idle:['idle','đứng yên'],away:['away','ở tab khác']};
+const render=()=>{if(!panel)return;const state=ch?ch.presenceState():{},now=Date.now();
+ const rows=Object.entries(state).filter(([k])=>k!==KEY).map(([k,a])=>a[a.length-1]).filter(m=>m&&m.n!=null).sort((a,b)=>(+a.t0||0)-(+b.t0||0));
+ $('lwwCount').textContent=rows.length;$('lwwPill').classList.toggle('live',status==='SUBSCRIBED');
+ $('lwwConn').textContent=status==='SUBSCRIBED'?'Đang trực tiếp. Cập nhật ngay khi có ai làm gì đó ♡':status?'Đang kết nối lại…':'Đang kết nối…';
+ $('lwwList').innerHTML=rows.length?rows.map(m=>{const s=ST[m.st]||ST.on,log=(Array.isArray(m.l)?m.l:[]).slice(0,6).map(x=>`<li><time>${esc(ago(now-(+x[0]||now)))}</time>${esc(x[1])}</li>`).join('');
+  return `<div class="lww-v"><div class="lww-av">${m.d==='m'?'📱':'💻'}</div><div class="lww-m"><div class="lww-n"><b>${esc(m.n)}</b><span class="lww-chip ${s[0]}">${s[1]}</span></div><div class="lww-tab">📍 ${esc(TL[m.tab]||m.tab)} <small>· đã ở trang ${esc(ago(now-(+m.t0||now)))}</small></div><ul class="lww-log">${log}</ul></div></div>`}).join(''):'<div class="lww-empty">Chưa có ai đang online 🌙<br><small>Khi có người mở trang, họ sẽ hiện ở đây.</small></div>';
+ $('lwwGoneH').hidden=$('lwwGone').hidden=!gone.length;
+ $('lwwGone').innerHTML=gone.map(g=>`<div class="lww-gone"><span>${esc(g.n)} · ${esc(TL[g.tab]||g.tab)}</span><span>${esc(ago(now-g.t))} trước</span></div>`).join('')};
+const build=()=>{if(panel)return;panel=document.createElement('div');panel.id='lwWatch';panel.className='lww';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Ai đang online');
+ panel.innerHTML='<div class="lww-box"><div class="lww-h"><b>👀 Ai đang ở đây</b><span class="lww-pill" id="lwwPill"><i></i><span><span id="lwwCount">0</span> online</span></span><button class="lww-x" id="lwwX" aria-label="Đóng">×</button></div><div class="lww-body"><p class="lww-note" id="lwwConn"></p><div id="lwwList" style="display:grid;gap:12px"></div><h4 class="lww-sec" id="lwwGoneH" hidden>Vừa rời đi</h4><div id="lwwGone" style="display:grid;gap:8px" hidden></div></div></div>';
+ document.body.append(panel);$('lwwX').onclick=closeWatch;panel.onclick=e=>{if(e.target===panel)closeWatch()};addEventListener('keydown',e=>{if(e.key==='Escape')closeWatch()})};
+const closeWatch=()=>{if(!panel)return;panel.classList.remove('open');clearInterval(tick);onState=()=>{}};
+const openWatch=()=>{build();ls('lw-owner','1');stop();panel.classList.add('open');onState=render;render();clearInterval(tick);tick=setInterval(render,1000);
+ open().then(render).catch(()=>{$('lwwConn').textContent='Chưa kết nối được. Kiểm tra mạng và bật Realtime trong Supabase nha.'})};
+window.lwOpenWatch=openWatch;
+const gate=async(e,redo)=>{if(passthru)return;const p=$('adP');if(!p||!p.value)return;e.stopImmediatePropagation();e.preventDefault();
+ if(await isWatch(p.value)){p.value='';if(typeof closeModal==='function')closeModal();openWatch();return}
+ passthru=true;try{redo()}finally{passthru=false}};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#adGo'))gate(e,()=>$('adGo')&&$('adGo').click())},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='adP')gate(e,()=>$('adGo')&&$('adGo').click())},true);
 })();
 </script>
 </body></html>
