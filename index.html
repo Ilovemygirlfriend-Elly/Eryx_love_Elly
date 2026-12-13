@@ -731,6 +731,7 @@ body{-webkit-tap-highlight-color:transparent}
  <div class="st-row"><label>Hẹn giờ tắt nhạc</label><div class="seg" id="segSleep"><button data-v="0">Tắt</button><button data-v="15">15p</button><button data-v="30">30p</button><button data-v="60">60p</button></div><small id="sleepInfo"></small></div>
  <div class="st-row"><label>Hiệu ứng</label>
   <label class="sw"><span>☁️ Mây, tim, sao bay bay</span><input type="checkbox" id="stDeco"></label>
+  <label class="sw"><span>❄️ Hạt rơi (tuyết, lá, hoa, confetti…)</span><input type="checkbox" id="stFall"></label>
   <label class="sw"><span>🐱 Mèo con</span><input type="checkbox" id="stCats"></label>
   <label class="sw"><span>✨ Lấp lánh khi chạm</span><input type="checkbox" id="stCursor"></label>
   <label class="sw"><span>🧘 Giảm chuyển động</span><input type="checkbox" id="stCalm"></label>
@@ -2577,7 +2578,7 @@ ${p&&p.items.length?`<div class="stks-grid">${p.items.map(s=>`<span><img src="${
 
 /* ===== SETTINGS (cog wheel): theme, page volume, sleep timer, effects, text size ===== */
 (()=>{
- const KEY='lw-settings',DEF={theme:'light',master:1,deco:true,cats:true,cursor:true,calm:false,size:1,season:'auto'};
+ const KEY='lw-settings',DEF={theme:'light',master:1,deco:true,fall:true,cats:true,cursor:true,calm:false,size:1,season:'auto'};
  let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
  const q=id=>document.getElementById(id),root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)'),meta=document.querySelector('meta[name=theme-color]');
@@ -2624,7 +2625,7 @@ ${p&&p.items.length?`<div class="stks-grid">${p.items.map(s=>`<span><img src="${
  const markSize=seg('segSize',()=>S.size,v=>{S.size=+v;applySize();save()});
 
  /* effect switches */
- const FX=[['stDeco','deco','no-deco',true],['stCats','cats','no-cats',true],['stCursor','cursor','no-cursor',true],['stCalm','calm','calm',false]];
+ const FX=[['stDeco','deco','no-deco',true],['stFall','fall','no-fall',true],['stCats','cats','no-cats',true],['stCursor','cursor','no-cursor',true],['stCalm','calm','calm',false]];
  const applyFx=()=>FX.forEach(([id,k,cls,on])=>{const el=q(id);el.checked=!!S[k];root.classList.toggle(cls,on?!S[k]:!!S[k])});
  FX.forEach(([id,k])=>{q(id).onchange=e=>{S[k]=e.target.checked;applyFx();save()}});
 
@@ -3011,6 +3012,7 @@ addEventListener('load',c)})();
 
 <style id="lively">
 /* ===== LIVELY LAYER + CAT FIX ===== */
+html.no-fall .season,html.no-fall .rain,html.no-fall .conf{display:none!important}
 .cat svg{overflow:visible}.cat .eyes{transition:transform .15s ease-out}
 .cat-inner{transform-origin:50% 100%}
 @media(max-width:900px){.cat-bar{top:12px;bottom:auto;left:auto;right:14px;width:52px}.cat-bar .cat-say{left:auto;right:62%;bottom:70%;transform-origin:100% 100%}.cat-bar .cat-say:after{left:auto;right:10px}}
