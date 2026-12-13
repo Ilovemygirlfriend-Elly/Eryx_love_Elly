@@ -130,7 +130,7 @@ input:focus,textarea:focus{border-color:#f2a2c2!important;box-shadow:0 0 0 4px #
 .cat{cursor:pointer;pointer-events:auto;filter:drop-shadow(0 6px 8px #d98aa933)}
 .cat-say{position:absolute;pointer-events:none;background:#fff;border:1px solid #f3d3e1;color:#a55f82;font:700 12px 'DM Sans',sans-serif;padding:6px 11px;border-radius:14px;white-space:nowrap;box-shadow:0 6px 16px #d79ab62e;transform:scale(0);transition:transform .45s var(--spring) .3s;z-index:2}
 .cat-say:after{content:'';position:absolute;bottom:-5px;width:9px;height:9px;background:#fff;border-right:1px solid #f3d3e1;border-bottom:1px solid #f3d3e1;transform:rotate(45deg)}
-.cat-bar{position:absolute;left:46%;bottom:calc(100% - 8px);width:78px;transform:translateY(60%) scale(.8);opacity:0;transition:transform .7s var(--spring),opacity .4s}.cat-bar.up{transform:none;opacity:1}
+.cat-bar{position:absolute;left:46%;bottom:calc(100% - 8px);width:78px;transform:translateY(60%) scale(.8);opacity:0;transition:transform .7s var(--spring),opacity .4s}.cat-bar.is-up{transform:none;opacity:1}
 .cat-bar .cat-say{left:88%;bottom:62%;transform-origin:0 100%}.cat-bar .cat-say:after{left:10px}.cat-bar.talk .cat-say{transform:scale(1)}
 .cat-visit{position:fixed;bottom:0;width:104px;z-index:30;transform:translateY(112%);transition:transform .75s var(--spring)}.cat-visit.show{transform:translateY(30%)}
 .cat-visit .cat-say{left:50%;bottom:100%;margin-bottom:2px;transform:translateX(-50%) scale(0);transform-origin:50% 100%}.cat-visit .cat-say:after{left:50%;margin-left:-5px}.cat-visit.show .cat-say{transform:translateX(-50%) scale(1)}
@@ -989,10 +989,10 @@ const _rw=revealWish;revealWish=function(i){const el=$('wishWall').children[i];i
  const pet=el=>{el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop','joy');say(el,rnd(['purrrr…','mrrp!','nya~','♡ ♡ ♡','*happy wiggle*']),2000);burst(...center(el),8,70);setTimeout(()=>el.classList.remove('joy'),1600)};
  // cat on the nav bar (only at the top of the page)
  const bar=make('cat-bar',document.querySelector('.topbar'));
- const sync=()=>bar.classList.toggle('up',$('intro').classList.contains('hide')&&scrollY<30);
+ const sync=()=>bar.classList.toggle('is-up',$('intro').classList.contains('hide')&&scrollY<30);
  addEventListener('scroll',sync,{passive:true});
  const _e3=enterWorld;enterWorld=function(){_e3();setTimeout(()=>{sync();setTimeout(()=>say(bar,'hi hi! ♡',3000),900)},900)};
- setInterval(()=>{if(bar.classList.contains('up')&&!document.hidden)say(bar,rnd(lines))},19000);
+ setInterval(()=>{if(bar.classList.contains('is-up')&&!document.hidden)say(bar,rnd(lines))},19000);
  // cat that peeks up from the bottom of the screen at random
  const v=make('cat-visit',document.body);
  const visit=()=>{if(!document.hidden&&!REDUCE&&$('intro').classList.contains('hide')&&!$('modal').classList.contains('show')){v.style.left=Math.max(8,Math.random()*(innerWidth-130))+'px';v.querySelector('.cat-say').textContent=rnd(lines);v.classList.add('show');setTimeout(()=>v.classList.remove('show'),4200)}setTimeout(visit,14000+Math.random()*16000)};
@@ -3007,5 +3007,59 @@ var l=n.scrollLeft+b.getBoundingClientRect().left-n.getBoundingClientRect().left
 n.scrollTo({left:l,behavior:'smooth'})}
 new MutationObserver(c).observe(n,{subtree:true,attributes:true,attributeFilter:['class']});
 addEventListener('load',c)})();
+</script>
+
+<style id="lively">
+/* ===== LIVELY LAYER + CAT FIX ===== */
+.cat svg{overflow:visible}.cat .eyes{transition:transform .15s ease-out}
+.cat-inner{transform-origin:50% 100%}
+@media(max-width:900px){.cat-bar{top:12px;bottom:auto;left:auto;right:14px;width:52px}.cat-bar .cat-say{left:auto;right:62%;bottom:70%;transform-origin:100% 100%}.cat-bar .cat-say:after{left:auto;right:10px}}
+.lx-trail{position:fixed;z-index:40;pointer-events:none;font-style:normal;font-size:13px;color:#f58fb6;margin:-8px 0 0 -6px;animation:lxTrail .9s ease-out forwards}
+@keyframes lxTrail{to{transform:translate(var(--dx),-30px) scale(.3) rotate(40deg);opacity:0}}
+@keyframes lxCard{from{opacity:0;transform:translateY(22px) scale(.96)}}
+@keyframes lxBreathe{50%{transform:scale(1,1.04)}}
+@keyframes lxGlow{50%{box-shadow:0 10px 34px #f58fb6aa,0 0 0 8px #f58fb61f}}
+@keyframes lxFloat{50%{transform:translateY(-6px) rotate(-4deg)}}
+@keyframes lxTwinkle{50%{transform:scale(1.25) rotate(12deg)}}
+@keyframes lxStripes{to{background-position:28px 0,0 0}}
+@keyframes lxPop{from{transform:scale(.85)}}
+@keyframes lxWiggle{25%{transform:rotate(-10deg) scale(1.12)}75%{transform:rotate(10deg) scale(1.12)}}
+@keyframes lxBeat{50%{transform:scale(1.28)}}
+.btn,.small-btn,.answer,.round{transition:transform .25s var(--spring),box-shadow .25s,background .2s,color .2s}
+.btn:hover{transform:translateY(-3px) scale(1.04)}
+.btn:active,.small-btn:active,.answer:active,.round:active{transform:scale(.94)}
+.grid>.card,.memory{transition:transform .35s var(--spring),box-shadow .35s}
+.grid>.card:hover,.memory:hover{transform:translateY(-6px);box-shadow:0 22px 48px #dc8fb333}
+.memory-photo img{transition:transform .6s var(--ease)}.memory:hover .memory-photo img{transform:scale(1.07)}
+.quiz-progress span{background-image:linear-gradient(45deg,#ffffff55 25%,transparent 25%,transparent 50%,#ffffff55 50%,#ffffff55 75%,transparent 75%),linear-gradient(90deg,#f69cbd,#c6b2f2);background-size:28px 28px,100% 100%}
+@media(prefers-reduced-motion:no-preference){
+.cat-inner{animation:lxBreathe 3.4s ease-in-out infinite}
+.section.active :is(.card,.memory,.envelope,.wish,.track-row){animation:lxCard .6s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
+.hero-actions .btn:not(.secondary){animation:lxGlow 2.6s ease-in-out infinite}
+.hero h1 em{background-size:200% 100%;animation:gradShift 6s ease-in-out infinite}
+.nav button.active{animation:lxPop .45s var(--spring)}
+.brand span{display:inline-block;animation:lxBeat 1.8s ease-in-out infinite}
+.envelope .env{display:inline-block;animation:lxFloat 3.4s ease-in-out infinite}.envelope:nth-child(even) .env{animation-delay:-1.7s}.envelope:hover .env{animation:none}
+.wish span{display:inline-block;animation:lxTwinkle 3.2s ease-in-out infinite}.wish:nth-child(3n) span{animation-delay:-1s}.wish:nth-child(3n+1) span{animation-delay:-2s}
+.heart-target:hover{animation:lxWiggle .5s}.heart-target:active{transform:scale(.85)}
+.quiz-progress span{animation:lxStripes 1s linear infinite}
+}
+</style>
+<script>
+(()=>{
+const R=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMedia('(pointer:fine)').matches;
+/* stagger index for grids, including items added later */
+const sel='.grid,.memory-grid,.letter-grid,.wish-wall,.game-wrap';let q=0;
+const idx=()=>{q=0;document.querySelectorAll(sel).forEach(g=>[...g.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,10))))};
+idx();new MutationObserver(()=>{if(!q)q=requestAnimationFrame(idx)}).observe(document.body,{childList:true,subtree:true});
+if(R)return;
+/* hearts burst on taps */
+addEventListener('click',e=>{if(typeof burst==='function'&&e.target.closest('.btn,.nav button,.small-btn,.answer,.heart-target,.envelope,.wish,.round'))burst(e.clientX,e.clientY,6,55)});
+if(!fine)return;
+/* sparkle trail + cat eyes follow the pointer */
+let t=0,f=0,px=0,py=0;
+const look=()=>{f=0;document.querySelectorAll('.cat:not(.nap-cat) .eyes').forEach(g=>{const r=g.ownerSVGElement.getBoundingClientRect();if(!r.width)return;const dx=px-(r.left+r.width/2),dy=py-(r.top+r.height*.45),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/200)*2.2;g.style.transform=`translate(${dx/d*k}px,${dy/d*k*.7}px)`})};
+addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;if(!f)f=requestAnimationFrame(look);const n=performance.now();if(n-t<90)return;t=n;const s=document.createElement('i');s.className='lx-trail';s.textContent=['✦','♡','✧'][Math.random()*3|0];s.style.cssText=`left:${px}px;top:${py}px;--dx:${(Math.random()-.5)*30}px`;document.body.append(s);setTimeout(()=>s.remove(),900)},{passive:true});
+})();
 </script>
 </body></html>
