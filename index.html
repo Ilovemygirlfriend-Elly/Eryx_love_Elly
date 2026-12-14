@@ -2081,7 +2081,7 @@ window.LWV=(()=>{
  const fillEmo=()=>{const g=$('chEmoG'),l=emoTab==='r'?emoRec[emoMode]:EMO[emoTab][emoMode];g.classList.toggle('kao',emoMode==='k');g.innerHTML=l.length?l.map(e=>`<button type="button">${escapeHTML(e)}</button>`).join(''):'<div class="stk-empty">Chưa dùng cái nào hết 🥺</div>';g.scrollTop=0};fillEmo();
  $('chEmo').onclick=e=>{e.stopPropagation();$('chEmoji').hidden=!$('chEmoji').hidden;$('chAtt').hidden=true};
  $('chEmoji').onclick=e=>{e.stopPropagation();const t=e.target.closest('.ce-tabs button');const md=e.target.closest('.ce-mode button');if(md){emoMode=md.dataset.m;$('chEmoji').querySelectorAll('.ce-mode button').forEach(b=>b.classList.toggle('on',b===md));fillEmo();return}if(t){emoTab=t.dataset.t;fillEmo();$('chEmoji').querySelectorAll('.ce-tabs button').forEach(b=>b.classList.toggle('on',b===t));return}const b=e.target.closest('.ce-grid button');if(!b)return;emoRec[emoMode]=[b.textContent,...emoRec[emoMode].filter(x=>x!==b.textContent)].slice(0,48);try{localStorage.setItem('lw-emo-recent',JSON.stringify(emoRec))}catch{}const s=txt.selectionStart??txt.value.length;txt.value=txt.value.slice(0,s)+b.textContent+txt.value.slice(txt.selectionEnd??s);txt.focus();txt.selectionStart=txt.selectionEnd=s+b.textContent.length;autosize();sendBtn();sendTyping()};
- document.addEventListener('click',e=>{if(!chat.contains(e.target)||!e.target.closest('.ch-attach,.ch-emoji,#chEmo,#chStkB')){$('chAtt').hidden=true;$('chEmoji').hidden=true;$('chStk').hidden=true}if(menuEl&&!e.target.closest('.ch-menu'))closeMenu()});
+ document.addEventListener('click',e=>{if(!chat.contains(e.target)||!e.target.closest('.ch-attach,.ch-emoji,#chEmo,#chStkB')){$('chAtt').hidden=true;$('chEmoji').hidden=true;$('chStk').hidden=true}if(menuEl&&!e.target.closest('.ch-menu')&&Date.now()>holdUntil)closeMenu()});
 
  /* ---------- stickers v2: Supabase riêng (CONFIG.stickerSupabase) · bảng sticker_packs + stickers · bucket public ---------- */
 const SS=CONFIG.stickerSupabase||{},SON=!!(SS.url&&SS.anonKey),SS_URL=(SS.url||'').replace(/\/$/,''),SS_BUCKET=SS.bucket||'stickers';
@@ -2455,14 +2455,41 @@ window.lwStk={
  list.addEventListener('click',e=>{const b=e.target.closest('[data-once]');if(!b)return;e.stopPropagation();e.preventDefault();openOnce(b.dataset.once)},true);
  addEventListener('keydown',e=>{if(e.key==='Escape')closeOnce()});
  document.addEventListener('visibilitychange',()=>{const v=document.getElementById('voView');if(v&&!v.hidden)v.classList.toggle('vo-hid',document.hidden)});
+
+ /* ---------- chống chạm giữ nhầm: không tự bôi đen / chép cả đoạn chat ---------- */
+ /* một lần giữ để mở menu: bỏ qua cú "click" sinh ra khi nhả tay, kẻo menu tự tắt hoặc bấm trúng nút */
+ let holdUntil=0;
+ function endHold(ms){holdUntil=Date.now()+ms;setTimeout(()=>{if(menuEl)menuEl.style.pointerEvents=''},ms)}
+ const coarse=matchMedia('(pointer:coarse)');
+ const selOK=t=>{t=t&&(t.nodeType===1?t:t.parentElement);return !!(t&&t.closest&&t.closest('input,textarea,[contenteditable=true],.sel-ok'))};
+ chat.addEventListener('selectstart',e=>{if(coarse.matches&&!selOK(e.target))e.preventDefault()});
+ chat.addEventListener('contextmenu',e=>{if(coarse.matches&&!selOK(e.target))e.preventDefault()});
+ document.addEventListener('copy',e=>{if(!coarse.matches)return;const sl=getSelection(),n=sl&&sl.anchorNode,el=n&&(n.nodeType===1?n:n.parentElement);if(el&&el.closest&&el.closest('.chat')&&!selOK(el))e.preventDefault()});
+ function copyText(t){
+  const ok=()=>toast('Đã sao chép ♡'),fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:-999px';document.body.append(a);a.select();let r=false;try{r=document.execCommand('copy')}catch{}a.remove();r?ok():toast('Chưa sao chép được 🥺')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+ }
+ function pickText(m){
+  const b=list.querySelector(`.cm[data-id="${CSS.escape(m.id)}"] .cm-bub`);if(!b)return;
+  b.classList.add('sel-ok');const rg=document.createRange();rg.selectNodeContents(b);const sl=getSelection();sl.removeAllRanges();sl.addRange(rg);
+  toast('Kéo hai chấm để chọn đoạn cần chép ♡');
+  const off=e=>{if(b.contains(e.target))return;b.classList.remove('sel-ok');getSelection().removeAllRanges();document.removeEventListener('pointerdown',off,true)};
+  setTimeout(()=>document.addEventListener('pointerdown',off,true),80);
+ }
+ /* phản hồi khi đang giữ: bóng bóng thu nhỏ nhẹ trước khi menu hiện */
+ let prT=null,prXY=null;
+ function unpress(){clearTimeout(prT);list.querySelectorAll('.cm.pressing').forEach(x=>x.classList.remove('pressing'))}
+ list.addEventListener('touchstart',e=>{unpress();const c=e.target.closest('.cm'),t=e.touches[0];if(!c||!t||e.target.closest('input,textarea,a,video,.vm'))return;prXY={x:t.clientX,y:t.clientY};prT=setTimeout(()=>c.classList.add('pressing'),170)},{passive:true});
+ list.addEventListener('touchmove',e=>{const t=e.touches[0];if(prXY&&t&&(Math.abs(t.clientX-prXY.x)>10||Math.abs(t.clientY-prXY.y)>10))unpress()},{passive:true});
+ ['touchend','touchcancel'].forEach(ev=>list.addEventListener(ev,()=>{unpress();if(holdUntil===Infinity)endHold(650)},{passive:true}));
  const hideForMe=m=>{hid.add(m.id);try{localStorage.setItem('lw-chat-hidden',JSON.stringify([...hid]))}catch{}render();toast('Đã xóa ở phía bạn')};
- function closeMenu(){if(menuEl){menuEl.remove();menuEl=null}}
+ function closeMenu(){if(menuEl){menuEl.remove();menuEl=null}list.querySelectorAll('.cm.held').forEach(x=>x.classList.remove('held'))}
  function openMenu(m,anchor,mode){
   closeMenu();const mine=m.sender===me,r=anchor.getBoundingClientRect(),cr=chat.getBoundingClientRect();
   const items=[];
   if(!m.deleted){
    items.push(['↩️','Trả lời',()=>setReply(m)]);
-   if(m.kind==='text')items.push(['📋','Sao chép',()=>{navigator.clipboard&&navigator.clipboard.writeText(m.body).then(()=>toast('Đã sao chép ♡'))}]);
+   if(m.kind==='text'){items.push(['📋','Sao chép tin này',()=>copyText(m.body)]);items.push(['✂️','Chọn chữ để chép',()=>pickText(m)])}
    if(['image','video','audio','file'].includes(m.kind)&&!(m.meta&&m.meta.once))items.push(['⬇️','Tải về',()=>{ensureMedia(m).then(()=>{const a=document.createElement('a');a.href=mediaUrl(m);a.download=m.media_name||'';a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}).catch(()=>toast('Không giải mã được 🥺'))}]);
    items.push([m.pinned?'📍':'📌',m.pinned?'Bỏ ghim':'Ghim',()=>pin(m,!m.pinned)]);
    if(mine&&m.kind==='text'&&!m.pending)items.push(['✏️','Chỉnh sửa',()=>setEdit(m)]);
@@ -2471,7 +2498,7 @@ window.lwStk={
   if(mine&&!m.deleted&&!m.pending)items.push(['🗑️','Gỡ với mọi người',null,true]);
   menuEl=document.createElement('div');menuEl.className='ch-menu';
   menuEl.innerHTML=(mode!=='more'&&!m.deleted?`<div class="mn-react">${REACTS.map(e=>`<button type="button" data-e="${e}" class="${myReact(m)===e?'on':''}">${e}</button>`).join('')}</div>`:'')+(mode==='react'?'':`<div class="mn-items">${items.map(([i,t,f,d],k)=>`<button type="button" data-k="${k}" class="${d?'danger':''}"><span>${i}</span>${t}</button>`).join('')}</div>`);
-  chat.append(menuEl);
+  (innerWidth<=700?document.body:chat).append(menuEl);unpress();if(mode==='full'){holdUntil=Infinity;menuEl.style.pointerEvents='none';setTimeout(()=>{if(holdUntil===Infinity)endHold(0)},6000)}{const hc=anchor.closest&&anchor.closest('.cm');if(hc)hc.classList.add('held')}
   const w=menuEl.offsetWidth,h=menuEl.offsetHeight;let x=r.left-cr.left+(mine?r.width-w:0),y=r.top-cr.top-h-6;if(y<54)y=r.bottom-cr.top+6;if(y+h>cr.height-8)y=Math.max(54,cr.height-h-8);x=Math.max(8,Math.min(cr.width-w-8,x));menuEl.style.left=x+'px';menuEl.style.top=y+'px';
   menuEl.onclick=e=>{e.stopPropagation();const re=e.target.closest('.mn-react button');if(re){closeMenu();react(m,re.dataset.e);return}const b=e.target.closest('.mn-items button');if(!b)return;const it=items[+b.dataset.k];if(it[3]){if(!b.dataset.sure){b.dataset.sure=1;b.innerHTML='<span>⚠️</span>Chắc chưa? Bấm lại để gỡ';return}closeMenu();unsend(m);return}closeMenu();it[2]()};
  }
@@ -2533,7 +2560,7 @@ window.lwStk={
  /* ---------- header menu ---------- */
  $('chMore').onclick=e=>{e.stopPropagation();closeMenu();const r=$('chMore').getBoundingClientRect(),cr=chat.getBoundingClientRect();menuEl=document.createElement('div');menuEl.className='ch-menu';
   menuEl.innerHTML=`<div class="mn-items"><button data-k="theme"><span>🎨</span>Đổi màu cuộc trò chuyện</button><button data-k="snd"><span>${sndOn?'🔔':'🔕'}</span>Âm báo tin nhắn: ${sndOn?'bật':'tắt'}</button><button data-k="full"><span>⛶</span>${full?'Thu nhỏ':'Toàn màn hình'}</button></div>`;
-  chat.append(menuEl);menuEl.style.top=(r.bottom-cr.top+6)+'px';menuEl.style.left=Math.max(8,r.right-cr.left-menuEl.offsetWidth)+'px';
+  (innerWidth<=700?document.body:chat).append(menuEl);menuEl.style.top=(r.bottom-cr.top+6)+'px';menuEl.style.left=Math.max(8,r.right-cr.left-menuEl.offsetWidth)+'px';
   menuEl.onclick=ev=>{ev.stopPropagation();const b=ev.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='snd'){sndOn=!sndOn;try{localStorage.setItem('lw-chat-snd',sndOn?'1':'0')}catch{}closeMenu();toast(sndOn?'Đã bật âm báo 🔔':'Đã tắt âm báo 🔕')}else if(k==='full'){closeMenu();toggleFull()}else if(k==='theme'){menuEl.innerHTML=`<div class="mn-themes">${Object.entries(THEMES).map(([n,c])=>`<button type="button" data-t="${n}" class="${n===theme?'on':''}" style="background:linear-gradient(135deg,${c[0]},${c[1]})" title="${n}"></button>`).join('')}</div>`;menuEl.onclick=e2=>{e2.stopPropagation();const t=e2.target.closest('[data-t]');if(!t)return;theme=t.dataset.t;try{localStorage.setItem('lw-chat-theme',theme)}catch{}applyTheme();closeMenu()}}};
  };
  function toggleFull(v){full=v==null?!full:v;if(full)document.body.append(chat);else wrap.append(chat);chat.classList.toggle('full',full);document.body.classList.toggle('chat-full',full);$('chFull').textContent=full?'⤢':'⛶';setTimeout(()=>{body.scrollTop=body.scrollHeight},60)}
@@ -3241,5 +3268,30 @@ button.cm-bub.vo-open{cursor:pointer;transition:transform .2s var(--spring,ease)
 .vo-view.vo-hid img{filter:blur(30px)}
 .vo-view.vo-bye{animation:voBye .42s ease forwards}
 @keyframes voIn{from{opacity:0}}@keyframes voBye{to{opacity:0;filter:blur(14px);transform:scale(1.05)}}
+</style>
+
+<style id="chat-guard">
+/* touch screens: no native select / callout inside the chat (copying goes through the message menu) */
+@media (pointer:coarse){
+ .chat,.chat *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ .chat input,.chat textarea,.chat [contenteditable=true],.chat .sel-ok,.chat .sel-ok *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+ .chat img,.chat video,.chat canvas,.chat a{-webkit-touch-callout:none;-webkit-user-drag:none}
+}
+.ch-menu{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cm .cm-bub{transition:transform .2s var(--spring,ease),box-shadow .2s}
+.cm.pressing .cm-bub{transform:scale(.955)}
+.cm.held .cm-bub{transform:scale(1.02);box-shadow:0 0 0 3px color-mix(in srgb,var(--c1) 55%,transparent),0 10px 26px #c7849f44}
+.cm-bub.sel-ok{box-shadow:0 0 0 2px var(--c1)}
+.cm-bub.sel-ok ::selection,.cm-bub.sel-ok::selection{background:color-mix(in srgb,var(--c1) 40%,transparent)}
+/* phone: actions come up as a roomy bottom sheet */
+@media (max-width:700px){
+ .ch-menu{position:fixed!important;z-index:60;max-height:calc(100dvh - 24px);overflow:auto;left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;max-width:none;min-width:0;padding:8px;border-radius:24px;box-shadow:0 -10px 50px #0005;animation:chSheet .28s var(--spring,ease)}
+ .ch-menu::before{content:"";display:block;width:38px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 8px}
+ .ch-menu .mn-react{padding:2px 2px 10px;margin-bottom:6px}.ch-menu .mn-react button{font-size:29px;padding:6px 0}
+ .ch-menu .mn-items button{padding:14px 14px;font-size:15.5px;border-radius:14px}
+ .ch-menu .mn-items button span{font-size:19px;width:28px}
+}
+@keyframes chSheet{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.cm .cm-bub{transition:none}.ch-menu{animation:none}}
 </style>
 </body></html>
