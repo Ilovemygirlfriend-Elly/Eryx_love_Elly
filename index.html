@@ -1885,7 +1885,7 @@ window.LWV=(()=>{
  const fmtDur=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
  const linkify=t=>escapeHTML(t).replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
  const isBig=t=>{const x=String(t||'').replace(/\s/g,'');return !!x&&[...x].length<=6&&/^(?:\p{Extended_Pictographic}|\u200d|\ufe0f|\u{1F3FB}-\u{1F3FF})+$/u.test(x)};
- const snippet=m=>!m?'Tin nhắn':m.deleted?'Tin nhắn đã bị gỡ':m.kind==='image'?(m.meta&&m.meta.sticker?'🧸 Sticker':'🖼️ Ảnh'):m.kind==='video'?'🎞️ Video':m.kind==='audio'?'🎤 Tin nhắn thoại':m.kind==='file'?'📎 '+(m.media_name||'Tệp'):(m.body||'').slice(0,90);
+ const snippet=m=>!m?'Tin nhắn':m.deleted?'Tin nhắn đã bị gỡ':m.kind==='image'?(m.meta&&m.meta.sticker?'🧸 Sticker':m.meta&&m.meta.once?'👁️ Ảnh xem 1 lần':'🖼️ Ảnh'):m.kind==='video'?'🎞️ Video':m.kind==='audio'?'🎤 Tin nhắn thoại':m.kind==='file'?'📎 '+(m.media_name||'Tệp'):(m.body||'').slice(0,90);
  const cmp=(a,b)=>(!!a.pending-!!b.pending)||String(a.created_at).localeCompare(String(b.created_at));
  const other=()=>{const r=Object.values(pres).find(p=>p.who&&p.who!==me);if(r)return r.who;const s=[...msgs.values()].reverse().find(m=>m.sender&&m.sender!==me&&m.kind!=='system');return s?s.sender:''};
 
@@ -1897,7 +1897,7 @@ window.LWV=(()=>{
   <div class="ch-body" id="chBody"><div class="ch-old" id="chOld"></div><div id="chList"></div><div class="cm theirs ch-typing" id="chTyping" hidden><div class="cm-av"></div><div class="cm-col"><div class="cm-bub"><i></i><i></i><i></i></div></div></div></div>
   <button type="button" class="ch-down" id="chDown" hidden>⬇️ <span></span></button>
   <div class="ch-ctx" id="chCtx" hidden><div><b></b><small></small></div><button type="button" aria-label="Hủy">×</button></div>
-  <div class="ch-bar" id="chBar"><div class="ch-attach"><button type="button" class="ch-ib" id="chPlus" title="Đính kèm">➕</button><div class="ch-pop" id="chAtt" hidden><button type="button" data-f="image">🖼️ Ảnh</button><button type="button" data-f="video">🎞️ Video</button><button type="button" data-f="file">📎 Tệp</button></div></div><button type="button" class="ch-ib" id="chMic" title="Ghi âm">🎤</button><div class="ch-input"><textarea id="chText" rows="1" maxlength="4000" placeholder="Aa" aria-label="Nhắn tin"></textarea><button type="button" class="ch-ib" id="chEmo" title="Emoji">😊</button><button type="button" class="ch-ib" id="chStkB" title="Sticker">🧸</button></div><button type="button" class="ch-send" id="chSend" title="Gửi">👍</button></div>
+  <div class="ch-bar" id="chBar"><div class="ch-attach"><button type="button" class="ch-ib" id="chPlus" title="Đính kèm">➕</button><div class="ch-pop" id="chAtt" hidden><button type="button" data-f="image">🖼️ Ảnh</button><button type="button" data-f="once">👁️ Ảnh xem 1 lần</button><button type="button" data-f="video">🎞️ Video</button><button type="button" data-f="file">📎 Tệp</button></div></div><button type="button" class="ch-ib" id="chMic" title="Ghi âm">🎤</button><div class="ch-input"><textarea id="chText" rows="1" maxlength="4000" placeholder="Aa" aria-label="Nhắn tin"></textarea><button type="button" class="ch-ib" id="chEmo" title="Emoji">😊</button><button type="button" class="ch-ib" id="chStkB" title="Sticker">🧸</button></div><button type="button" class="ch-send" id="chSend" title="Gửi">👍</button></div>
   <div class="ch-rec" id="chRec" hidden><button type="button" class="ch-ib" id="chRecX" title="Hủy">🗑️</button><span class="rdot"></span><b id="chRecT">0:00</b><div class="rbars" id="chRecB"></div><button type="button" class="ch-send on" id="chRecS" title="Gửi">➤</button></div>
   <div class="ch-emoji" id="chEmoji" hidden><div class="ce-mode"><button type="button" data-m="e" class="on">Emoji</button><button type="button" data-m="k">Mặt chữ (≧▽≦)</button></div><div class="ce-tabs"><button type="button" data-t="r">🕘<small>Gần đây</small></button>${EMO.map((c,i)=>`<button type="button" data-t="${i}" class="${i?'':'on'}">${c.i}<small>${c.n}</small></button>`).join('')}</div><div class="ce-grid" id="chEmoG"></div></div>
    <div class="ch-emoji ch-stk" id="chStk" hidden><div class="ce-tabs" id="stkTabs"></div><div class="stk-head" id="stkHead" hidden></div><div class="stk-grid" id="stkGrid"></div></div>
@@ -1965,7 +1965,7 @@ window.LWV=(()=>{
  }
  function bubbleHTML(m){
   if(m.deleted)return`<div class="cm-bub gone">Tin nhắn đã bị gỡ</div>`;
-  const u=m.kind!=='text'?escapeHTML(mediaUrl(m)):'',dm=m.meta||{};
+  const u=m.kind!=='text'?escapeHTML(mediaUrl(m)):'',dm=m.meta||{};if(m.kind==='image'&&dm.once)return onceHTML(m);
    if(m.enc&&!u&&(m.kind==='image'||m.kind==='video')){if(m.kind==='video')return`<div class="cm-bub media"><button type="button" class="cm-decb" data-dec="${m.id}">🎞️ Giải mã & xem video</button></div>`;if(!mfail.has(m.id))wantMedia(m);return`<div class="cm-bub media"><div class="cm-lockph" ${dm.w?`style="aspect-ratio:${dm.w}/${dm.h}"`:''}>${mfail.has(m.id)?'🔒 Không giải mã được':'🔒 Đang giải mã…'}</div></div>`}
   if(m.kind==='image'&&dm.sticker)return`<div class="cm-bub sticker"><img class="cm-stk" src="${u}" alt="Sticker" loading="lazy" ${dm.w?`style="aspect-ratio:${dm.w}/${dm.h}"`:''}></div>`;
   if(m.kind==='image')return`<div class="cm-bub media"><img class="cm-img" src="${u}" alt="Ảnh" loading="lazy" ${dm.w?`width="${dm.w}" height="${dm.h}" style="aspect-ratio:${dm.w}/${dm.h}"`:''}>${m.pending?`<div class="up"><b>${Math.round((m.prog||0)*100)}%</b></div>`:''}</div>`;
@@ -1976,7 +1976,7 @@ window.LWV=(()=>{
  }
  function nodeFor(m,pos,lastMine){
   const mine=m.sender===me,rp=m.reply_to&&msgs.get(m.reply_to),reacts=m.reacts||{},names=Object.keys(reacts),cnt={};names.forEach(n=>{cnt[reacts[n]]=(cnt[reacts[n]]||0)+1});
-  const ver=[m.updated_at,m.body,m.edited,m.pinned,m.deleted,JSON.stringify(m.reacts||{}),m.pending,m.failed,pos,lastMine&&(m.failed?'f':m.pending?'p':seenText(m)),rp&&rp.updated_at,hid.size,theme].join('|');
+  const ver=[m.updated_at,m.body,m.edited,m.pinned,m.deleted,m.meta&&m.meta.once?JSON.stringify(m.meta):'',JSON.stringify(m.reacts||{}),m.pending,m.failed,pos,lastMine&&(m.failed?'f':m.pending?'p':seenText(m)),rp&&rp.updated_at,hid.size,theme].join('|');
   const c=cache.get(m.id);if(c&&c.ver===ver)return c.el;
   const el=document.createElement('div');el.id='m-'+m.id;el.dataset.id=m.id;
   if(m.kind==='system'){el.className='cm-sys';el.innerHTML=`<span>${escapeHTML(m.body)}</span>`;cache.set(m.id,{ver,el});return el}
@@ -2043,11 +2043,12 @@ window.LWV=(()=>{
   try{await putFile(m.media_path,blob,p=>setProg(m.id,p));setProg(m.id,1);const row=await ins(strip(m));if(m.localUrl)mcache.set(m.id,m.localUrl);msgs.set(m.id,{...m,...row,pending:false,failed:false});lastSync=String(row.updated_at||lastSync);render({bottom:true});markSeen()}
   catch(err){m.pending=false;m.failed=true;m._blob=blob;msgs.set(m.id,m);render({bottom:true});toast('Gửi chưa được: '+err.message+(/bucket|not found|404/i.test(err.message)?' (chạy supabase_setup_chat.sql chưa nè?)':''))}
  }
- async function sendFile(f){
+ async function sendFile(f,o){
   if(f.size>MAXB){toast(`"${f.name}" lớn hơn 50MB, chưa gửi được nha`);return}
   let kind=f.type.startsWith('image/')?'image':f.type.startsWith('video/')?'video':'file',blob=f,meta={};
   if(kind==='image'){blob=await compressImage(f,1600,.85);try{const b=await createImageBitmap(blob);meta={w:b.width,h:b.height}}catch{}}
   if(kind==='video'){const v=await videoMeta(f);meta={w:v.w,h:v.h}; var dur=v.d}
+  if(o&&o.once&&kind==='image')meta={...meta,once:1};
   const path=`${Date.now()}-${uuid().replace(/-/g,'').slice(0,16)}.${extOf(f,blob)}`;
   const m=newMsg({kind,media_path:path,media_type:(blob.type||'').split(';')[0],media_name:f.name,media_size:blob.size,duration:Number.isFinite(dur)?dur:null,meta,localUrl:URL.createObjectURL(blob),prog:0});
   stick=true;await uploadMsg(m,blob);
@@ -2055,8 +2056,9 @@ window.LWV=(()=>{
  chat.querySelector('#chFi').onchange=e=>{[...e.target.files].forEach(f=>sendFile(f));e.target.value=''};
  chat.querySelector('#chFv').onchange=e=>{[...e.target.files].forEach(f=>sendFile(f));e.target.value=''};
  chat.querySelector('#chFf').onchange=e=>{[...e.target.files].forEach(f=>sendFile(f));e.target.value=''};
+ const fo=document.createElement('input');fo.type='file';fo.accept='image/*';fo.id='chFo';fo.hidden=true;chat.append(fo);fo.onchange=e=>{[...e.target.files].forEach(f=>sendFile(f,{once:true}));e.target.value=''};
  $('chPlus').onclick=e=>{e.stopPropagation();$('chAtt').hidden=!$('chAtt').hidden;$('chEmoji').hidden=true};
- $('chAtt').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('chAtt').hidden=true;({image:'chFi',video:'chFv',file:'chFf'})[b.dataset.f]&&$({image:'chFi',video:'chFv',file:'chFf'}[b.dataset.f]).click()};
+ $('chAtt').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('chAtt').hidden=true;({image:'chFi',video:'chFv',file:'chFf',once:'chFo'})[b.dataset.f]&&$({image:'chFi',video:'chFv',file:'chFf',once:'chFo'}[b.dataset.f]).click()};
  // paste or drop images
  txt.addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();fs.forEach(sendFile)}});
  ['dragover','drop'].forEach(ev=>chat.addEventListener(ev,e=>{if(!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();if(ev==='drop')[...e.dataTransfer.files].forEach(sendFile)}));
@@ -2409,6 +2411,50 @@ window.lwStk={
   const p=m.meta&&m.meta.sticker?null:m.media_path;try{const row=await upd(m.id,{deleted:true,body:'',media_path:null,media_name:null,meta:null,pinned:false,reacts:{}});if(row)put(row);else Object.assign(m,{deleted:true,body:''});render();toast('Đã gỡ tin nhắn');
    if(p)fetch(`${SB_URL}/storage/v1/object/${BUCKET}/${p}`,{method:'DELETE',headers:sbHead()}).catch(()=>{})}catch(e){toast('Chưa gỡ được: '+e.message)}
  }
+
+ /* ---------- ẢNH XEM 1 LẦN (view once) ---------- */
+ function onceHTML(m){
+  const mine=m.sender===me,dm=m.meta||{};
+  if(m.pending)return`<div class="cm-bub vo"><span class="vo-ic">👁️</span><span>Ảnh xem 1 lần · đang gửi…</span></div>`;
+  if(dm.seen)return`<div class="cm-bub vo vo-done"><span class="vo-ic">👁️</span><span>${mine?'Đã được xem':'Đã mở'}${dm.seen_at?' · '+fmtT(dm.seen_at):''}</span></div>`;
+  if(mine)return`<div class="cm-bub vo"><span class="vo-ic">👁️</span><span>Ảnh xem 1 lần · chưa mở</span></div>`;
+  return`<button type="button" class="cm-bub vo vo-open" data-once="${m.id}"><span class="vo-ic">👁️</span><span><b>Ảnh xem 1 lần</b><small>Chạm để xem, chỉ xem được 1 lần thôi nha</small></span></button>`;
+ }
+ let voBusy=false,voUrl=null;
+ function closeOnce(){const v=document.getElementById('voView');if(!v||v.hidden||v.classList.contains('vo-bye'))return;const u=voUrl;voUrl=null;v.classList.add('vo-bye');setTimeout(()=>{v.hidden=true;v.classList.remove('vo-bye','vo-hid');v.querySelector('img').removeAttribute('src');if(u)URL.revokeObjectURL(u)},420)}
+ function showOnce(url,from){
+  let v=document.getElementById('voView');
+  if(!v){v=document.createElement('div');v.id='voView';v.className='vo-view';v.hidden=true;
+   v.innerHTML='<div class="vo-top"><span>👁️ Ảnh xem 1 lần<small class="vo-from"></small></span><button type="button" class="vo-x" aria-label="Đóng">✕</button></div><div class="vo-stage"><img alt="" draggable="false"></div><p class="vo-hint">Đóng lại là ảnh biến mất luôn nha ♡</p>';
+   document.body.append(v);v.querySelector('.vo-x').onclick=closeOnce;
+   v.addEventListener('click',e=>{if(e.target===v||e.target.classList.contains('vo-stage'))closeOnce()});
+   ['contextmenu','dragstart'].forEach(ev=>v.addEventListener(ev,e=>e.preventDefault()))}
+  voUrl=url;v.querySelector('img').src=url;v.querySelector('.vo-from').textContent='Từ '+from;v.classList.remove('vo-bye','vo-hid');v.hidden=false;
+ }
+ async function openOnce(id){
+  const m=msgs.get(id),dm=(m&&m.meta)||{};
+  if(voBusy||!m||m.sender===me||m.deleted||m.kind!=='image'||!dm.once||dm.seen||!m.media_path)return;
+  voBusy=true;
+  try{
+   /* 1) load the photo into memory first, so a bad connection never "burns" it */
+   const r=await fetch(`${SB_URL}/storage/v1/object/public/${BUCKET}/${m.media_path}`,{cache:'no-store'});
+   if(!r.ok){if(r.status===404||r.status===400){try{(await jget(`?id=eq.${id}&select=*`)).forEach(put)}catch{}render();toast('Ảnh này đã được mở rồi 🙈');return}throw new Error('HTTP '+r.status)}
+   const blob=await r.blob(),path=m.media_path;
+   /* 2) claim it: only the first opener can flip meta.seen, and the file pointer is removed in the same write */
+   const body=JSON.stringify(await V.encPatch({meta:{...dm,seen:true,seen_by:me,seen_at:nowIso()},media_path:null}));
+   const res=await sbOK(await fetch(rest(TB,`?id=eq.${id}&meta->>seen=is.null`),{method:'PATCH',headers:sbHead({...J,Prefer:'return=representation'}),body}));
+   const row=(await res.json())[0];
+   if(!row){try{(await jget(`?id=eq.${id}&select=*`)).forEach(put)}catch{}render();toast('Ảnh này đã được mở rồi 🙈');return}
+   put(await V.decRow(row));render();
+   /* 3) delete the file from storage, then show it from memory only */
+   fetch(`${SB_URL}/storage/v1/object/${BUCKET}/${path}`,{method:'DELETE',headers:sbHead()}).catch(()=>{});
+   showOnce(URL.createObjectURL(blob),m.sender);
+  }catch(e){toast('Chưa mở được ảnh: '+e.message)}
+  finally{voBusy=false}
+ }
+ list.addEventListener('click',e=>{const b=e.target.closest('[data-once]');if(!b)return;e.stopPropagation();e.preventDefault();openOnce(b.dataset.once)},true);
+ addEventListener('keydown',e=>{if(e.key==='Escape')closeOnce()});
+ document.addEventListener('visibilitychange',()=>{const v=document.getElementById('voView');if(v&&!v.hidden)v.classList.toggle('vo-hid',document.hidden)});
  const hideForMe=m=>{hid.add(m.id);try{localStorage.setItem('lw-chat-hidden',JSON.stringify([...hid]))}catch{}render();toast('Đã xóa ở phía bạn')};
  function closeMenu(){if(menuEl){menuEl.remove();menuEl=null}}
  function openMenu(m,anchor,mode){
@@ -2417,7 +2463,7 @@ window.lwStk={
   if(!m.deleted){
    items.push(['↩️','Trả lời',()=>setReply(m)]);
    if(m.kind==='text')items.push(['📋','Sao chép',()=>{navigator.clipboard&&navigator.clipboard.writeText(m.body).then(()=>toast('Đã sao chép ♡'))}]);
-   if(['image','video','audio','file'].includes(m.kind))items.push(['⬇️','Tải về',()=>{ensureMedia(m).then(()=>{const a=document.createElement('a');a.href=mediaUrl(m);a.download=m.media_name||'';a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}).catch(()=>toast('Không giải mã được 🥺'))}]);
+   if(['image','video','audio','file'].includes(m.kind)&&!(m.meta&&m.meta.once))items.push(['⬇️','Tải về',()=>{ensureMedia(m).then(()=>{const a=document.createElement('a');a.href=mediaUrl(m);a.download=m.media_name||'';a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}).catch(()=>toast('Không giải mã được 🥺'))}]);
    items.push([m.pinned?'📍':'📌',m.pinned?'Bỏ ghim':'Ghim',()=>pin(m,!m.pinned)]);
    if(mine&&m.kind==='text'&&!m.pending)items.push(['✏️','Chỉnh sửa',()=>setEdit(m)]);
   }
@@ -2458,7 +2504,7 @@ window.lwStk={
 
  /* ---------- lightbox ---------- */
  function openLb(id,list2){
-  lbList=list2||[...msgs.values()].filter(m=>(m.kind==='image'||m.kind==='video')&&!(m.meta&&m.meta.sticker)&&!m.deleted&&!hid.has(m.id)).sort(cmp);lbI=Math.max(0,lbList.findIndex(m=>m.id===id));
+  lbList=list2||[...msgs.values()].filter(m=>(m.kind==='image'||m.kind==='video')&&!(m.meta&&(m.meta.sticker||m.meta.once))&&!m.deleted&&!hid.has(m.id)).sort(cmp);lbI=Math.max(0,lbList.findIndex(m=>m.id===id));
   $('chLb').hidden=false;paintLb();
  }
  function paintLb(){const m=lbList[lbI];if(!m){closeLb();return}if(m.enc&&!mcache.has(m.id)){$('lbStage').innerHTML='<p style="color:#fff">🔒 Đang giải mã…</p>';ensureMedia(m).then(()=>{if(lbList[lbI]===m)paintLb()}).catch(()=>{$('lbStage').textContent='Không giải mã được 🥺'});return}const u=mediaUrl(m);$('lbStage').innerHTML=m.kind==='video'?`<video src="${escapeHTML(u)}" controls autoplay playsinline></video>`:`<img src="${escapeHTML(u)}" alt="">`;$('lbCap').textContent=`${m.sender===me?'Bạn':m.sender} · ${new Date(m.created_at).toLocaleDateString('vi-VN')} ${fmtT(m.created_at)}  (${lbI+1}/${lbList.length})`;$('lbDl').href=u;$('lbDl').setAttribute('download',m.media_name||'');$('lbPrev').hidden=lbI<=0;$('lbNext').hidden=lbI>=lbList.length-1}
@@ -2475,7 +2521,7 @@ window.lwStk={
  $('chPanel').querySelectorAll('.pn-tabs button').forEach(b=>b.onclick=()=>openPanel(b.dataset.p));$('pnBack').onclick=closePanel;
  const rowHTML=m=>`<div class="pn-item" data-id="${m.id}"><div class="cm-av" style="background:${colorFor(m.sender)}">${escapeHTML((m.sender||'?').charAt(0).toUpperCase())}</div><div class="pn-t"><b>${escapeHTML(m.sender===me?'Bạn':m.sender)}</b><small>${new Date(m.created_at).toLocaleDateString('vi-VN')} ${fmtT(m.created_at)}</small><p>${escapeHTML(snippet(m))}</p></div></div>`;
  async function loadPins(){try{const rows=await jget('?select=*&pinned=eq.true&deleted=eq.false&order=pinned_at.desc&limit=100');rows.forEach(put);$('pnBody').innerHTML=rows.length?`<div class="pn-list">${rows.map(m=>rowHTML(m).replace('</div></div>',`</div><button type="button" class="pn-x" data-unpin="${m.id}" title="Bỏ ghim">📍</button></div>`)).join('')}</div>`:'<p class="pn-empty">Chưa có tin nhắn nào được ghim.<br>Giữ vào một tin nhắn rồi chọn “Ghim” nha 📌</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
- async function loadMedia(){try{const rows=(await jget('?select=*&kind=in.(image,video)&deleted=eq.false&order=created_at.desc&limit=120')).filter(m=>!(m.meta&&m.meta.sticker));rows.forEach(put);await Promise.all(rows.filter(m=>m.kind==='image').map(m=>ensureMedia(m).catch(()=>{})));window._lwMedia=rows;$('pnBody').innerHTML=rows.length?`<div class="pn-grid">${rows.map((m,i)=>`<button type="button" class="pg" data-i="${i}">${m.kind==='image'?`<img src="${escapeHTML(mediaUrl(m))}" alt="" loading="lazy">`:`<video src="${escapeHTML(mediaUrl(m))}#t=0.1" preload="metadata" muted></video><span>▶</span>`}</button>`).join('')}</div>`:'<p class="pn-empty">Chưa có ảnh hay video nào 🖼️</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
+ async function loadMedia(){try{const rows=(await jget('?select=*&kind=in.(image,video)&deleted=eq.false&order=created_at.desc&limit=120')).filter(m=>!(m.meta&&(m.meta.sticker||m.meta.once)));rows.forEach(put);await Promise.all(rows.filter(m=>m.kind==='image').map(m=>ensureMedia(m).catch(()=>{})));window._lwMedia=rows;$('pnBody').innerHTML=rows.length?`<div class="pn-grid">${rows.map((m,i)=>`<button type="button" class="pg" data-i="${i}">${m.kind==='image'?`<img src="${escapeHTML(mediaUrl(m))}" alt="" loading="lazy">`:`<video src="${escapeHTML(mediaUrl(m))}#t=0.1" preload="metadata" muted></video><span>▶</span>`}</button>`).join('')}</div>`:'<p class="pn-empty">Chưa có ảnh hay video nào 🖼️</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
  async function loadFiles(){try{const rows=await jget('?select=*&kind=eq.file&deleted=eq.false&order=created_at.desc&limit=100');rows.forEach(r=>fileRows.set(r.id,r));$('pnBody').innerHTML=rows.length?`<div class="pn-list">${rows.map(m=>`<a class="pn-item" href="${m.enc?'#':escapeHTML(mediaUrl(m))}" ${m.enc?`data-dl="${m.id}"`:''} target="_blank" rel="noopener" download="${escapeHTML(m.media_name||'')}"><span style="font-size:26px">📎</span><div class="pn-t"><b>${escapeHTML(m.media_name||'Tệp')}</b><small>${fmtSize(m.media_size||0)} · ${new Date(m.created_at).toLocaleDateString('vi-VN')}</small></div></a>`).join('')}</div>`:'<p class="pn-empty">Chưa có tệp nào 📎</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
  let st=null;$('pnQ').addEventListener('input',()=>{clearTimeout(st);const v=$('pnQ').value.trim();if(!v){$('pnBody').innerHTML='<p class="pn-empty">Gõ để tìm trong toàn bộ lịch sử trò chuyện 🔎</p>';return}st=setTimeout(async()=>{try{const nd=v.toLowerCase(),rows=(await getAllText()).filter(m=>(m.body||'').toLowerCase().includes(nd)).slice(0,60);const re=new RegExp('('+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');$('pnBody').innerHTML=rows.length?`<div class="pn-list">${rows.map(m=>rowHTML(m).replace(/<p>(.*?)<\/p>/s,(x,t)=>`<p>${t.replace(re,'<mark>$1</mark>')}</p>`)).join('')}</div>`:'<p class="pn-empty">Không thấy tin nhắn nào khớp 🥺</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tìm được 🥺</p>'}},320)});
  $('pnBody').addEventListener('click',async e=>{
@@ -2511,7 +2557,7 @@ window.lwStk={
  chat.addEventListener('click',async e=>{const d=e.target.closest('[data-dl],[data-dec]');if(!d)return;e.preventDefault();const id=d.dataset.dl||d.dataset.dec,m=msgs.get(id)||fileRows.get(id);if(!m)return;try{toast('Đang giải mã…');await ensureMedia(m);if(d.dataset.dl){const a=document.createElement('a');a.href=mediaUrl(m);a.download=m.media_name||'tep';document.body.append(a);a.click();a.remove()}else{cache.delete(id);render()}}catch(err){toast('Không giải mã được: '+err.message)}});
  V.onUnlock(()=>start());
  V.onLock(()=>{window.lwCall&&lwCall.leave();
-  try{toggleFull(false)}catch{}try{closePanel();closeLb();closeMenu()}catch{}
+  try{toggleFull(false)}catch{}try{closePanel();closeLb();closeMenu();closeOnce()}catch{}
   clearInterval(pollT);pollT=null;started=false;failedSetup=false;
   msgs.clear();cache.clear();dvCache.clear();pres={};lastSync='';oldest='';noMore=false;unread=0;badge();replyTo=null;editing=null;lbList=[];window._lwMedia=null;allText=null;fileRows.clear();
   list.innerHTML='';$('chPinBar').hidden=true;txt.value='';
@@ -3175,4 +3221,25 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 })();
 </script>
 
+
+<style id="view-once">
+.cm-bub.vo{display:flex;align-items:center;gap:10px;border:0;text-align:left;font:inherit;font-size:14px}
+.cm-bub.vo b{display:block;font-size:14.5px}.cm-bub.vo small{display:block;font-size:11.5px;opacity:.75;margin-top:1px}
+.vo-ic{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:17px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.cm.mine .vo-ic{background:#ffffff42}
+button.cm-bub.vo-open{cursor:pointer;transition:transform .2s var(--spring,ease)}button.cm-bub.vo-open:hover{transform:scale(1.03)}button.cm-bub.vo-open:active{transform:scale(.96)}
+.cm-bub.vo.vo-done{background:transparent!important;border:1px dashed var(--line);color:var(--muted)!important}.cm-bub.vo.vo-done .vo-ic{background:var(--pink2);color:var(--rose)}
+@media(prefers-reduced-motion:no-preference){button.cm-bub.vo-open .vo-ic{animation:lxBeat 1.8s ease-in-out infinite}}
+.vo-view{position:fixed;inset:0;z-index:600;display:flex;flex-direction:column;background:#0b0710f2;color:#fff;animation:voIn .25s ease;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.vo-view[hidden]{display:none}
+.vo-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;font-weight:700}
+.vo-top small{display:block;font-weight:500;opacity:.7;font-size:12px}
+.vo-x{width:38px;height:38px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:18px;cursor:pointer}
+.vo-stage{flex:1;min-height:0;display:grid;place-items:center;padding:6px 10px}
+.vo-view img{max-width:100%;max-height:100%;object-fit:contain;border-radius:14px;pointer-events:none;-webkit-user-drag:none;transition:filter .2s}
+.vo-hint{margin:0;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));text-align:center;font-size:13px;opacity:.75}
+.vo-view.vo-hid img{filter:blur(30px)}
+.vo-view.vo-bye{animation:voBye .42s ease forwards}
+@keyframes voIn{from{opacity:0}}@keyframes voBye{to{opacity:0;filter:blur(14px);transform:scale(1.05)}}
+</style>
 </body></html>
