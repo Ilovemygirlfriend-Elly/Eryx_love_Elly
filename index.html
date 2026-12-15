@@ -1,13 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#fff0f6"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Our World"><script>try{var _s=JSON.parse(localStorage.getItem('lw-settings')||'{}'),_t=_s.theme||'light';if(_t==='auto')_t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=_t}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet"><title>A Little World for You ♡</title>
+<meta name="theme-color" content="#fff0f6"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Our World"><script>try{var _s=JSON.parse(localStorage.getItem('lw-settings')||'{}'),_t=_s.theme||'light';if(_t==='auto')_t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=_t}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"></noscript><title>A Little World for You ♡</title>
 <meta name="description" content="A little world made just for you: memories, letters, games and music.">
 <meta property="og:title" content="A Little World for You ♡"><meta property="og:description" content="A little world made just for you: memories, letters, games and music."><meta property="og:type" content="website">
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
 :root{--pink:#f58fb6;--pink2:#ffe0ec;--rose:#bd648d;--lav:#cbbaf3;--ink:#604b59;--muted:#9a8492;--cream:#fffafd;--line:#f3dce7;--shadow:0 18px 50px #b879981b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 9% 8%,#ffe6f0 0,transparent 28%),radial-gradient(circle at 92% 19%,#eee7ff 0,transparent 30%),#fffafd;color:var(--ink);font-family:'DM Sans',sans-serif;overflow-x:hidden}
 button,input{font:inherit}button{cursor:pointer}.app{max-width:1360px;margin:auto;padding:24px 34px 65px;position:relative;z-index:1}
@@ -673,12 +672,13 @@ body{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Bỏ qua điều hướng</a>
 <div class="ambient" id="ambient"></div>
 <div class="intro" id="intro"><div class="intro-card"><div class="intro-bow">🎀</div><div class="eyebrow">MÓN QUÀ MÀ TUI ĐÃ HỨAAAAA</div><h1 id="introName">Em <em>Nhí Nguyễn</em></h1><p>Đây sẽ là một trang web không gian riêng của chị và em để chúng mình theo dõi lại hành trình và liên tục update cho mối tình này ạ.</p><button class="btn" onclick="enterWorld()">Xin mời vào Ạaaaa ♡</button></div></div>
 <div class="app">
 <header class="topbar"><div class="brand">Thế giới của riêng chúng taaa <span>♡</span></div><nav class="nav" id="nav">
 <button class="active" data-page="home">Trang chủ</button><button data-page="memories">Kỉ niệm</button><button data-page="letters">lời tâm tình</button><button data-page="quiz">Câu hỏi</button><button data-page="games">Trò chơi</button><button data-page="together">Cùng nhau</button><button data-page="wishes">Ưóc nguyện</button><button data-page="playlist">Danh sách nhạc</button><button data-page="secret">Bí mật!!!<i class="nav-badge" id="secBadge" hidden></i></button></nav></header>
-<main>
+<main id="main" tabindex="-1">
 <section class="section active" id="home"><div class="special-banner" id="specialBanner" hidden></div><div class="hero"><div><div class="eyebrow">✿ Được làm bởi rất nhiều tình yêu và thương nhớ ✿</div><h1>Một vũ trụ nhỏ,<br><em>dành riêng cho chị.</em></h1><p>Đâu đó giữa những ký ức của chúng, những trò chơi ngớ ngẩn vô tri, và biết bao điều anh muốn kể với em — là một thế giới nhỏ bé. Hãy cứ thong thả khám phá nó nhéeeeeee. ♡ ♡</p><div class="hero-actions"><button class="btn" onclick="showPage('memories')">Khám phá thế giới của riêng chúng ta ♡</button><button class="btn secondary" onclick="showPage('letters')">Mở những lá thư xinh xắn nàoooooo!!!</button></div></div><div class="hero-art"><div class="big-heart"><span>♡</span></div></div></div>
 <div class="dash"><div class="card dash-days" id="dashDays"></div><div class="card dash-note" id="dashNote"></div><div class="card dash-next" id="dashNext"></div></div>
 <div class="section-head"><div><div class="eyebrow">menu nhỏ nhắn của bé Nhíiii</div><h2>Những điều cuti để khám phá</h2><p>Từng nút ấn giấu một đìu gì đó nho nhỏ óoo.</p></div></div><div class="grid">
@@ -819,7 +819,7 @@ async function sbAddPhoto(file){
 }
 function renderMemories(){const g=$('memoryGrid');g.innerHTML='';CONFIG.memories.forEach(m=>addMemoryCard(m));savedMemories.forEach(m=>addMemoryCard(m,true))}
 function openPolaroid(m,img,date){
- $('polaroidImg').innerHTML=img?`<img src="${escapeHTML(img)}" alt="${escapeHTML(m.title||'')}">`:escapeHTML(m.emoji||'♡');
+ $('polaroidImg').innerHTML=img?`<img loading="lazy" decoding="async" src="${escapeHTML(img)}" alt="${escapeHTML(m.title||'')}">`:escapeHTML(m.emoji||'♡');
  $('polaroidCap').innerHTML=`<b>${escapeHTML(m.title||'')}</b><small>${escapeHTML(date||'A memory to keep')}</small>${m.caption?`<p>${escapeHTML(m.caption)}</p>`:''}`;
  $('polaroidOv').classList.add('show');
 }
@@ -829,7 +829,7 @@ $('polaroidX').onclick=closePolaroid;
 addEventListener('keydown',e=>{if(e.key==='Escape')closePolaroid()});
 function addMemoryCard(m,saved=false){
  const el=document.createElement('article'),img=saved?(m.local?m.image_url:sbPublic(m.image_path)):null,date=saved?m.date_label:m.date;el.className='card memory';
- el.innerHTML=`<div class="memory-photo">${img?`<img src="${escapeHTML(img)}" alt="${escapeHTML(m.title)}" loading="lazy">`:escapeHTML(m.emoji||'♡')}</div><div class="memory-body"><small>${escapeHTML(date||'A memory to keep')}</small><h3>${escapeHTML(m.title)}</h3><p>${escapeHTML(m.caption||'')}</p><button class="small-btn">Chỉnh lại ghi chú nàaaaa ✎</button></div>`;
+ el.innerHTML=`<div class="memory-photo">${img?`<img decoding="async" src="${escapeHTML(img)}" alt="${escapeHTML(m.title)}" loading="lazy">`:escapeHTML(m.emoji||'♡')}</div><div class="memory-body"><small>${escapeHTML(date||'A memory to keep')}</small><h3>${escapeHTML(m.title)}</h3><p>${escapeHTML(m.caption||'')}</p><button class="small-btn">Chỉnh lại ghi chú nàaaaa ✎</button></div>`;
  el.querySelector('button').onclick=()=>editMemory(m,el,saved);el.querySelector('.memory-photo').onclick=()=>openPolaroid(m,img,date);$('memoryGrid').append(el);
 }
 function editMemory(m,card,saved=false){
@@ -916,7 +916,7 @@ function playTrack(i){
  $('audioPlayer').src=track.audioUrl||track.url;
  $('trackName').textContent=track.title||track.name||'Untitled song';
  $('trackHint').textContent=`${track.artist||'A song for you'} · picked for this little world ♡${track.note?` · “${track.note}”`:''}`;
- $('albumArt').innerHTML=track.coverUrl?`<img src="${escapeHTML(track.coverUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:20px">`:'🎵';
+ $('albumArt').innerHTML=track.coverUrl?`<img loading="lazy" decoding="async" src="${escapeHTML(track.coverUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:20px">`:'🎵';
  $('audioPlayer').play().catch(()=>{});
  renderTracks();
 }
@@ -927,7 +927,7 @@ function toggleRepeat(){repeat=!repeat;$('repeatBtn').style.background=repeat?'#
 $('audioPlayer').addEventListener('ended',()=>{if(repeat){$('audioPlayer').currentTime=0;$('audioPlayer').play()}else nextTrack()});
 function floatHeart(){const el=document.createElement('span');el.className='floaty';el.textContent=['♡','✦','✧','♥','🎀'][Math.floor(Math.random()*5)];el.style.left=Math.random()*100+'%';el.style.fontSize=(12+Math.random()*20)+'px';el.style.animationDuration=(7+Math.random()*7)+'s';$('ambient').append(el);setTimeout(()=>el.remove(),15000)}setInterval(floatHeart,950);
 renderMemories();renderLetters();renderQuiz();renderWishes();renderHeartTargets();startMatch();startStarGame();renderTracks();
-if(tracks.length){trackName.textContent=tracks[0].title||tracks[0].name||'A song for you';trackHint.textContent=`${tracks[0].artist||'A song for you'} · ready when you are ♡`;if(tracks[0].coverUrl)albumArt.innerHTML=`<img src="${escapeHTML(tracks[0].coverUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:20px">`;}
+if(tracks.length){trackName.textContent=tracks[0].title||tracks[0].name||'A song for you';trackHint.textContent=`${tracks[0].artist||'A song for you'} · ready when you are ♡`;if(tracks[0].coverUrl)albumArt.innerHTML=`<img loading="lazy" decoding="async" src="${escapeHTML(tracks[0].coverUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:20px">`;}
 
 /* ===== GLOW-UP LAYER (wraps existing functions, nothing removed) ===== */
 const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1519,7 +1519,7 @@ function lwBindVol(a,vol,mute,onSet){
  addMemoryCard=function(m,saved=false,host){
   host=host||$('memoryGrid');
   const el=document.createElement('article'),img=imgOf(m,saved),date=saved?m.date_label:m.date;el.className='card memory';
-  el.innerHTML=`<div class="memory-photo">${img?`<img src="${escapeHTML(img)}" alt="${escapeHTML(m.title)}" loading="lazy">`:escapeHTML(m.emoji||'♡')}</div><div class="memory-body"><small>${saved&&m.taken_on?'📅 '+fmtD(m.taken_on)+' · ':''}${escapeHTML(date||'A memory to keep')}</small>${m.album?`<span class="alb">🏷️ ${escapeHTML(m.album)}</span>`:''}<h3>${escapeHTML(m.title)}</h3><p>${escapeHTML(m.caption||'')}</p><button class="small-btn">Chỉnh lại ghi chú nàaaaa ✎</button></div>`;
+  el.innerHTML=`<div class="memory-photo">${img?`<img decoding="async" src="${escapeHTML(img)}" alt="${escapeHTML(m.title)}" loading="lazy">`:escapeHTML(m.emoji||'♡')}</div><div class="memory-body"><small>${saved&&m.taken_on?'📅 '+fmtD(m.taken_on)+' · ':''}${escapeHTML(date||'A memory to keep')}</small>${m.album?`<span class="alb">🏷️ ${escapeHTML(m.album)}</span>`:''}<h3>${escapeHTML(m.title)}</h3><p>${escapeHTML(m.caption||'')}</p><button class="small-btn">Chỉnh lại ghi chú nàaaaa ✎</button></div>`;
   el.querySelector('button').onclick=()=>editMemory(m,el,saved);
   el.querySelector('.memory-photo').onclick=()=>openPolaroid(m,img,(saved&&m.taken_on?fmtD(m.taken_on)+' · ':'')+(date||'A memory to keep'));
   host.append(el);
@@ -1581,7 +1581,7 @@ function lwBindVol(a,vol,mute,onSet){
   const pool=savedMemories.map(m=>({m,src:imgOf(m,true)})).filter(x=>x.src);
   if(!pool.length){toast('Thêm ít nhất 1 tấm ảnh vào scrapbook trước nha ♡');return}
   const sel=[];let theme='pink';
-  openModal('🎞️ Photo booth',`<div class="booth"><p style="margin:0 0 8px">Chọn tối đa 4 tấm (thiếu thì khung còn lại là trái tim ♡).</p><div class="booth-pick" id="boothPick">${pool.map((x,i)=>`<button type="button" class="bp" data-i="${i}"><img src="${escapeHTML(x.src)}" alt="" loading="lazy"><i></i></button>`).join('')}</div><div class="seg" id="boothTheme">${Object.entries(THEMES).map(([k,v])=>`<button type="button" data-k="${k}" class="${k===theme?'on':''}">${v.n}</button>`).join('')}</div><input id="boothCap" maxlength="40" placeholder="Dòng chữ cuối strip (VD: Nhí ♡ Anh · 2026)"><button class="btn" id="boothGo">✨ Tạo strip</button><div id="boothOut"></div></div>`);
+  openModal('🎞️ Photo booth',`<div class="booth"><p style="margin:0 0 8px">Chọn tối đa 4 tấm (thiếu thì khung còn lại là trái tim ♡).</p><div class="booth-pick" id="boothPick">${pool.map((x,i)=>`<button type="button" class="bp" data-i="${i}"><img decoding="async" src="${escapeHTML(x.src)}" alt="" loading="lazy"><i></i></button>`).join('')}</div><div class="seg" id="boothTheme">${Object.entries(THEMES).map(([k,v])=>`<button type="button" data-k="${k}" class="${k===theme?'on':''}">${v.n}</button>`).join('')}</div><input id="boothCap" maxlength="40" placeholder="Dòng chữ cuối strip (VD: Nhí ♡ Anh · 2026)"><button class="btn" id="boothGo">✨ Tạo strip</button><div id="boothOut"></div></div>`);
   const pick=$('boothPick');
   pick.onclick=e=>{const b=e.target.closest('.bp');if(!b)return;const i=+b.dataset.i,k=sel.indexOf(i);if(k>=0)sel.splice(k,1);else if(sel.length<4)sel.push(i);else{toast('Tối đa 4 tấm thôi nha');return}pick.querySelectorAll('.bp').forEach(p=>{const n=sel.indexOf(+p.dataset.i);p.classList.toggle('on',n>=0);p.querySelector('i').textContent=n>=0?n+1:''})};
   $('boothTheme').onclick=e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.k;$('boothTheme').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
@@ -1589,7 +1589,7 @@ function lwBindVol(a,vol,mute,onSet){
    if(!sel.length){toast('Chọn ít nhất 1 tấm đã nè ♡');return}
    const out=$('boothOut');out.innerHTML='<p>Đang rửa ảnh… 🎞️</p>';
    try{const cv=await drawStrip(sel.map(i=>pool[i].src),theme,$('boothCap').value.trim()),url=cv.toDataURL('image/png');
-    out.innerHTML=`<img class="booth-img" src="${url}" alt="photo strip"><a class="btn" download="photo-booth.png" href="${url}">⬇️ Tải về</a>`;if(typeof confetti==='function')confetti()}
+    out.innerHTML=`<img decoding="async" class="booth-img" src="${url}" alt="photo strip"><a class="btn" download="photo-booth.png" href="${url}">⬇️ Tải về</a>`;if(typeof confetti==='function')confetti()}
    catch(err){out.innerHTML='<p>Chưa tạo được strip (ảnh có thể chưa cho phép tải về). Thử ảnh khác nha 🥺</p>'}
   };
  }
@@ -1762,7 +1762,7 @@ const LW_QUESTIONS=(CONFIG.dailyQuestions&&CONFIG.dailyQuestions.length)?CONFIG.
   deck=[...faces,...faces].map((f,i)=>({...f,k:f.v})).sort(()=>Math.random()-.5);open=[];found=0;moves=0;lockB=false;
   $('photoReward').style.display='none';
   $('photoStatus').textContent=`Cặp: 0 / ${PAIRS} · Lượt lật: 0${im.length?'':' · (thêm ảnh vào scrapbook để chơi bằng ảnh nha)'}`;
-  $('photoField').innerHTML=deck.map((c,i)=>`<button class="pcard" id="pc${i}" onclick="flipPhoto(${i})" aria-label="Lá bài"><span class="pf back">?</span><span class="pf front">${c.t==='img'?`<img src="${escapeHTML(c.v)}" alt="">`:c.v}</span></button>`).join('');
+  $('photoField').innerHTML=deck.map((c,i)=>`<button class="pcard" id="pc${i}" onclick="flipPhoto(${i})" aria-label="Lá bài"><span class="pf back">?</span><span class="pf front">${c.t==='img'?`<img loading="lazy" decoding="async" src="${escapeHTML(c.v)}" alt="">`:c.v}</span></button>`).join('');
  };
  window.flipPhoto=i=>{
   if(lockB||open.includes(i))return;const el=$('pc'+i);if(!el||el.classList.contains('flip')||el.classList.contains('ok'))return;
@@ -1967,8 +1967,8 @@ window.LWV=(()=>{
   if(m.deleted)return`<div class="cm-bub gone">Tin nhắn đã bị gỡ</div>`;
   const u=m.kind!=='text'?escapeHTML(mediaUrl(m)):'',dm=m.meta||{};if(m.kind==='image'&&dm.once)return onceHTML(m);
    if(m.enc&&!u&&(m.kind==='image'||m.kind==='video')){if(m.kind==='video')return`<div class="cm-bub media"><button type="button" class="cm-decb" data-dec="${m.id}">🎞️ Giải mã & xem video</button></div>`;if(!mfail.has(m.id))wantMedia(m);return`<div class="cm-bub media"><div class="cm-lockph" ${dm.w?`style="aspect-ratio:${dm.w}/${dm.h}"`:''}>${mfail.has(m.id)?'🔒 Không giải mã được':'🔒 Đang giải mã…'}</div></div>`}
-  if(m.kind==='image'&&dm.sticker)return`<div class="cm-bub sticker"><img class="cm-stk" src="${u}" alt="Sticker" loading="lazy" ${dm.w?`style="aspect-ratio:${dm.w}/${dm.h}"`:''}></div>`;
-  if(m.kind==='image')return`<div class="cm-bub media"><img class="cm-img" src="${u}" alt="Ảnh" loading="lazy" ${dm.w?`width="${dm.w}" height="${dm.h}" style="aspect-ratio:${dm.w}/${dm.h}"`:''}>${m.pending?`<div class="up"><b>${Math.round((m.prog||0)*100)}%</b></div>`:''}</div>`;
+  if(m.kind==='image'&&dm.sticker)return`<div class="cm-bub sticker"><img decoding="async" class="cm-stk" src="${u}" alt="Sticker" loading="lazy" ${dm.w?`style="aspect-ratio:${dm.w}/${dm.h}"`:''}></div>`;
+  if(m.kind==='image')return`<div class="cm-bub media"><img decoding="async" class="cm-img" src="${u}" alt="Ảnh" loading="lazy" ${dm.w?`width="${dm.w}" height="${dm.h}" style="aspect-ratio:${dm.w}/${dm.h}"`:''}>${m.pending?`<div class="up"><b>${Math.round((m.prog||0)*100)}%</b></div>`:''}</div>`;
   if(m.kind==='video')return`<div class="cm-bub media"><video class="cm-vid" src="${u}#t=0.1" preload="metadata" playsinline controls ${dm.w?`style="aspect-ratio:${dm.w}/${dm.h}"`:''}></video>${m.pending?`<div class="up"><b>${Math.round((m.prog||0)*100)}%</b></div>`:''}</div>`;
   if(m.kind==='audio')return`<div class="cm-bub voice">${voiceHTML(m)}${m.pending?`<div class="up bar"><b>${Math.round((m.prog||0)*100)}%</b></div>`:''}</div>`;
   if(m.kind==='file')return`<div class="cm-bub file"><a href="${u||'#'}" ${m.enc&&!u?`data-dl="${m.id}"`:''} download="${escapeHTML(m.media_name||'tep')}" target="_blank" rel="noopener"><span>📎</span><div><b>${escapeHTML(m.media_name||'Tệp')}</b><small>${fmtSize(m.media_size||0)}</small></div></a>${m.pending?`<div class="up bar"><b>${Math.round((m.prog||0)*100)}%</b></div>`:''}</div>`;
@@ -2114,13 +2114,13 @@ async function stkPull(){
  }catch(e){stkErr=e.message;console.warn('stickers',e)}
  if(!$('chStk').hidden&&!stkPend)stkPaint();
 }
-const stkItem=(s,x)=>`<button type="button" data-s="${s.id}"><img src="${stkSrc(s)}" alt="" decoding="async">${x?`<i class="x" data-x="${s.id}">×</i>`:''}</button>`;
+const stkItem=(s,x)=>`<button type="button" data-s="${s.id}"><img loading="lazy" src="${stkSrc(s)}" alt="" decoding="async">${x?`<i class="x" data-x="${s.id}">×</i>`:''}</button>`;
 const stkAddBtn='<button type="button" class="add" data-add="1" title="Thêm sticker">＋</button>';
 function stkPaint(){
  const tabs=$('stkTabs'),g=$('stkGrid'),hd=$('stkHead');g.classList.toggle('pv',!!stkPend);
  if(!SON){tabs.innerHTML='';hd.hidden=true;g.innerHTML='<div class="stk-empty">Sticker chưa nối với Supabase 🔌<br>Điền <b>url</b> và <b>anonKey</b> vào <code>CONFIG.stickerSupabase</code>, rồi chạy <b>supabase_setup_stickers.sql</b> trong project đó nha.</div>';return}
  if(curPack!=='recent'&&!lib.packs.some(p=>p.id===curPack))curPack=lib.packs.length?lib.packs[0].id:'recent';
- tabs.innerHTML=`<button type="button" data-p="recent" class="${curPack==='recent'?'on':''}" title="Gần đây">🕘</button>`+lib.packs.map(p=>`<button type="button" data-p="${p.id}" class="${p.id===curPack?'on':''}" title="${escapeHTML(p.name)}">${p.items[0]?`<img src="${stkSrc(p.items[0])}" alt="">`:escapeHTML(p.icon||'🎀')}</button>`).join('')+`<button type="button" data-p="new" title="Tạo bộ sưu tập mới">➕</button>`;
+ tabs.innerHTML=`<button type="button" data-p="recent" class="${curPack==='recent'?'on':''}" title="Gần đây">🕘</button>`+lib.packs.map(p=>`<button type="button" data-p="${p.id}" class="${p.id===curPack?'on':''}" title="${escapeHTML(p.name)}">${p.items[0]?`<img loading="lazy" decoding="async" src="${stkSrc(p.items[0])}" alt="">`:escapeHTML(p.icon||'🎀')}</button>`).join('')+`<button type="button" data-p="new" title="Tạo bộ sưu tập mới">➕</button>`;
  if(stkPend){hd.hidden=true;stkPrevPaint();return}
  if(stkErr&&!lib.packs.length){hd.hidden=true;g.innerHTML=`<div class="stk-empty">Chưa tải được sticker 🥺<br>${escapeHTML(stkErr)}<br><button type="button" data-retry="1">Thử lại</button></div>`;return}
  if(curPack==='recent'){hd.hidden=true;const r=stkRecent();g.innerHTML=(r.length?r.map(s=>stkItem(s)).join(''):'<div class="stk-empty">Chưa có sticker nào 🧸<br>Bấm nút ＋ để thêm ảnh của hai bạn làm sticker nha.</div>')+stkAddBtn;return}
@@ -2425,7 +2425,7 @@ window.lwStk={
  function showOnce(url,from){
   let v=document.getElementById('voView');
   if(!v){v=document.createElement('div');v.id='voView';v.className='vo-view';v.hidden=true;
-   v.innerHTML='<div class="vo-top"><span>👁️ Ảnh xem 1 lần<small class="vo-from"></small></span><button type="button" class="vo-x" aria-label="Đóng">✕</button></div><div class="vo-stage"><img alt="" draggable="false"></div><p class="vo-hint">Đóng lại là ảnh biến mất luôn nha ♡</p>';
+   v.innerHTML='<div class="vo-top"><span>👁️ Ảnh xem 1 lần<small class="vo-from"></small></span><button type="button" class="vo-x" aria-label="Đóng">✕</button></div><div class="vo-stage"><img decoding="async" alt="" draggable="false"></div><p class="vo-hint">Đóng lại là ảnh biến mất luôn nha ♡</p>';
    document.body.append(v);v.querySelector('.vo-x').onclick=closeOnce;
    v.addEventListener('click',e=>{if(e.target===v||e.target.classList.contains('vo-stage'))closeOnce()});
    ['contextmenu','dragstart'].forEach(ev=>v.addEventListener(ev,e=>e.preventDefault()))}
@@ -2534,7 +2534,7 @@ window.lwStk={
   lbList=list2||[...msgs.values()].filter(m=>(m.kind==='image'||m.kind==='video')&&!(m.meta&&(m.meta.sticker||m.meta.once))&&!m.deleted&&!hid.has(m.id)).sort(cmp);lbI=Math.max(0,lbList.findIndex(m=>m.id===id));
   $('chLb').hidden=false;paintLb();
  }
- function paintLb(){const m=lbList[lbI];if(!m){closeLb();return}if(m.enc&&!mcache.has(m.id)){$('lbStage').innerHTML='<p style="color:#fff">🔒 Đang giải mã…</p>';ensureMedia(m).then(()=>{if(lbList[lbI]===m)paintLb()}).catch(()=>{$('lbStage').textContent='Không giải mã được 🥺'});return}const u=mediaUrl(m);$('lbStage').innerHTML=m.kind==='video'?`<video src="${escapeHTML(u)}" controls autoplay playsinline></video>`:`<img src="${escapeHTML(u)}" alt="">`;$('lbCap').textContent=`${m.sender===me?'Bạn':m.sender} · ${new Date(m.created_at).toLocaleDateString('vi-VN')} ${fmtT(m.created_at)}  (${lbI+1}/${lbList.length})`;$('lbDl').href=u;$('lbDl').setAttribute('download',m.media_name||'');$('lbPrev').hidden=lbI<=0;$('lbNext').hidden=lbI>=lbList.length-1}
+ function paintLb(){const m=lbList[lbI];if(!m){closeLb();return}if(m.enc&&!mcache.has(m.id)){$('lbStage').innerHTML='<p style="color:#fff">🔒 Đang giải mã…</p>';ensureMedia(m).then(()=>{if(lbList[lbI]===m)paintLb()}).catch(()=>{$('lbStage').textContent='Không giải mã được 🥺'});return}const u=mediaUrl(m);$('lbStage').innerHTML=m.kind==='video'?`<video src="${escapeHTML(u)}" controls autoplay playsinline></video>`:`<img loading="lazy" decoding="async" src="${escapeHTML(u)}" alt="">`;$('lbCap').textContent=`${m.sender===me?'Bạn':m.sender} · ${new Date(m.created_at).toLocaleDateString('vi-VN')} ${fmtT(m.created_at)}  (${lbI+1}/${lbList.length})`;$('lbDl').href=u;$('lbDl').setAttribute('download',m.media_name||'');$('lbPrev').hidden=lbI<=0;$('lbNext').hidden=lbI>=lbList.length-1}
  function closeLb(){$('chLb').hidden=true;$('lbStage').innerHTML=''}
  $('lbX').onclick=closeLb;$('lbPrev').onclick=()=>{lbI--;paintLb()};$('lbNext').onclick=()=>{lbI++;paintLb()};$('chLb').addEventListener('click',e=>{if(e.target.id==='chLb'||e.target.id==='lbStage')closeLb()});
  addEventListener('keydown',e=>{if(!started)return;if(!$('chLb').hidden){if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft'&&lbI>0){lbI--;paintLb()}if(e.key==='ArrowRight'&&lbI<lbList.length-1){lbI++;paintLb()}return}if(e.key==='Escape'){if(!$('chPanel').hidden)closePanel();else if(menuEl)closeMenu();else if(full)toggleFull(false)}});
@@ -2548,7 +2548,7 @@ window.lwStk={
  $('chPanel').querySelectorAll('.pn-tabs button').forEach(b=>b.onclick=()=>openPanel(b.dataset.p));$('pnBack').onclick=closePanel;
  const rowHTML=m=>`<div class="pn-item" data-id="${m.id}"><div class="cm-av" style="background:${colorFor(m.sender)}">${escapeHTML((m.sender||'?').charAt(0).toUpperCase())}</div><div class="pn-t"><b>${escapeHTML(m.sender===me?'Bạn':m.sender)}</b><small>${new Date(m.created_at).toLocaleDateString('vi-VN')} ${fmtT(m.created_at)}</small><p>${escapeHTML(snippet(m))}</p></div></div>`;
  async function loadPins(){try{const rows=await jget('?select=*&pinned=eq.true&deleted=eq.false&order=pinned_at.desc&limit=100');rows.forEach(put);$('pnBody').innerHTML=rows.length?`<div class="pn-list">${rows.map(m=>rowHTML(m).replace('</div></div>',`</div><button type="button" class="pn-x" data-unpin="${m.id}" title="Bỏ ghim">📍</button></div>`)).join('')}</div>`:'<p class="pn-empty">Chưa có tin nhắn nào được ghim.<br>Giữ vào một tin nhắn rồi chọn “Ghim” nha 📌</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
- async function loadMedia(){try{const rows=(await jget('?select=*&kind=in.(image,video)&deleted=eq.false&order=created_at.desc&limit=120')).filter(m=>!(m.meta&&(m.meta.sticker||m.meta.once)));rows.forEach(put);await Promise.all(rows.filter(m=>m.kind==='image').map(m=>ensureMedia(m).catch(()=>{})));window._lwMedia=rows;$('pnBody').innerHTML=rows.length?`<div class="pn-grid">${rows.map((m,i)=>`<button type="button" class="pg" data-i="${i}">${m.kind==='image'?`<img src="${escapeHTML(mediaUrl(m))}" alt="" loading="lazy">`:`<video src="${escapeHTML(mediaUrl(m))}#t=0.1" preload="metadata" muted></video><span>▶</span>`}</button>`).join('')}</div>`:'<p class="pn-empty">Chưa có ảnh hay video nào 🖼️</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
+ async function loadMedia(){try{const rows=(await jget('?select=*&kind=in.(image,video)&deleted=eq.false&order=created_at.desc&limit=120')).filter(m=>!(m.meta&&(m.meta.sticker||m.meta.once)));rows.forEach(put);await Promise.all(rows.filter(m=>m.kind==='image').map(m=>ensureMedia(m).catch(()=>{})));window._lwMedia=rows;$('pnBody').innerHTML=rows.length?`<div class="pn-grid">${rows.map((m,i)=>`<button type="button" class="pg" data-i="${i}">${m.kind==='image'?`<img decoding="async" src="${escapeHTML(mediaUrl(m))}" alt="" loading="lazy">`:`<video src="${escapeHTML(mediaUrl(m))}#t=0.1" preload="metadata" muted></video><span>▶</span>`}</button>`).join('')}</div>`:'<p class="pn-empty">Chưa có ảnh hay video nào 🖼️</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
  async function loadFiles(){try{const rows=await jget('?select=*&kind=eq.file&deleted=eq.false&order=created_at.desc&limit=100');rows.forEach(r=>fileRows.set(r.id,r));$('pnBody').innerHTML=rows.length?`<div class="pn-list">${rows.map(m=>`<a class="pn-item" href="${m.enc?'#':escapeHTML(mediaUrl(m))}" ${m.enc?`data-dl="${m.id}"`:''} target="_blank" rel="noopener" download="${escapeHTML(m.media_name||'')}"><span style="font-size:26px">📎</span><div class="pn-t"><b>${escapeHTML(m.media_name||'Tệp')}</b><small>${fmtSize(m.media_size||0)} · ${new Date(m.created_at).toLocaleDateString('vi-VN')}</small></div></a>`).join('')}</div>`:'<p class="pn-empty">Chưa có tệp nào 📎</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tải được 🥺</p>'}}
  let st=null;$('pnQ').addEventListener('input',()=>{clearTimeout(st);const v=$('pnQ').value.trim();if(!v){$('pnBody').innerHTML='<p class="pn-empty">Gõ để tìm trong toàn bộ lịch sử trò chuyện 🔎</p>';return}st=setTimeout(async()=>{try{const nd=v.toLowerCase(),rows=(await getAllText()).filter(m=>(m.body||'').toLowerCase().includes(nd)).slice(0,60);const re=new RegExp('('+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');$('pnBody').innerHTML=rows.length?`<div class="pn-list">${rows.map(m=>rowHTML(m).replace(/<p>(.*?)<\/p>/s,(x,t)=>`<p>${t.replace(re,'<mark>$1</mark>')}</p>`)).join('')}</div>`:'<p class="pn-empty">Không thấy tin nhắn nào khớp 🥺</p>'}catch(e){$('pnBody').innerHTML='<p class="pn-empty">Chưa tìm được 🥺</p>'}},320)});
  $('pnBody').addEventListener('click',async e=>{
@@ -2620,7 +2620,7 @@ window.lwStk={
 <label class="sw"><span>✂️ Tự xóa nền (AI)</span><input type="checkbox" id="stkCut" ${st.cut?'checked':''}></label>
 <label class="sw"><span>⬜ Viền trắng sticker</span><input type="checkbox" id="stkOut" ${st.out?'checked':''}></label>
 <button type="button" class="small-btn" id="stkAdd" ${busy?'disabled':''}>${busy||'＋ Thêm sticker'}</button>
-${p&&p.items.length?`<div class="stks-grid">${p.items.map(s=>`<span><img src="${escapeHTML(a.src(s))}" alt="" loading="lazy"><i data-del="${escapeHTML(s.id)}" title="Xóa">×</i></span>`).join('')}</div>`:''}
+${p&&p.items.length?`<div class="stks-grid">${p.items.map(s=>`<span><img decoding="async" src="${escapeHTML(a.src(s))}" alt="" loading="lazy"><i data-del="${escapeHTML(s.id)}" title="Xóa">×</i></span>`).join('')}</div>`:''}
 <button type="button" class="small-btn" id="stkTest">🔧 Kiểm tra kết nối</button>
 <small class="stks-log">${escapeHTML(log)}</small>`;
  }
@@ -3308,6 +3308,26 @@ html[data-theme=dark] .tp-tab{box-shadow:0 6px 18px #0006;color:#f3c6da}
 @media(max-width:700px){.theme-player.tp-away{transform:translateX(calc(100% + 12px))}}
 @media(prefers-reduced-motion:no-preference){.theme-player.on.tp-away .tp-tab::before{display:inline-block;animation:lxBeat 1.6s ease-in-out infinite}}
 @media(prefers-reduced-motion:reduce){.theme-player{transition:none}}
+
+/* ===== PERF / A11Y / MOBILE LAYER ===== */
+.skip-link{position:fixed;left:12px;top:-60px;z-index:100;background:#79566d;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;text-decoration:none;transition:top .2s}.skip-link:focus{top:max(12px,env(safe-area-inset-top))}
+main:focus{outline:none}
+html.tab-hidden *,html.tab-hidden *::before,html.tab-hidden *::after{animation-play-state:paused!important}
+button,a,input,select,textarea,[role=button]{touch-action:manipulation}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+.memory{content-visibility:auto;contain-intrinsic-size:auto 340px}
+.modal-box{max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain}
+.intro{min-height:100dvh}
+[role=button]{cursor:pointer}
+@media(pointer:coarse){.nav button{min-height:44px;padding:11px 14px}.small-btn,.btn{min-height:44px}.round,.close{min-width:44px;min-height:44px}.heart-target{min-width:58px;min-height:58px}}
+@media(max-width:700px){
+ body:before,body:after{animation:none;will-change:auto}
+ .ambient .floaty:nth-child(n+9){display:none}
+ .app{padding-left:max(17px,env(safe-area-inset-left));padding-right:max(17px,env(safe-area-inset-right));padding-bottom:calc(65px + env(safe-area-inset-bottom))}
+ .toast{bottom:calc(22px + env(safe-area-inset-bottom))}
+ .modal{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.ambient{display:none}}
 </style>
 <script>
 (()=>{
@@ -3328,6 +3348,36 @@ const init=tp=>{
 };
 const find=()=>document.querySelector('.theme-player');
 if(find())init(find());else{const mo=new MutationObserver(()=>{const t=find();if(t){mo.disconnect();init(t)}});mo.observe(document.body,{childList:true})}
+})();
+</script>
+<script>
+(()=>{
+const de=document.documentElement;
+/* pause every infinite animation while the tab is in the background */
+document.addEventListener('visibilitychange',()=>de.classList.toggle('tab-hidden',document.hidden));
+/* announce toasts, mark the modal as a dialog */
+const toast=document.querySelector('.toast');if(toast){toast.setAttribute('role','status');toast.setAttribute('aria-live','polite')}
+const modal=document.getElementById('modal');
+if(modal){const box=modal.querySelector('.modal-box');if(box){box.setAttribute('role','dialog');box.setAttribute('aria-modal','true')}
+ let last=null;
+ new MutationObserver(()=>{const open=modal.classList.contains('show');
+  if(open){last=document.activeElement;const c=modal.querySelector('.close');if(c)c.focus({preventScroll:true})}
+  else if(last&&last.isConnected){last.focus({preventScroll:true});last=null}}).observe(modal,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&modal.classList.contains('show')&&typeof closeModal==='function')closeModal()});
+}
+/* keyboard access for clickable non-button elements; labels for icon buttons; current-page state in nav */
+const SKIP='button,a,input,select,textarea,label,summary';
+const fix=()=>{
+ document.querySelectorAll('[onclick]:not([role]):not([tabindex])').forEach(el=>{
+  if(el.matches(SKIP)||el.classList.contains('modal')||el.classList.contains('intro')||el.querySelector(SKIP))return;
+  el.setAttribute('role','button');el.tabIndex=0});
+ document.querySelectorAll('button[title]:not([aria-label])').forEach(b=>b.setAttribute('aria-label',b.title));
+ document.querySelectorAll('#nav button').forEach(b=>{if(b.classList.contains('active'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+};
+document.addEventListener('keydown',e=>{const el=e.target;
+ if((e.key==='Enter'||e.key===' ')&&el.getAttribute&&el.getAttribute('role')==='button'&&!el.matches('button,a')){e.preventDefault();el.click()}});
+let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fix()})};
+fix();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 })();
 </script>
 </body></html>
