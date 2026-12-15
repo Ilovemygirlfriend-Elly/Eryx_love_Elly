@@ -3294,4 +3294,40 @@ button.cm-bub.vo-open{cursor:pointer;transition:transform .2s var(--spring,ease)
 @keyframes chSheet{from{transform:translateY(40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.cm .cm-bub{transition:none}.ch-menu{animation:none}}
 </style>
+
+<style id="tp-slide">
+/* music bar: slides off the right edge, a small handle stays to bring it back */
+.theme-player{touch-action:pan-y;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.theme-player.tp-away{transform:translateX(calc(100% + 16px));box-shadow:none;pointer-events:none}
+.theme-player.tp-away>:not(.tp-tab){visibility:hidden;transition:visibility 0s linear .5s}
+.tp-tab{position:absolute;left:-44px;bottom:10px;width:34px;height:34px;padding:0;border-radius:50%;border:inherit;background:inherit;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 18px #d79ab655;display:grid;place-items:center;cursor:pointer;pointer-events:auto;color:var(--rose,#bd648d);font:700 20px/1 'DM Sans',sans-serif;transition:transform .25s var(--spring,ease)}
+.tp-tab::before{content:'\203A';font-size:28px;margin-top:-4px}
+.theme-player.tp-away .tp-tab::before{content:'\1F3B5';font-size:16px;margin-top:0}
+.tp-tab:hover{transform:scale(1.1)}.tp-tab:active{transform:scale(.92)}
+html[data-theme=dark] .tp-tab{box-shadow:0 6px 18px #0006;color:#f3c6da}
+@media(max-width:700px){.theme-player.tp-away{transform:translateX(calc(100% + 12px))}}
+@media(prefers-reduced-motion:no-preference){.theme-player.on.tp-away .tp-tab::before{display:inline-block;animation:lxBeat 1.6s ease-in-out infinite}}
+@media(prefers-reduced-motion:reduce){.theme-player{transition:none}}
+</style>
+<script>
+(()=>{
+const KEY='lw-tp-away',ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{}};
+const init=tp=>{
+ if(tp.querySelector('.tp-tab'))return;
+ const tab=document.createElement('button');tab.type='button';tab.className='tp-tab';tp.append(tab);
+ let swiped=false;
+ const set=(away,save=true)=>{tp.classList.toggle('tp-away',away);const t=away?'Mở thanh nhạc':'Ẩn thanh nhạc';tab.title=t;tab.setAttribute('aria-label',t);tab.setAttribute('aria-expanded',String(!away));
+  if(away){tp.classList.remove('open');const o=document.getElementById('tpOpen');if(o)o.textContent='⌃'}if(save)ls(KEY,away?'1':'0')};
+ tab.addEventListener('click',e=>{e.stopPropagation();if(swiped)return;set(!tp.classList.contains('tp-away'))});
+ /* swipe right on the bar to tuck it away, swipe left on the handle to bring it back */
+ let sx=0,sy=0,tr=false;
+ const up=e=>{if(!tr)return;tr=false;const dx=e.clientX-sx,dy=e.clientY-sy,away=tp.classList.contains('tp-away');if(Math.abs(dy)>45||Math.abs(dx)<50)return;
+  if(dx>0&&!away||dx<0&&away){swiped=true;setTimeout(()=>swiped=false,350);set(!away)}};
+ tp.addEventListener('pointerdown',e=>{if(e.target.closest('input[type=range]'))return;sx=e.clientX;sy=e.clientY;tr=true;document.addEventListener('pointerup',up,{once:true});document.addEventListener('pointercancel',()=>{tr=false},{once:true})});
+ set(ls(KEY)==='1',false);
+};
+const find=()=>document.querySelector('.theme-player');
+if(find())init(find());else{const mo=new MutationObserver(()=>{const t=find();if(t){mo.disconnect();init(t)}});mo.observe(document.body,{childList:true})}
+})();
+</script>
 </body></html>
