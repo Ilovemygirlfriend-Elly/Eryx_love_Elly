@@ -151,6 +151,7 @@ ${p&&p.items.length?`<div class="stks-grid">${p.items.map(s=>`<span><img decodin
 .gl-sub{color:var(--muted);font-size:12px}
 .gl-ev{border-top:1px dashed var(--line);margin-top:5px;padding-top:6px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .gl-item a{color:var(--rose);font-weight:700}
+.gl-addr{padding:4px 9px;font-size:12px;margin-left:6px}
 </style>
 <script>
 (()=>{
@@ -186,17 +187,20 @@ const parseUA=(ua,touch)=>{
   else if(/CrOS/.test(ua)){o.os="ChromeOS";o.osv="";o.type="desktop"}
   else if(/Linux/.test(ua)){o.os="Linux";o.osv="";o.type="desktop"}
   else{o.os="";o.osv="";o.type=(typeof innerWidth==="number"&&innerWidth<700)?"mobile":"desktop"}
-  const B=[["Zalo",/Zalo/],["Facebook",/FBAV\/([\d.]+)/],["Messenger",/FB_IAB\/MESSENGER|Orca-Android|MessengerForiOS/],["Instagram",/Instagram ([\d.]+)/],["TikTok",/musical_ly|BytedanceWebview|TikTok/],["Line",/\bLine\/([\d.]+)/],["Edge",/(?:Edg|EdgA|EdgiOS)\/([\d.]+)/],["Opera",/OPR\/([\d.]+)/],["Samsung Internet",/SamsungBrowser\/([\d.]+)/],["Cốc Cốc",/coc_coc_browser\/([\d.]+)/],["Firefox",/(?:Firefox|FxiOS)\/([\d.]+)/],["WebView",/; wv\)/],["Chrome",/(?:Chrome|CriOS)\/([\d.]+)/],["Safari",/Version\/([\d.]+).*Safari/]];
+  const B=[["Zalo",/Zalo/],["Messenger",/FB_IAB\/MESSENGER|Orca-Android|MessengerForiOS/],["Facebook",/FBAV\/([\d.]+)/],["Instagram",/Instagram ([\d.]+)/],["TikTok",/musical_ly|BytedanceWebview|TikTok/],["Line",/\bLine\/([\d.]+)/],["Edge",/(?:Edg|EdgA|EdgiOS)\/([\d.]+)/],["Opera",/OPR\/([\d.]+)/],["Samsung Internet",/SamsungBrowser\/([\d.]+)/],["Cốc Cốc",/coc_coc_browser\/([\d.]+)/],["Firefox",/(?:Firefox|FxiOS)\/([\d.]+)/],["WebView",/; wv\)/],["Chrome",/(?:Chrome|CriOS)\/([\d.]+)/],["Safari",/Version\/([\d.]+).*Safari/]];
   for(const[n,re]of B){const x=ua.match(re);if(x){o.br=n;o.bv=(x[1]||"").split(".")[0];break}}
   if(!o.br){o.br=/AppleWebKit/.test(ua)?"WebView":"";o.bv=""}
   return o};
 // </parseUA>
 const hiEnt=async()=>{try{const u=navigator.userAgentData;if(!u||!u.getHighEntropyValues)return null;const v=await Promise.race([u.getHighEntropyValues(["model","platformVersion"]),new Promise(r=>setTimeout(()=>r(null),1500))]);return v?{...v,platform:u.platform}:null}catch{return null}};
+const IOS={"360x780@3":"iPhone 12 mini/13 mini","375x667@2":"iPhone SE/6/7/8","375x812@3":"iPhone X/XS/11 Pro","390x844@3":"iPhone 12/13/14/16e","393x852@3":"iPhone 14 Pro/15/16","402x874@3":"iPhone 16 Pro/17/17 Pro","414x736@3":"iPhone 6/7/8 Plus","414x896@2":"iPhone XR/11","414x896@3":"iPhone XS Max/11 Pro Max","420x912@3":"iPhone Air","428x926@3":"iPhone 12/13 Pro Max/14 Plus","430x932@3":"iPhone 14 Pro Max/15 Plus/15 Pro Max/16 Plus","440x956@3":"iPhone 16 Pro Max/17 Pro Max","744x1133@2":"iPad mini 6/7","768x1024@2":"iPad 9.7in/mini 4-5","810x1080@2":"iPad 10.2in","820x1180@2":"iPad 10th gen/Air 11in","834x1194@2":"iPad Pro 11in/Air 10.9in","834x1210@2":"iPad Pro 11in (M4/M5)","1024x1366@2":"iPad Pro 12.9in/Air 13in","1032x1376@2":"iPad Pro 13in"};
+const iosGuess=o=>{if(o.os!=="iOS"&&o.os!=="iPadOS")return"";const a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height);return IOS[a+"x"+b+"@"+Math.round(devicePixelRatio||1)]||""};
 const devInfo=hi=>{
   const ua=navigator.userAgent||"",o=parseUA(ua,navigator.maxTouchPoints||0);
   if(hi){if(hi.model)o.model=hi.model;const pv=hi.platformVersion;if(pv){if(hi.platform==="Windows")o.osv=parseInt(pv)>=13?"11":"10";else if(hi.platform==="Android"||hi.platform==="macOS")o.osv=String(pv).replace(/(\.0)+$/,"")}}
+  if(o.os==="macOS"&&o.osv==="10.15"&&!(hi&&hi.platformVersion))o.osv="";
   const c=navigator.connection;
-  return{...o,scr:screen.width+"x"+screen.height+"@"+(Math.round((devicePixelRatio||1)*100)/100),vp:innerWidth+"x"+innerHeight,touch:navigator.maxTouchPoints||0,lang:navigator.language||"",cores:navigator.hardwareConcurrency||void 0,mem:navigator.deviceMemory||void 0,net:(c&&c.effectiveType)||void 0,pwa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone)?1:void 0,ua:ua.slice(0,240)}};
+  return{...o,guess:iosGuess(o)||void 0,scr:screen.width+"x"+screen.height+"@"+(Math.round((devicePixelRatio||1)*100)/100),vp:innerWidth+"x"+innerHeight,touch:navigator.maxTouchPoints||0,lang:navigator.language||"",cores:navigator.hardwareConcurrency||void 0,mem:navigator.deviceMemory||void 0,net:(c&&c.effectiveType)||void 0,pwa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone)?1:void 0,ua:ua.slice(0,240)}};
 
 /* ---------- Giờ & định danh ---------- */
 const tzOff=d=>{const m=-d.getTimezoneOffset(),a=Math.abs(m);return"UTC"+(m<0?"-":"+")+pad(Math.floor(a/60))+":"+pad(a%60)};
@@ -222,6 +226,7 @@ const geoIP=async()=>{
   return g};
 const getGPS=()=>new Promise(res=>{
   if(!window.isSecureContext||!navigator.geolocation)return res({err:"insecure"});
+  setTimeout(()=>res({err:"timeout"}),30000);
   navigator.geolocation.getCurrentPosition(
     p=>res({lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),alt:p.coords.altitude==null?null:Math.round(p.coords.altitude),ts:p.timestamp}),
     e=>res({err:e.code===1?"denied":e.code===2?"unavailable":"timeout"}),
@@ -258,9 +263,9 @@ addEventListener("pagehide",()=>{if(visitDone||!cur||owner())return;visitDone=tr
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){hiddenAt=Date.now();return}
   const away=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;
-  if(away>30*60*1000&&!owner()&&!bot())startVisit("return").catch(()=>{})});
+  if(away>30*60*1000&&!owner()&&!bot()){startVisit("return").catch(()=>{});setTimeout(afterVisit,3000)}});
 
-const gpsLog=async()=>{const g=await getGPS();if(!g.err)await emit({...base("gps"),gps:g});return g};
+const gpsLog=async()=>{const g=await getGPS();if(!g.err||g.err==="denied"||g.err==="unavailable")await emit({...base("gps"),gps:g});return g};
 
 /* Đặt tên (đăng nhập kiểu khách) và mở trang bí mật */
 let lastName=myName();
@@ -323,7 +328,7 @@ const group=list=>{
     const gp=[...g.rows].reverse().find(r=>r.gps&&r.gps.lat!=null);
     const real=[...g.rows].reverse().map(r=>r.who).find(w=>!anon(w));
     const dr=g.rows.find(r=>r.device&&(r.device.ua||r.device.os));
-    g.head=head;g.t=et(head);g.gps=gp?gp.gps:null;g.device=dr?dr.device:null;
+    g.head=head;g.t=et(head);g.gps=gp?gp.gps:null;g.gpsErr=(([...g.rows].reverse().find(r=>r.gps&&r.gps.err))||{gps:{}}).gps.err||"";g.device=dr?dr.device:null;
     g.geo=(g.rows.find(r=>r.geo)||{}).geo||null;
     g.who=real||names.get(head.dev)||head.who||"Khách";g.guessed=!real&&!!names.get(head.dev);
     g.events=g.rows.filter(r=>r!==head&&(r.kind==="name"||r.kind==="secret"));
@@ -333,12 +338,20 @@ const group=list=>{
 const devLabel=d=>{
   if(!d)return"Thiết bị không rõ";
   const ico=d.type==="mobile"?"📱":d.type==="tablet"?"📲":"💻";
-  const p=[d.model,[d.os,d.osv].filter(Boolean).join(" "),[d.br,d.bv].filter(Boolean).join(" ")].filter(Boolean);
+  const p=[d.guess?d.guess+" (ước đoán)":d.model,[d.os,d.osv].filter(Boolean).join(" "),[d.br,d.bv].filter(Boolean).join(" ")].filter(Boolean);
   return ico+" "+(p.join(" · ")||"Thiết bị không rõ")};
 const devSub=d=>d?[d.scr&&"màn hình "+d.scr,d.lang,d.cores&&d.cores+" nhân",d.mem&&d.mem+" GB RAM",d.net,d.pwa&&"đã cài lên màn hình chính"].filter(Boolean).join(" · "):"";
 const num=n=>typeof n==="number"&&isFinite(n);
 const mapLink=(lat,lon)=>"https://www.google.com/maps?q="+encodeURIComponent(lat+","+lon);
 const kindLabel=g=>g.head.kind==="return"?"mở lại":g.head.kind==="gps"?"vị trí":"mở trang";
+const GPSERR={denied:"Khách đã từ chối chia sẻ vị trí chính xác",unavailable:"Thiết bị không lấy được vị trí"};
+const ADDR=new Map,llk=gp=>gp.lat.toFixed(6)+","+gp.lon.toFixed(6);
+const addrBtn=gp=>ADDR.has(llk(gp))?"":' <button type="button" class="small-btn gl-addr" data-ll="'+llk(gp)+'">🏠 Xem địa chỉ</button>';
+const addrLine=gp=>ADDR.has(llk(gp))?'<div class="gl-sub">🏠 '+esc(ADDR.get(llk(gp)))+'</div>':"";
+const lookup=async(k,btn)=>{const[la,lo]=k.split(",");btn.disabled=true;btn.textContent="Đang tìm…";
+  try{const j=await getJSON("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=vi&lat="+encodeURIComponent(la)+"&lon="+encodeURIComponent(lo),8000);ADDR.set(k,(j&&j.display_name)||"Không tìm thấy địa chỉ ở điểm này")}
+  catch{say("Chưa tra được địa chỉ, thử lại sau nha")}
+  paint()};
 const itemHtml=g=>{
   const gl=g.geo,ip=g.head.ip||(gl&&gl.ip)||"";
   const place=gl?[gl.city,gl.region,gl.cc||gl.country].filter(Boolean).join(", "):"";
@@ -351,7 +364,7 @@ const itemHtml=g=>{
    +(devSub(g.device)?'<div class="gl-sub">'+esc(devSub(g.device))+'</div>':'')
    +'<div>📍 '+(place?esc(place):'Không xác định được vị trí theo mạng')+(ip?' <span class="gl-sub">· IP '+esc(ip)+'</span>':'')+'</div>'
    +(gl&&gl.isp?'<div class="gl-sub">nhà mạng: '+esc(gl.isp)+'</div>':'')
-   +'<div>🎯 '+(gp?esc(gp.lat.toFixed(6)+", "+gp.lon.toFixed(6))+(num(gp.acc)?' <span class="gl-sub">(sai số ±'+gp.acc+' m)</span>':'')+' <a href="'+mapLink(gp.lat,gp.lon)+'" target="_blank" rel="noopener noreferrer">Mở bản đồ</a>':'<span class="gl-sub">Chưa có GPS (khách chưa cho phép)</span>')+'</div>'
+   +'<div>🎯 '+(gp?esc(gp.lat.toFixed(6)+", "+gp.lon.toFixed(6))+(num(gp.acc)?' <span class="gl-sub">(sai số ±'+gp.acc+' m)</span>':'')+' <a href="'+mapLink(gp.lat,gp.lon)+'" target="_blank" rel="noopener noreferrer">Mở bản đồ</a>'+addrBtn(gp):'<span class="gl-sub">'+esc(GPSERR[g.gpsErr]||"Chưa có GPS (khách chưa được hỏi hoặc chưa cho phép)")+'</span>')+'</div>'+(gp?addrLine(gp):'')
    +g.events.map(e=>'<div class="gl-ev">'+(e.kind==="name"?'🙋 đặt tên “'+esc(e.who)+'”':'🔓 mở trang bí mật')+' · '+fmtS(et(e))+'</div>').join("")
    +'</div>'};
 const csvCell=v=>{let s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
@@ -359,7 +372,7 @@ const toCSV=list=>{
   const head=["thoi_gian_may_chu","gio_tren_may_khach","ten","thiet_bi","he_dieu_hanh","trinh_duyet","man_hinh","ngon_ngu","ip","thanh_pho","tinh","quoc_gia","nha_mang","vi_do_ip","kinh_do_ip","gps_vi_do","gps_kinh_do","gps_sai_so_m","su_kien"];
   const lines=[head.join(",")];
   group(list).forEach(g=>{const d=g.device||{},gl=g.geo||{},gp=g.gps||{};
-    lines.push([new Date(g.t).toISOString(),g.head.local_time,g.who,[d.model,d.type].filter(Boolean).join(" "),[d.os,d.osv].filter(Boolean).join(" "),[d.br,d.bv].filter(Boolean).join(" "),d.scr,d.lang,g.head.ip||gl.ip,gl.city,gl.region,gl.country||gl.cc,gl.isp,gl.lat,gl.lon,gp.lat,gp.lon,gp.acc,g.events.map(e=>(e.kind==="name"?"dat ten "+e.who:"mo bi mat")+" "+fmtS(et(e))).join("; ")].map(csvCell).join(","))});
+    lines.push([new Date(g.t).toISOString(),g.head.local_time,g.who,[d.guess||d.model,d.type].filter(Boolean).join(" "),[d.os,d.osv].filter(Boolean).join(" "),[d.br,d.bv].filter(Boolean).join(" "),d.scr,d.lang,g.head.ip||gl.ip,gl.city,gl.region,gl.country||gl.cc,gl.isp,gl.lat,gl.lon,gp.lat,gp.lon,gp.acc,g.events.map(e=>(e.kind==="name"?"dat ten "+e.who:"mo bi mat")+" "+fmtS(et(e))).join("; ")].map(csvCell).join(","))});
   return"\ufeff"+lines.join("\r\n")};
 const download=()=>{
   if(!rows||!rows.length){say("Chưa có gì để xuất");return}
@@ -398,12 +411,13 @@ function paint(){
    +(rows&&!gs.length?'<p class="lww-note" style="margin-top:12px">Chưa có lượt truy cập nào. Khi khách mở trang, dòng đầu tiên sẽ hiện ở đây.</p>':'')
    +'<div class="gl-list">'+gs.slice(0,shown).map(itemHtml).join("")+'</div>'
    +(gs.length>shown?'<div class="gl-bar"><button class="small-btn" id="glMore" type="button">Xem thêm ('+(gs.length-shown)+')</button></div>':'');
-  $("glRef").onclick=load;$("glCsv").onclick=download;$("glDel").onclick=clearLog;
+  $("glRef").onclick=load;b.querySelectorAll(".gl-addr").forEach(x=>x.onclick=()=>lookup(x.dataset.ll,x));$("glCsv").onclick=download;$("glDel").onclick=clearLog;
   $("glLock").onclick=()=>{LOGPW=null;rows=null;err="";paint()};
   const m=$("glMore");if(m)m.onclick=()=>{shown+=30;paint()}}
 
-window.lwLogCard=()=>'<div class="card adm-card" id="glCard"><div class="lww-h"><h3>📒 Nhật ký khách</h3><span class="lww-pill" id="glPill" hidden></span></div><div id="glBody"></div></div>';
+window.lwLogCard=()=>'<div class="card adm-card" id="glCard"><div class="lww-h"><h3>📒 Nhật ký khách</h3><span class="lww-pill" id="glPill" hidden></span></div><div id="glBody"></div><p class="gl-sub" style="margin:12px 0 0">Thiết bị bạn dùng để đăng nhập quản trị sẽ không bị ghi vào nhật ký. Muốn ghi lại, mở trang với <code>?log=on</code>.</p></div>';
 window.lwLogMount=()=>{
+  if(ls("lw-glog-off")!=="1")ls("lw-glog-off","1");
   paint();if(LOGPW)load();
   clearInterval(tickT);
   tickT=setInterval(()=>{if(!$("glBody")){clearInterval(tickT);return}if(LOGPW&&!document.hidden)load()},30000)};
