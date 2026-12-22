@@ -152,6 +152,8 @@ ${p&&p.items.length?`<div class="stks-grid">${p.items.map(s=>`<span><img decodin
 .gl-ev{border-top:1px dashed var(--line);margin-top:5px;padding-top:6px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .gl-item a{color:var(--rose);font-weight:700}
 .gl-addr{padding:4px 9px;font-size:12px;margin-left:6px}
+.gl-hist{margin-top:6px}.gl-hist summary{cursor:pointer;color:var(--rose);font-weight:700;font-size:12.5px}
+.gl-hrow{font-size:12.5px;padding:5px 0;border-top:1px dashed var(--line);line-height:1.55}
 </style>
 <script>
 (()=>{
@@ -207,11 +209,26 @@ const tzOff=d=>{const m=-d.getTimezoneOffset(),a=Math.abs(m);return"UTC"+(m<0?"-
 const localStr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())+"."+pad(d.getMilliseconds(),3)+" "+tzOff(d);
 const devId=()=>{try{return String(LW.dev||"")}catch{return ""}};
 const myName=()=>{try{return String(LW.me()||"").trim()}catch{return ""}};
-const who=()=>myName()||"Khách "+devId().slice(0,4);
+/* Mã khách cố định: 1 khách = 1 mã cho mọi lần vào. Lưu 3 nơi (localStorage, cookie, IndexedDB) để mất 1 nơi vẫn khôi phục được.
+   Khách cũ giữ nguyên mã thiết bị cũ nên nhật ký cũ vẫn gộp đúng. */
+const GK="lw-gid";
+const okId=v=>typeof v==="string"&&/^[\w-]{6,40}$/.test(v);
+const ckGet=()=>{try{const m=document.cookie.match(/(?:^|; )lw-gid=([^;]+)/);return m?decodeURIComponent(m[1]):""}catch{return""}};
+const ckSet=v=>{try{document.cookie="lw-gid="+encodeURIComponent(v)+"; max-age=31536000; path=/; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"")}catch{}};
+const idb=(set,v)=>Promise.race([new Promise(res=>{try{const q=indexedDB.open("lw-gid",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onerror=q.onblocked=()=>res("");
+  q.onsuccess=()=>{const db=q.result;try{const tx=db.transaction("k",set?"readwrite":"readonly"),st=tx.objectStore("k"),r=set?st.put(v,"id"):st.get("id");tx.oncomplete=()=>{db.close();res(set?v:r.result||"")};tx.onerror=tx.onabort=()=>{db.close();res("")}}catch{db.close();res("")}}}catch{res("")}}),new Promise(r=>setTimeout(()=>r(""),1500))]);
+let GID="",TMP="";
+const gid=()=>GID||[ls(GK),ckGet(),devId()].find(okId)||TMP||(TMP="g"+rnd()+rnd());
+const gidReady=(async()=>{
+  const v=[ls(GK),ckGet()].find(okId)||(await idb(false))||devId();
+  GID=okId(v)?v:(TMP||(TMP="g"+rnd()+rnd()));
+  ls(GK,GID);ckSet(GID);idb(true,GID)})().catch(()=>{});
+const code=id=>{let h=2166136261;id=String(id||"");for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase().padStart(4,"0").slice(-4)};
+const who=()=>myName()||"Khách #"+code(gid());
 let sid=rnd();
 const base=kind=>{
   const d=new Date;let ref="";try{ref=document.referrer?new URL(document.referrer).origin:""}catch{}
-  return{sid,kind,who:who(),dev:devId(),client_time:d.toISOString(),local_time:localStr(d),tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||"",page:(location.pathname+location.hash).slice(0,200),referrer:ref.slice(0,200)}};
+  return{sid,kind,who:who(),dev:gid(),client_time:d.toISOString(),local_time:localStr(d),tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||"",page:(location.pathname+location.hash).slice(0,200),referrer:ref.slice(0,200)}};
 
 /* ---------- Vị trí ---------- */
 const cachedGeo=()=>{try{return JSON.parse(ss("lw-gl-geo")||"null")}catch{return null}};
@@ -255,8 +272,9 @@ let visitDone=false,cur=null,hiddenAt=0;
 const startVisit=async kind=>{
   sid=rnd();visitDone=false;
   const row=base(kind);cur=row;
-  const[hi,g]=await Promise.all([hiEnt(),Promise.race([geoIP(),new Promise(r=>setTimeout(()=>r(null),4500))])]);
+  const[hi,g]=await Promise.all([hiEnt(),Promise.race([geoIP(),new Promise(r=>setTimeout(()=>r(null),4500))]),gidReady]);
   if(visitDone)return;visitDone=true;
+  row.dev=gid();row.who=who();
   row.device=devInfo(hi);row.geo=g||cachedGeo();
   await emit(row)};
 addEventListener("pagehide",()=>{if(visitDone||!cur||owner())return;visitDone=true;cur.device=devInfo(null);cur.geo=cachedGeo();emit(cur)});
@@ -328,7 +346,7 @@ const group=list=>{
     const gp=[...g.rows].reverse().find(r=>r.gps&&r.gps.lat!=null);
     const real=[...g.rows].reverse().map(r=>r.who).find(w=>!anon(w));
     const dr=g.rows.find(r=>r.device&&(r.device.ua||r.device.os));
-    g.head=head;g.t=et(head);g.gps=gp?gp.gps:null;g.gpsErr=(([...g.rows].reverse().find(r=>r.gps&&r.gps.err))||{gps:{}}).gps.err||"";g.device=dr?dr.device:null;
+    g.head=head;g.t=et(head);g.gps=gp?gp.gps:null;g.gpsT=gp?et(gp):0;g.gpsErr=(([...g.rows].reverse().find(r=>r.gps&&r.gps.err))||{gps:{}}).gps.err||"";g.device=dr?dr.device:null;
     g.geo=(g.rows.find(r=>r.geo)||{}).geo||null;
     g.who=real||names.get(head.dev)||head.who||"Khách";g.guessed=!real&&!!names.get(head.dev);
     g.events=g.rows.filter(r=>r!==head&&(r.kind==="name"||r.kind==="secret"));
@@ -352,27 +370,43 @@ const lookup=async(k,btn)=>{const[la,lo]=k.split(",");btn.disabled=true;btn.text
   try{const j=await getJSON("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=vi&lat="+encodeURIComponent(la)+"&lon="+encodeURIComponent(lo),8000);ADDR.set(k,(j&&j.display_name)||"Không tìm thấy địa chỉ ở điểm này")}
   catch{say("Chưa tra được địa chỉ, thử lại sau nha")}
   paint()};
+const guests=list=>{
+  const by=new Map();
+  group(list).forEach(s=>{const k=s.head.dev||"sid:"+s.sid;let G=by.get(k);if(!G){G={dev:k,sessions:[]};by.set(k,G)}G.sessions.push(s)});
+  return[...by.values()].map(G=>{
+    const S=G.sessions.sort((a,b)=>b.t-a.t),named=S.find(s=>!anon(s.who)),gp=S.find(s=>s.gps);
+    G.last=S[0];G.first=S[S.length-1];G.head=G.last.head;G.t=G.last.t;G.n=S.length;G.events=[];G.guessed=false;
+    G.named=!!named;G.who=named?named.who:"Khách #"+code(G.dev);
+    G.device=(S.find(s=>s.device)||{}).device||null;G.geo=(S.find(s=>s.geo)||{}).geo||null;
+    G.gps=gp?gp.gps:null;G.gpsT=gp?gp.gpsT:0;G.gpsErr=(S.find(s=>s.gpsErr)||{}).gpsErr||"";
+    return G}).sort((a,b)=>b.t-a.t)};
+const histRow=s=>{
+  const gl=s.geo,pl=gl?[gl.city,gl.cc||gl.country].filter(Boolean).join(", "):"",gp=s.gps&&num(s.gps.lat)&&num(s.gps.lon)?s.gps:null;
+  return'<div class="gl-hrow"><span class="gl-time">'+fmt(s.t)+'</span> <span class="gl-tag">'+kindLabel(s)+'</span>'+(pl?' · 📍 '+esc(pl):'')+(gp?' · 🎯 '+esc(gp.lat.toFixed(5)+", "+gp.lon.toFixed(5)):'')+(s.head.device&&s.head.device.q?' <span class="gl-sub">(ghi bù)</span>':'')
+   +s.events.map(e=>' <span class="gl-sub">· '+(e.kind==="name"?'🙋 đặt tên “'+esc(e.who)+'”':'🔓 mở trang bí mật')+' '+fmtS(et(e))+'</span>').join("")+'</div>'};
+const histHtml=g=>g.n>1||g.last.events.length?'<details class="gl-hist"><summary>Lịch sử '+g.n+' lượt vào</summary>'+g.sessions.map(histRow).join("")+'</details>':"";
 const itemHtml=g=>{
   const gl=g.geo,ip=g.head.ip||(gl&&gl.ip)||"";
   const place=gl?[gl.city,gl.region,gl.cc||gl.country].filter(Boolean).join(", "):"";
   const gp=g.gps&&num(g.gps.lat)&&num(g.gps.lon)?g.gps:null;
   return'<div class="gl-item">'
-   +'<div class="gl-top"><span class="gl-who">'+esc(g.who)+'</span>'+(g.guessed?'<span class="gl-sub">(cùng thiết bị)</span>':'')+'<span class="gl-tag">'+kindLabel(g)+'</span><span class="gl-ago">'+esc(ago(Date.now()-g.t))+'</span></div>'
-   +'<div class="gl-time">🕒 '+fmt(g.t)+(g.head.device&&g.head.device.q?' <span class="gl-sub">(ghi bù sau khi có mạng lại)</span>':'')+'</div>'
+   +'<div class="gl-top"><span class="gl-who">'+esc(g.who)+'</span>'+(g.guessed?'<span class="gl-sub">(cùng thiết bị)</span>':'')+'<span class="gl-tag">'+g.n+' lượt vào</span><span class="gl-ago">'+esc(ago(Date.now()-g.t))+'</span></div>'
+   +'<div class="gl-time">🕒 '+(g.n>1?"Gần nhất ":"")+fmt(g.t)+(g.head.device&&g.head.device.q?' <span class="gl-sub">(ghi bù sau khi có mạng lại)</span>':'')+'</div>'
+   +'<div class="gl-sub">Mã khách <span title="'+esc(g.dev)+'">#'+esc(code(g.dev))+'</span> · '+(g.n>1?'vào lần đầu '+fmt(g.first.t):'mới vào lần đầu')+'</div>'
    +(g.head.local_time?'<div class="gl-sub">giờ trên máy khách: '+esc(g.head.local_time)+'</div>':'')
    +'<div>'+esc(devLabel(g.device))+'</div>'
    +(devSub(g.device)?'<div class="gl-sub">'+esc(devSub(g.device))+'</div>':'')
    +'<div>📍 '+(place?esc(place):'Không xác định được vị trí theo mạng')+(ip?' <span class="gl-sub">· IP '+esc(ip)+'</span>':'')+'</div>'
    +(gl&&gl.isp?'<div class="gl-sub">nhà mạng: '+esc(gl.isp)+'</div>':'')
-   +'<div>🎯 '+(gp?esc(gp.lat.toFixed(6)+", "+gp.lon.toFixed(6))+(num(gp.acc)?' <span class="gl-sub">(sai số ±'+gp.acc+' m)</span>':'')+' <a href="'+mapLink(gp.lat,gp.lon)+'" target="_blank" rel="noopener noreferrer">Mở bản đồ</a>'+addrBtn(gp):'<span class="gl-sub">'+esc(GPSERR[g.gpsErr]||"Chưa có GPS (khách chưa được hỏi hoặc chưa cho phép)")+'</span>')+'</div>'+(gp?addrLine(gp):'')
-   +g.events.map(e=>'<div class="gl-ev">'+(e.kind==="name"?'🙋 đặt tên “'+esc(e.who)+'”':'🔓 mở trang bí mật')+' · '+fmtS(et(e))+'</div>').join("")
+   +'<div>🎯 '+(gp?esc(gp.lat.toFixed(6)+", "+gp.lon.toFixed(6))+(num(gp.acc)?' <span class="gl-sub">(sai số ±'+gp.acc+' m)</span>':'')+(g.gpsT?' <span class="gl-sub">· ghi lúc '+fmt(g.gpsT)+'</span>':'')+' <a href="'+mapLink(gp.lat,gp.lon)+'" target="_blank" rel="noopener noreferrer">Mở bản đồ</a>'+addrBtn(gp):'<span class="gl-sub">'+esc(GPSERR[g.gpsErr]||"Chưa có GPS (khách chưa được hỏi hoặc chưa cho phép)")+'</span>')+'</div>'+(gp?addrLine(gp):'')
+   +histHtml(g)
    +'</div>'};
 const csvCell=v=>{let s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
 const toCSV=list=>{
-  const head=["thoi_gian_may_chu","gio_tren_may_khach","ten","thiet_bi","he_dieu_hanh","trinh_duyet","man_hinh","ngon_ngu","ip","thanh_pho","tinh","quoc_gia","nha_mang","vi_do_ip","kinh_do_ip","gps_vi_do","gps_kinh_do","gps_sai_so_m","su_kien"];
+  const head=["ma_khach","thoi_gian_may_chu","gio_tren_may_khach","ten","thiet_bi","he_dieu_hanh","trinh_duyet","man_hinh","ngon_ngu","ip","thanh_pho","tinh","quoc_gia","nha_mang","vi_do_ip","kinh_do_ip","gps_vi_do","gps_kinh_do","gps_sai_so_m","su_kien"];
   const lines=[head.join(",")];
   group(list).forEach(g=>{const d=g.device||{},gl=g.geo||{},gp=g.gps||{};
-    lines.push([new Date(g.t).toISOString(),g.head.local_time,g.who,[d.guess||d.model,d.type].filter(Boolean).join(" "),[d.os,d.osv].filter(Boolean).join(" "),[d.br,d.bv].filter(Boolean).join(" "),d.scr,d.lang,g.head.ip||gl.ip,gl.city,gl.region,gl.country||gl.cc,gl.isp,gl.lat,gl.lon,gp.lat,gp.lon,gp.acc,g.events.map(e=>(e.kind==="name"?"dat ten "+e.who:"mo bi mat")+" "+fmtS(et(e))).join("; ")].map(csvCell).join(","))});
+    lines.push(["#"+code(g.head.dev||g.sid),new Date(g.t).toISOString(),g.head.local_time,anon(g.who)?"Khách #"+code(g.head.dev||g.sid):g.who,[d.guess||d.model,d.type].filter(Boolean).join(" "),[d.os,d.osv].filter(Boolean).join(" "),[d.br,d.bv].filter(Boolean).join(" "),d.scr,d.lang,g.head.ip||gl.ip,gl.city,gl.region,gl.country||gl.cc,gl.isp,gl.lat,gl.lon,gp.lat,gp.lon,gp.acc,g.events.map(e=>(e.kind==="name"?"dat ten "+e.who:"mo bi mat")+" "+fmtS(et(e))).join("; ")].map(csvCell).join(","))});
   return"\ufeff"+lines.join("\r\n")};
 const download=()=>{
   if(!rows||!rows.length){say("Chưa có gì để xuất");return}
@@ -402,12 +436,12 @@ function paint(){
     if(pill)pill.hidden=true;
     b.innerHTML='<p class="lww-note">Tự động lưu mỗi lần khách mở trang: giờ chính xác, thiết bị và vị trí. Nhập mật khẩu nhật ký để xem.</p><div class="gl-lock"><input id="glPw" type="password" placeholder="Mật khẩu nhật ký" autocomplete="off"><button class="small-btn" id="glOpen" type="button">Mở nhật ký</button></div>'+(err?'<div class="adm-warn" style="margin-top:10px">'+esc(err)+'</div>':'');
     $("glOpen").onclick=unlock;$("glPw").onkeydown=e=>{if(e.key==="Enter")unlock()};return}
-  const gs=rows?group(rows):[];
-  const devs=new Set(gs.map(g=>g.head.dev).filter(Boolean)).size,people=new Set(gs.map(g=>g.who).filter(w=>!anon(w))).size;
-  if(pill){pill.hidden=false;pill.textContent=gs.length+" lượt"}
+  const sess=rows?group(rows):[],gs=rows?guests(rows):[];
+  const people=gs.filter(g=>g.named).length;
+  if(pill){pill.hidden=false;pill.textContent=gs.length+" khách"}
   b.innerHTML='<div class="gl-bar"><button class="small-btn" id="glRef" type="button">'+(busy?"Đang tải…":"🔄 Làm mới")+'</button><button class="small-btn" id="glCsv" type="button">⬇️ Xuất CSV</button><button class="small-btn" id="glDel" type="button">🗑 Xóa log cũ</button><button class="small-btn" id="glLock" type="button">🔒 Khóa</button></div>'
    +(err?'<div class="adm-warn">'+esc(err)+'</div>':'')
-   +(rows?'<p class="gl-sum">'+gs.length+' lượt truy cập · '+devs+' thiết bị · '+people+' khách đã đặt tên. Giờ hiển thị theo máy bạn, chính xác đến mili giây. Tự làm mới mỗi 30 giây.</p>':'')
+   +(rows?'<p class="gl-sum">'+gs.length+' khách · '+sess.length+' lượt vào · '+people+' khách đã đặt tên. Mỗi khách giữ một mã cố định cho mọi lần vào. Giờ hiển thị theo máy bạn, chính xác đến mili giây. Tự làm mới mỗi 30 giây.</p>':'')
    +(rows&&!gs.length?'<p class="lww-note" style="margin-top:12px">Chưa có lượt truy cập nào. Khi khách mở trang, dòng đầu tiên sẽ hiện ở đây.</p>':'')
    +'<div class="gl-list">'+gs.slice(0,shown).map(itemHtml).join("")+'</div>'
    +(gs.length>shown?'<div class="gl-bar"><button class="small-btn" id="glMore" type="button">Xem thêm ('+(gs.length-shown)+')</button></div>':'');
